@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { isWebGL2Available } from '@/utils/webgl';
+import { getBrowserPerfProfile, reportWebGLContext } from '@/utils/perf';
 import { useAmbientArt, type WebGLMotionStyle } from '@/composables/useAmbientArt';
 
 /**
@@ -11,7 +12,6 @@ import { useAmbientArt, type WebGLMotionStyle } from '@/composables/useAmbientAr
 const RESOLUTION = 512;
 const RES_SCALE = RESOLUTION / 512;
 const ANIMATION_FRAMERATE = 60;
-const TARGET_FPS = 30;
 const IMG_SCALE = 2;
 const ARTWORK_SIZE = 380;
 const BPM = 60;
@@ -386,6 +386,7 @@ let frameRequest = 0;
 let lastFrameStamp = 0;
 let lastRenderStamp = 0;
 let frameBudget = 0;
+let targetFps = 30;
 let reducedMotion = false;
 let motionQuery: MediaQueryList | null = null;
 let loadSeq = 0;
@@ -469,6 +470,10 @@ function initGl(): boolean {
     webGlReady.value = false;
     return false;
   }
+
+  const gpuTier = reportWebGLContext(gl);
+  const { browser } = getBrowserPerfProfile();
+  targetFps = gpuTier === 'software' ? 12 : browser === 'chrome' ? 24 : 30;
 
   program = linkProgram(VERTEX_SHADER_SRC, FRAGMENT_SHADER_SRC);
   blurProgram = linkProgram(BLUR_VERTEX_SHADER_SRC, BLUR_FRAGMENT_SHADER_SRC);
@@ -679,7 +684,7 @@ function draw(timestamp: number): void {
   frameBudget += timestamp - lastFrameStamp;
   lastFrameStamp = timestamp;
 
-  const interval = 1000 / TARGET_FPS;
+  const interval = 1000 / targetFps;
   if (frameBudget + 0.5 < interval) {
     frameRequest = window.requestAnimationFrame(draw);
     return;
