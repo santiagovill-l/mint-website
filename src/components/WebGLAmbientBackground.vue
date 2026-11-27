@@ -7,10 +7,10 @@ import { useAmbientArt, type WebGLMotionStyle } from '@/composables/useAmbientAr
  * Exact WebGL2 ambient shader from Mint (web/src/components/ArtworkBlurMapGL.vue +
  * web/src/components/AmbientBackdrop.vue), calibrated for dark-only clear glass.
  */
-const RESOLUTION = 768;
+const RESOLUTION = 160;
 const RES_SCALE = RESOLUTION / 512;
 const ANIMATION_FRAMERATE = 60;
-const TARGET_FPS = 40;
+const TARGET_FPS = 20;
 const IMG_SCALE = 2;
 const ARTWORK_SIZE = 380;
 const BPM = 60;
@@ -240,6 +240,12 @@ void main() {
     accumColor += bloomHighlights * 0.35;
   }
 
+  // Color grade directly in the shader (replaces two stacked full-screen CSS filter passes)
+  float luma = dot(accumColor, vec3(0.2126, 0.7152, 0.0722));
+  accumColor = mix(vec3(luma), accumColor, 2.35);
+  accumColor = (accumColor - 0.5) * 1.24 + 0.5;
+  accumColor *= 0.72;
+
   float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   fragColor = vec4(clamp(accumColor + dither, 0.0, 1.0), 1.0);
 }
@@ -315,6 +321,8 @@ let lastFrameStamp = 0;
 let lastRenderStamp = 0;
 let frameBudget = 0;
 let reducedMotion = false;
+let isScrolling = false;
+let scrollResumeTimer: number | null = null;
 let motionQuery: MediaQueryList | null = null;
 let loadSeq = 0;
 
@@ -528,6 +536,13 @@ function draw(timestamp: number): void {
   frameRequest = 0;
   if (document.hidden || reducedMotion) return;
 
+  // Pause WebGL invalidations while actively scrolling so Chrome keeps 60fps backdrop-filter compositing
+  if (isScrolling) {
+    lastFrameStamp = timestamp;
+    frameRequest = window.requestAnimationFrame(draw);
+    return;
+  }
+
   if (lastFrameStamp === 0) lastFrameStamp = timestamp;
   frameBudget += timestamp - lastFrameStamp;
   lastFrameStamp = timestamp;
@@ -543,6 +558,15 @@ function draw(timestamp: number): void {
   lastRenderStamp = timestamp;
   renderFrame(Math.min(0.1, sinceRender / 1000));
   frameRequest = window.requestAnimationFrame(draw);
+}
+
+function onScroll(): void {
+  isScrolling = true;
+  if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
+  scrollResumeTimer = window.setTimeout(() => {
+    isScrolling = false;
+    scrollResumeTimer = null;
+  }, 140);
 }
 
 function begin(): void {
@@ -602,6 +626,7 @@ onMounted(() => {
   reducedMotion = motionQuery.matches;
   motionQuery.addEventListener('change', onMotionChange);
   document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   if (initGl()) {
     uploadArtwork(activeArtworkUrl.value);
@@ -612,6 +637,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stop();
+  if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
+  window.removeEventListener('scroll', onScroll);
   document.removeEventListener('visibilitychange', onVisibility);
   motionQuery?.removeEventListener('change', onMotionChange);
   if (gl) {
@@ -643,24 +670,19 @@ onBeforeUnmount(() => {
 
     <!-- Exact Mint dark reading scrim -->
     <div class="mint-ambient-scrim" />
-
-    <!-- Mint anti-banding SVG noise dither -->
-    <div class="mint-ambient-dither" />
   </div>
 </template>
 
 <style scoped>
 .mint-ambient {
   background: #0b0b0d;
+  contain: strict;
 }
 
 .mint-ambient-canvas {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: saturate(190%) contrast(100%) brightness(100%);
-  opacity: 0.62;
+  transform: translateZ(0);
 }
 
 .mint-ambient-canvas canvas {
@@ -668,7 +690,6 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(18px) saturate(180%) contrast(1.3) brightness(110%);
 }
 
 .mint-ambient-scrim {
@@ -681,15 +702,5 @@ onBeforeUnmount(() => {
     rgb(0 0 0 / 14%) 62%,
     rgb(0 0 0 / 38%) 100%
   );
-}
-
-.mint-ambient-dither {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.032;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
 }
 </style>

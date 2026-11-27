@@ -322,16 +322,24 @@ watch([activeLineIndex, activeBreak, lyricsSize, surfaceMode], () => {
   window.requestAnimationFrame(() => scrollToActive());
 });
 
+const rootRef = ref<HTMLElement | null>(null);
+let isInView = true;
+let observer: IntersectionObserver | null = null;
 let rafId = 0;
 let lastFrame = 0;
 
 function tick(now: number): void {
-  if (lastFrame !== 0 && isPlaying.value && lines.value.length > 0) {
-    const dt = Math.min(80, now - lastFrame);
-    const nextPos = positionMs.value + dt;
-    positionMs.value = nextPos >= totalDurationMs.value ? firstLineStartMs.value : nextPos;
+  if (lastFrame !== 0 && isPlaying.value && isInView && lines.value.length > 0) {
+    const dt = now - lastFrame;
+    if (dt >= 32) {
+      const clampedDt = Math.min(80, dt);
+      const nextPos = positionMs.value + clampedDt;
+      positionMs.value = nextPos >= totalDurationMs.value ? firstLineStartMs.value : nextPos;
+      lastFrame = now;
+    }
+  } else {
+    lastFrame = now;
   }
-  lastFrame = now;
   rafId = window.requestAnimationFrame(tick);
 }
 
@@ -340,6 +348,15 @@ onMounted(() => {
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) isPlaying.value = false;
+  if (typeof IntersectionObserver !== 'undefined' && rootRef.value) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+      },
+      { rootMargin: '120px' },
+    );
+    observer.observe(rootRef.value);
+  }
   window.requestAnimationFrame(() => scrollToActive(false));
   rafId = window.requestAnimationFrame(tick);
 });
@@ -347,12 +364,13 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (rafId) window.cancelAnimationFrame(rafId);
   if (autoFollowTimer !== null) window.clearTimeout(autoFollowTimer);
+  observer?.disconnect();
   stopChase();
 });
 </script>
 
 <template>
-  <div class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+  <div ref="rootRef" class="grid gap-6 lg:grid-cols-12 lg:items-stretch">
     <!-- Left: Authentic Mint LyricsPanel (matches exact height of right Settings card on desktop) -->
     <div class="relative h-[460px] lg:col-span-7 lg:h-auto">
       <div

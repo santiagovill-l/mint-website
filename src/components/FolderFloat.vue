@@ -290,12 +290,10 @@ onBeforeUnmount(() => {
   font-weight: 500;
   letter-spacing: -0.01em;
   color: #f5f5f7;
-  background: rgb(18 19 24 / 82%);
+  background: rgb(18 19 24 / 88%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 20%),
     0 10px 26px rgb(0 0 0 / 36%);
-  backdrop-filter: saturate(160%) blur(18px);
-  -webkit-backdrop-filter: saturate(160%) blur(18px);
   transition:
     background-color 180ms ease,
     color 180ms ease,
@@ -348,12 +346,10 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   border-radius: var(--ff-r);
-  background: rgb(18 19 24 / 72%);
+  background: rgb(18 19 24 / 86%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 14%),
     0 24px 56px rgb(0 0 0 / 44%);
-  backdrop-filter: saturate(160%) blur(22px);
-  -webkit-backdrop-filter: saturate(160%) blur(22px);
   transform-origin: 50% 100%;
   transform: perspective(600px) rotateX(8deg);
   z-index: 0;
@@ -367,7 +363,7 @@ onBeforeUnmount(() => {
   width: 44%;
   height: 18px;
   border-radius: 12px 12px 0 0;
-  background: rgb(18 19 24 / 78%);
+  background: rgb(18 19 24 / 86%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
 }
 
@@ -378,12 +374,10 @@ onBeforeUnmount(() => {
   right: 8%;
   height: 52%;
   border-radius: 10px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 22%), rgb(255 255 255 / 8%));
+  background: linear-gradient(180deg, rgb(255 255 255 / 26%), rgb(255 255 255 / 10%));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 35%),
     0 4px 14px rgb(0 0 0 / 24%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   z-index: 1;
   opacity: 0;
   transform: translateY(12px);
@@ -409,12 +403,12 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: flex-end;
   text-align: left;
-  background: linear-gradient(180deg, rgb(42 44 52 / 78%), rgb(20 21 26 / 88%) 68%);
+  background: linear-gradient(180deg, rgb(42 44 52 / 84%), rgb(20 21 26 / 92%) 68%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 24%),
     0 -10px 26px rgb(0 0 0 / 34%);
-  backdrop-filter: saturate(175%) blur(24px);
-  -webkit-backdrop-filter: saturate(175%) blur(24px);
+  backdrop-filter: saturate(150%) blur(12px);
+  -webkit-backdrop-filter: saturate(150%) blur(12px);
   z-index: 2;
   transform-origin: 50% 100%;
   transform: perspective(600px) rotateX(calc(var(--ff-rest) * -1));
