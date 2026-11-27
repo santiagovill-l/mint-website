@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+const distDir = path.join(rootDir, 'dist');
+
+const routeFiles = [
+  'index.html',
+  'features/index.html',
+  'download/index.html',
+  'changelog/index.html',
+  'support/index.html',
+  'privacy/index.html',
+];
+
+for (const rel of routeFiles) {
+  const fullPath = path.join(distDir, rel);
+  assert.ok(fs.existsSync(fullPath), `Missing prerendered HTML: ${rel}`);
+  const html = fs.readFileSync(fullPath, 'utf8');
+
+  assert.ok(!html.includes('fonts.googleapis.com'), `${rel} must not link external Google Fonts`);
+  assert.ok(html.includes('data-theme="dark"'), `${rel} must default to dark theme`);
+  assert.ok(html.includes('/fonts/HostGrotesk.woff2'), `${rel} must preload HostGrotesk.woff2`);
+  assert.ok(html.includes('/og-mint.png'), `${rel} must reference /og-mint.png`);
+  assert.ok(html.includes('<noscript>'), `${rel} must provide noscript semantic fallback`);
+
+  const titleMatch = html.match(/<title>(.*?)<\/title>/s);
+  assert.ok(titleMatch, `${rel} missing <title>`);
+  assert.ok(
+    titleMatch[1].length >= 15 && titleMatch[1].length <= 65,
+    `${rel} <title> length (${titleMatch[1].length}) outside 15..65`,
+  );
+
+  const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+  assert.ok(descMatch, `${rel} missing meta description`);
+  assert.ok(
+    descMatch[1].length >= 70 && descMatch[1].length <= 165,
+    `${rel} meta description length (${descMatch[1].length}) outside 70..165`,
+  );
+
+  const canonicalMatches = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/gi) ?? [];
+  assert.equal(canonicalMatches.length, 1, `${rel} must have exactly one canonical link`);
+
+  const jsonLdMatches = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)];
+  assert.ok(jsonLdMatches.length >= 1, `${rel} missing JSON-LD structured data`);
+  for (const m of jsonLdMatches) {
+    assert.doesNotThrow(() => JSON.parse(m[1]), `${rel} has invalid JSON-LD`);
+  }
+}
+
+const notFound = fs.readFileSync(path.join(distDir, '404.html'), 'utf8');
+assert.ok(notFound.includes('noindex, nofollow'), '404.html must include noindex, nofollow');
+
+const sitemap = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+assert.ok(sitemap.includes('/features') && sitemap.includes('/download'), 'sitemap.xml missing core routes');
+
+const robots = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
+assert.ok(robots.includes('Sitemap:'), 'robots.txt missing Sitemap directive');
+assert.ok(!robots.includes('Disallow: /assets'), 'robots.txt must not block /assets');
+
+for (const asset of [
+  'og-mint.png',
+  'fonts/HostGrotesk.woff2',
+  'fonts/InterVariable.woff2',
+  'brand/mint-app.svg',
+  'svg/Nova.svg',
+  'svg/Calico.svg',
+  'svg/Mojave.svg',
+  'svg/Maverick.svg',
+  'mockups/art/mbdtf.jpg',
+  'mockups/art/blonde.jpg',
+  'mockups/art/starboy.jpg',
+  'mockups/art/currents.jpg',
+  'mockups/art/tpab.jpg',
+  'mockups/art/ram.jpg',
+  'mockups/mint-calico-dark.webp',
+  'mockups/mint-nova-dark.webp',
+  'mockups/mint-mojave-dark.webp',
+  'mockups/mint-mavericks-dark.webp',
+  'mockups/mint-solarium.webp',
+  'mockups/mint-audio-eq-dark.webp',
+]) {
+  const assetPath = path.join(distDir, asset);
+  assert.ok(fs.existsSync(assetPath), `Missing built asset: ${asset}`);
+  if (asset.endsWith('.webp')) {
+    const size = fs.statSync(assetPath).size;
+    assert.ok(size > 1024 && size < 300 * 1024, `${asset} size (${size}) outside 1KB..300KB`);
+  }
+}
+
+console.log(`SEO verification passed: ${routeFiles.length} routes, 404, sitemap, robots, JSON-LD & assets.`);

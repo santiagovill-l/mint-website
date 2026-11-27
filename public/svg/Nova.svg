@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%">
+  <!-- Fondo / Borde del contenedor principal -->
+  <rect x="0" y="0" width="320" height="200" rx="12" fill="#121216" stroke="#2c2c34" stroke-width="2" />
+
+  <!-- Atmósfera de fondo suave / glow -->
+  <circle cx="160" cy="90" r="70" fill="color-mix(in srgb, var(--user-accent, #fc3c44) 18%, transparent)" filter="blur(20px)" />
+
+  <!-- SIDEBAR FLOTANTE (ISLA FLOTANTE DE VIDRIO) -->
+  <g id="floating-sidebar">
+    <!-- Cápsula / Isla de la barra lateral con esquinas redondeadas flotante -->
+    <rect x="12" y="16" width="66" height="168" rx="10" fill="#1c1c24" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1" />
+
+    <!-- Barra de búsqueda integrada en la isla -->
+    <rect x="18" y="24" width="54" height="12" rx="6" fill="#2a2a36" />
+
+    <!-- Ítem de navegación activo con acento -->
+    <rect x="18" y="44" width="54" height="11" rx="4" style="fill: var(--user-accent, #fc3c44)" />
+
+    <!-- Ítems de menú secundarios -->
+    <rect x="18" y="62" width="38" height="5" rx="2" fill="#71717a" />
+    <rect x="18" y="72" width="46" height="5" rx="2" fill="#71717a" />
+    <rect x="18" y="82" width="32" height="5" rx="2" fill="#71717a" />
+
+    <rect x="18" y="98" width="28" height="4" rx="2" fill="#52525b" />
+    <rect x="18" y="106" width="44" height="5" rx="2" fill="#71717a" />
+    <rect x="18" y="116" width="40" height="5" rx="2" fill="#71717a" />
+    <rect x="18" y="126" width="48" height="5" rx="2" fill="#71717a" />
+
+    <!-- Mini perfil / Avatar en la base de la isla -->
+    <circle cx="26" cy="166" r="6" fill="#3f3f4e" />
+    <rect x="36" y="163" width="30" height="5" rx="2" fill="#a1a1aa" />
+  </g>
+
+  <!-- CONTENIDO PRINCIPAL CON ESPACIO RESPIRABLE -->
+  <g id="main-content">
+    <!-- Header / Título de página -->
+    <rect x="92" y="24" width="56" height="11" rx="3" style="fill: var(--user-accent, #fc3c44)" />
+    <rect x="92" y="40" width="75" height="5" rx="2" fill="#71717a" />
+
+    <!-- Estantes de tarjetas musicales -->
+    <rect x="92" y="52" width="44" height="44" rx="7" style="fill: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #2a2a36)" />
+    <rect x="142" y="52" width="44" height="44" rx="7" fill="#242430" stroke="rgba(255, 255, 255, 0.05)" />
+    <rect x="192" y="52" width="44" height="44" rx="7" fill="#242430" stroke="rgba(255, 255, 255, 0.05)" />
+    <rect x="242" y="52" width="44" height="44" rx="7" fill="#242430" stroke="rgba(255, 255, 255, 0.05)" />
+
+    <!-- Título de sección 2 -->
+    <rect x="92" y="104" width="65" height="7" rx="2" fill="#a1a1aa" />
+
+    <!-- Filas de canciones / catálogo -->
+    <rect x="92" y="116" width="194" height="14" rx="4" fill="#1c1c24" />
+    <circle cx="100" cy="123" r="4" fill="#3f3f4e" />
+    <rect x="108" y="121" width="50" height="4" rx="1.5" fill="#e4e4e7" />
+    <rect x="250" y="121" width="28" height="4" rx="1.5" fill="#71717a" />
+  </g>
+
+  <!-- REPRODUCTOR SUPERIOR SUSPENDIDO (ISLAND PLAYER FLOTANTE) -->
+  <g id="floating-island-player">
+    <!-- Cápsula suspendida en la parte superior derecha/central -->
+    <rect x="160" y="14" width="148" height="24" rx="12" fill="#1c1c26" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1" filter="drop-shadow(0 4px 12px rgba(0,0,0,0.4))" />
+    
+    <!-- Mini cover del track -->
+    <rect x="164" y="17" width="18" height="18" rx="4" style="fill: var(--user-accent, #fc3c44)" />
+    
+    <!-- Título y artista compactos -->
+    <rect x="187" y="20" width="38" height="4" rx="1.5" fill="#ffffff" />
+    <rect x="187" y="27" width="26" height="3" rx="1" fill="#71717a" />
+    
+    <!-- Controles de transporte (prev, play, next) -->
+    <circle cx="236" cy="26" r="3.5" fill="#52525b" />
+    <circle cx="247" cy="26" r="4.5" fill="#ffffff" />
+    <circle cx="258" cy="26" r="3.5" fill="#52525b" />
+    
+    <!-- Acciones (Queue, Lyrics) -->
+    <circle cx="274" cy="26" r="3" style="fill: var(--user-accent, #fc3c44)" />
+    <circle cx="284" cy="26" r="3" fill="#71717a" />
+    
+    <!-- Botón de ventana / cerrar sutil -->
+    <circle cx="298" cy="26" r="2.5" fill="#52525b" />
+  </g>
+</svg>

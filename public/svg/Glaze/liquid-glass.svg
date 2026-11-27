@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-labelledby="lg-title lg-desc">
+  <title id="lg-title">Liquid Glass glaze</title>
+  <desc id="lg-desc">Miniatura de Mint: la barra lateral y el reproductor flotante refractan la portada con un filo luminoso.</desc>
+  <defs>
+    <filter id="lg-ambient" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="lg-frost" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <clipPath id="lg-player">
+      <rect x="88" y="144" width="216" height="36" rx="18"/>
+    </clipPath>
+    <linearGradient id="lg-cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color: var(--user-accent, #ff4e6b)"/>
+      <stop offset="1" stop-color="#3a1219"/>
+    </linearGradient>
+    <linearGradient id="lg-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="lg-sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset=".6" stop-color="#ffffff" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="#0a0a0d"/>
+  <g filter="url(#lg-ambient)" opacity=".9">
+    <circle cx="118" cy="72" r="70" style="fill: var(--user-accent, #ff4e6b)" fill-opacity=".48"/>
+    <circle cx="268" cy="152" r="54" style="fill: var(--user-accent, #ff4e6b)" fill-opacity=".22"/>
+  </g>
+
+  <rect x="8" y="8" width="304" height="184" rx="14" fill="#0e0e12" fill-opacity=".72" stroke="#ffffff" stroke-opacity=".09"/>
+
+  <rect x="16" y="16" width="62" height="168" rx="10" fill="url(#lg-sheen)" stroke="url(#lg-rim)"/>
+  <path d="M26 16h42" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>
+  <rect x="24" y="28" width="46" height="14" rx="7" style="fill: var(--user-accent, #ff4e6b)" fill-opacity=".62"/>
+  <rect x="24" y="52" width="38" height="7" rx="3.5" fill="#ffffff" fill-opacity=".26"/>
+  <rect x="24" y="66" width="44" height="7" rx="3.5" fill="#ffffff" fill-opacity=".2"/>
+  <rect x="24" y="80" width="32" height="7" rx="3.5" fill="#ffffff" fill-opacity=".2"/>
+  <circle cx="30" cy="166" r="6" fill="#ffffff" fill-opacity=".14"/>
+  <rect x="42" y="163" width="24" height="6" rx="3" fill="#ffffff" fill-opacity=".18"/>
+
+  <rect x="92" y="36" width="104" height="112" rx="10" fill="url(#lg-cover)"/>
+  <circle cx="144" cy="92" r="30" fill="#0a0a0d" fill-opacity=".22"/>
+  <circle cx="144" cy="92" r="6" fill="#ffffff" fill-opacity=".5"/>
+  <rect x="212" y="44" width="80" height="9" rx="4.5" fill="#ffffff" fill-opacity=".42"/>
+  <rect x="212" y="60" width="54" height="6" rx="3" fill="#ffffff" fill-opacity=".2"/>
+  <rect x="212" y="76" width="48" height="16" rx="8" fill="#ffffff" fill-opacity=".88"/>
+  <rect x="266" y="76" width="34" height="16" rx="8" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".26"/>
+
+  <g clip-path="url(#lg-player)">
+    <g filter="url(#lg-frost)" opacity=".95">
+      <rect x="92" y="136" width="104" height="34" rx="6" fill="url(#lg-cover)"/>
+    </g>
+    <rect x="88" y="144" width="216" height="36" fill="#0e0e12" fill-opacity=".4"/>
+    <path d="M94 144h200l-70 36H88z" fill="#ffffff" fill-opacity=".08"/>
+  </g>
+  <rect x="88" y="144" width="216" height="36" rx="18" fill="none" stroke="url(#lg-rim)" stroke-width="1.2"/>
+  <path d="M104 144h184" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>
+
+  <rect x="98" y="152" width="20" height="20" rx="5" fill="url(#lg-cover)"/>
+  <rect x="126" y="155" width="52" height="5" rx="2.5" fill="#ffffff" fill-opacity=".62"/>
+  <rect x="126" y="164" width="34" height="4" rx="2" fill="#ffffff" fill-opacity=".3"/>
+  <circle cx="280" cy="162" r="9" fill="#ffffff" fill-opacity=".16"/>
+  <path d="M278 158l4 4-4 4z" fill="#ffffff" fill-opacity=".85"/>
+</svg>

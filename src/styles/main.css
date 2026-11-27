@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+/* Real self-hosted Mint typefaces from web/public/fonts/ */
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("/fonts/HostGrotesk.woff2") format("woff2");
+  font-weight: 1 999;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@property --karaoke {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@theme {
+  --font-sans: "Host Grotesk", "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-lyrics: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", monospace;
+
+  --color-bg: var(--mint-bg);
+  --color-surface: var(--mint-surface);
+  --color-surface-raised: var(--mint-surface-raised);
+  --color-surface-chrome: var(--mint-surface-chrome);
+  --color-fg: var(--mint-fg);
+  --color-muted: var(--mint-muted);
+  --color-subtle: var(--mint-subtle);
+  --color-border: var(--mint-border);
+  --color-border-strong: var(--mint-border-strong);
+  --color-accent: var(--mint-accent);
+  --color-accent-text: var(--mint-accent-text);
+  --color-select: var(--mint-select);
+  --color-switch-on: var(--mint-switch-on);
+  --color-btn-primary-bg: var(--mint-btn-primary-bg);
+  --color-btn-primary-fg: var(--mint-btn-primary-fg);
+  --color-btn-primary-hover: var(--mint-btn-primary-hover);
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --mint-bg: #0b0b0d;
+  --mint-surface: rgb(255 255 255 / 5.5%);
+  --mint-surface-raised: rgb(255 255 255 / 9%);
+  --mint-surface-chrome: rgb(255 255 255 / 7%);
+  --mint-fg: #f5f5f7;
+  --mint-muted: rgb(245 245 247 / 74%);
+  --mint-subtle: rgb(245 245 247 / 50%);
+  --mint-border: rgb(255 255 255 / 12%);
+  --mint-border-strong: rgb(255 255 255 / 22%);
+  --mint-accent: #fa233b;
+  --mint-accent-text: #ff7b8a;
+  --mint-select: #4f7cff;
+  --mint-switch-on: #30d158;
+  --mint-btn-primary-bg: #ffffff;
+  --mint-btn-primary-fg: #111114;
+  --mint-btn-primary-hover: #ebebef;
+
+  --ease-apple-spring: cubic-bezier(0.45, -0.05, 0.15, 1.05);
+  --ease-smooth: cubic-bezier(0.65, 0.05, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--mint-bg);
+    color: var(--mint-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--mint-bg);
+    color: var(--mint-fg);
+  }
+
+  ::selection {
+    background-color: var(--mint-accent);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mint-select);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Completely CLEAR glass materials — zero opaque gray borders, pure optical refraction over WebGL2 */
+.clear-glass {
+  background: linear-gradient(155deg, rgb(255 255 255 / 9%), rgb(255 255 255 / 3.5%));
+  border: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    inset 0 -1px 0 rgb(255 255 255 / 5%),
+    0 24px 64px rgb(0 0 0 / 34%);
+  backdrop-filter: saturate(185%) blur(28px);
+  -webkit-backdrop-filter: saturate(185%) blur(28px);
+}
+
+.clear-glass-stage {
+  background: linear-gradient(150deg, rgb(255 255 255 / 11%), rgb(255 255 255 / 3%));
+  border: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 32%),
+    inset 0 0 0 1px rgb(255 255 255 / 10%),
+    0 34px 96px rgb(0 0 0 / 48%);
+  backdrop-filter: saturate(195%) blur(34px);
+  -webkit-backdrop-filter: saturate(195%) blur(34px);
+}
+
+.clear-glass-pill {
+  background: linear-gradient(160deg, rgb(255 255 255 / 11%), rgb(255 255 255 / 4.5%));
+  border: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 24%),
+    0 12px 32px rgb(0 0 0 / 26%);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+}
+
+.clear-glass-inner {
+  background: rgb(255 255 255 / 6%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+.clear-glass-inner:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.clear-divider {
+  border-color: rgb(255 255 255 / 10%);
+}
+
+.hero-text-shadow {
+  text-shadow: 0 2px 24px rgb(0 0 0 / 36%);
+}
+
+.st-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  transition: background-color 180ms var(--ease-smooth);
+  flex-shrink: 0;
+}
+
+.st-switch.on {
+  background: var(--mint-switch-on);
+}
+
+.st-switch.dead {
+  opacity: 0.45;
+}
+
+.st-switch i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+  transform: translateX(2px);
+  transition: transform 180ms var(--ease-apple-spring);
+}
+
+.st-switch.on i {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

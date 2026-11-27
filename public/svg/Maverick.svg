@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%">
+  <!-- Fondo / Borde del contenedor principal -->
+  <rect x="0" y="0" width="320" height="200" rx="12" fill="#18181b" stroke="#3f3f46" stroke-width="2" />
+
+  <!-- BARRA SUPERIOR CON REPRODUCTOR LCD FULL-WIDTH -->
+  <g id="top-player-bar">
+    <!-- Fondo del reproductor de extremo a extremo -->
+    <rect x="0" y="0" width="320" height="26" rx="12" fill="#202023" />
+    <rect x="0" y="13" width="320" height="13" fill="#202023" />
+
+    <!-- Controles de ventana / minimizar (izquierda o derecha según sistema, aquí derecha) -->
+    <circle cx="282" cy="13" r="3" fill="#52525b" />
+    <circle cx="293" cy="13" r="3" fill="#52525b" />
+    <circle cx="304" cy="13" r="3" fill="#ef4444" />
+
+    <!-- Elementos del reproductor LCD en el centro de la barra -->
+    <circle cx="100" cy="13" r="4" style="fill: var(--user-accent, #fc3c44)" />
+    <rect x="110" y="10" width="100" height="6" rx="2" style="fill: var(--user-accent, #fc3c44)" />
+    <rect x="215" y="11" width="30" height="4" rx="2" fill="#71717a" />
+  </g>
+
+  <!-- BARRA LATERAL (SIDEBAR) - Ocupa desde abajo del reproductor hasta el fondo -->
+  <g id="sidebar">
+    <rect x="12" y="34" width="68" height="154" rx="6" fill="#27272a" />
+    
+    <!-- Ítem seleccionado (ej. "New") -->
+    <rect x="16" y="38" width="60" height="12" rx="4" style="fill: var(--user-accent, #fc3c44)" />
+    
+    <!-- Menú de ítems navegación -->
+    <rect x="16" y="56" width="40" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="66" width="48" height="5" rx="2" fill="#71717a" />
+
+    <rect x="16" y="80" width="30" height="4" rx="2" fill="#52525b" />
+    <rect x="16" y="88" width="42" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="98" width="36" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="108" width="44" height="5" rx="2" fill="#71717a" />
+    
+    <rect x="16" y="122" width="30" height="4" rx="2" fill="#52525b" />
+    <rect x="16" y="130" width="52" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="140" width="24" height="5" rx="2" fill="#71717a" />
+
+    <!-- Elementos inferiores de la sidebar -->
+    <rect x="16" y="154" width="45" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="164" width="35" height="5" rx="2" fill="#52525b" />
+    <rect x="16" y="174" width="50" height="5" rx="2" fill="#52525b" />
+  </g>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <g id="main-content">
+    <!-- Título de sección ("New") -->
+    <rect x="90" y="38" width="45" height="10" rx="3" style="fill: var(--user-accent, #fc3c44)" />
+    <!-- Subtítulo ("Discover for You") -->
+    <rect x="90" y="52" width="65" height="6" rx="2" fill="#a1a1aa" />
+    
+    <!-- Fila 1: Tarjetas superiores (Discover for You) -->
+    <rect x="90" y="62" width="38" height="38" rx="6" style="fill: color-mix(in srgb, var(--user-accent, #fc3c44) 55%, #3f3f46)" />
+    <rect x="132" y="62" width="38" height="38" rx="6" fill="#3f3f46" />
+    <rect x="174" y="62" width="38" height="38" rx="6" fill="#3f3f46" />
+    <rect x="216" y="62" width="38" height="38" rx="6" fill="#3f3f46" />
+    <rect x="258" y="62" width="50" height="38" rx="6" fill="#27272a" />
+
+    <!-- Subtítulo inferior ("Made For You") -->
+    <rect x="90" y="106" width="60" height="6" rx="2" fill="#a1a1aa" />
+
+    <!-- Fila 2: Grid inferior con tarjetas más alargadas hacia abajo -->
+    <rect x="90" y="116" width="38" height="52" rx="6" fill="#3f3f46" />
+    <rect x="132" y="116" width="38" height="52" rx="6" fill="#3f3f46" />
+    <rect x="174" y="116" width="38" height="52" rx="6" fill="#3f3f46" />
+    <rect x="216" y="116" width="38" height="52" rx="6" fill="#3f3f46" />
+    <rect x="258" y="116" width="50" height="52" rx="6" fill="#3f3f46" />
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Immersive Spectrum Deck</title>
+  <desc id="desc">Portada centrada sobre un ecualizador de barras verticales y un dock flotante.</desc>
+  <defs>
+    <linearGradient id="sdart" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #ffffff)"/>
+      <stop offset=".55" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 80%, #4a7bd0)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 25%, #26224a)"/>
+    </linearGradient>
+    <linearGradient id="bars" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--user-accent, #fc3c44)" stop-opacity=".95"/>
+      <stop offset="1" style="stop-color: var(--user-accent, #fc3c44)" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="#0b0d16"/>
+  <circle cx="160" cy="82" r="78" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".16"/>
+  <rect x="102" y="28" width="116" height="116" rx="12" fill="url(#sdart)"/>
+  <path d="M102 118c26-30 46-16 58-38 16 8 38 22 58 4v60h-116Z" fill="#0e1426" fill-opacity=".45"/>
+  <circle cx="132" cy="56" r="10" fill="#eafffb" fill-opacity=".55"/>
+
+  <g fill="url(#bars)">
+    <rect x="42" y="132" width="7" height="18" rx="3.5"/>
+    <rect x="55" y="120" width="7" height="30" rx="3.5"/>
+    <rect x="68" y="104" width="7" height="46" rx="3.5"/>
+    <rect x="81" y="124" width="7" height="26" rx="3.5"/>
+    <rect x="232" y="118" width="7" height="32" rx="3.5"/>
+    <rect x="245" y="102" width="7" height="48" rx="3.5"/>
+    <rect x="258" y="122" width="7" height="28" rx="3.5"/>
+    <rect x="271" y="134" width="7" height="16" rx="3.5"/>
+  </g>
+
+  <rect x="112" y="162" width="96" height="22" rx="11" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".26"/>
+  <circle cx="126" cy="173" r="2" fill="#ffffff" fill-opacity=".7"/>
+  <circle cx="141" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
+  <circle cx="160" cy="173" r="3" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".95"/>
+  <circle cx="179" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
+  <circle cx="194" cy="173" r="2" fill="#ffffff" fill-opacity=".7"/>
+</svg>

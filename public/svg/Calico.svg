@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%">
+  <!-- Fondo / Borde del contenedor principal -->
+  <rect x="0" y="0" width="320" height="200" rx="12" fill="#18181b" stroke="#3f3f46" stroke-width="2" />
+
+  <!-- BARRA DE NAVEGACIÓN SUPERIOR / CABECERA -->
+  <g id="top-bar">
+    <!-- Buscador (izquierda) -->
+    <rect x="12" y="10" width="60" height="14" rx="7" fill="#27272a" />
+    <!-- Botones/Controles de ventana o navegación (centro/derecha) -->
+    <circle cx="85" cy="17" r="3" fill="#3f3f46" />
+    <circle cx="95" cy="17" r="3" fill="#3f3f46" />
+    <circle cx="105" cy="17" r="3" fill="#3f3f46" />
+    <circle cx="300" cy="17" r="3" fill="#52525b" />
+  </g>
+
+  <!-- BARRA LATERAL (SIDEBAR) - Extendida hasta abajo -->
+  <g id="sidebar">
+    <rect x="12" y="32" width="68" height="158" rx="6" fill="#27272a" />
+    
+    <!-- Ítem seleccionado (ej. "New") -->
+    <rect x="16" y="36" width="60" height="12" rx="4" style="fill: var(--user-accent, #fc3c44)" />
+    
+    <!-- Menú de ítems navegación -->
+    <rect x="16" y="54" width="40" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="64" width="48" height="5" rx="2" fill="#71717a" />
+
+    <rect x="16" y="78" width="30" height="4" rx="2" fill="#52525b" />
+    <rect x="16" y="86" width="42" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="96" width="36" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="106" width="44" height="5" rx="2" fill="#71717a" />
+    
+    <rect x="16" y="120" width="30" height="4" rx="2" fill="#52525b" />
+    <rect x="16" y="128" width="52" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="138" width="24" height="5" rx="2" fill="#71717a" />
+
+    <!-- Elementos adicionales en la parte baja de la sidebar -->
+    <rect x="16" y="152" width="45" height="5" rx="2" fill="#71717a" />
+    <rect x="16" y="162" width="35" height="5" rx="2" fill="#52525b" />
+    <rect x="16" y="172" width="50" height="5" rx="2" fill="#52525b" />
+  </g>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <g id="main-content">
+    <!-- Título de sección -->
+    <rect x="90" y="34" width="45" height="10" rx="3" style="fill: var(--user-accent, #fc3c44)" />
+    <!-- Subtítulo -->
+    <rect x="90" y="48" width="65" height="6" rx="2" fill="#a1a1aa" />
+    
+    <!-- Fila 1: Tarjetas/Tarjetero superior (Discover for You) -->
+    <rect x="90" y="58" width="40" height="40" rx="6" style="fill: color-mix(in srgb, var(--user-accent, #fc3c44) 55%, #3f3f46)" />
+    <rect x="134" y="58" width="40" height="40" rx="6" fill="#3f3f46" />
+    <rect x="178" y="58" width="40" height="40" rx="6" fill="#3f3f46" />
+    <rect x="222" y="58" width="40" height="40" rx="6" fill="#3f3f46" />
+    <rect x="266" y="58" width="42" height="40" rx="6" fill="#27272a" />
+
+    <!-- Subtítulo 2 -->
+    <rect x="90" y="104" width="60" height="6" rx="2" fill="#a1a1aa" />
+
+    <!-- Fila 2: Grid inferior (Made For You) -->
+    <rect x="90" y="114" width="40" height="34" rx="6" fill="#3f3f46" />
+    <rect x="134" y="114" width="40" height="34" rx="6" fill="#3f3f46" />
+    <rect x="178" y="114" width="40" height="34" rx="6" fill="#3f3f46" />
+    <rect x="222" y="114" width="40" height="34" rx="6" fill="#3f3f46" />
+    <rect x="266" y="114" width="42" height="34" rx="6" fill="#3f3f46" />
+  </g>
+
+  <!-- REPRODUCTOR INFERIOR (BOTTOM PLAYER BAR) -->
+  <g id="player-bar">
+    <rect x="84" y="156" width="224" height="34" rx="6" fill="#27272a" />
+    <!-- Carátula de canción -->
+    <rect x="90" y="163" width="20" height="20" rx="3" style="fill: color-mix(in srgb, var(--user-accent, #fc3c44) 60%, #52525b)" />
+    <!-- Info de texto -->
+    <rect x="114" y="167" width="35" height="5" rx="2" style="fill: var(--user-accent, #fc3c44)" />
+    <rect x="114" y="175" width="25" height="4" rx="2" fill="#71717a" />
+    <!-- Barra de progreso -->
+    <rect x="156" y="172" width="80" height="3" rx="1.5" fill="#3f3f46" />
+    <rect x="156" y="172" width="35" height="3" rx="1.5" style="fill: var(--user-accent, #fc3c44)" />
+    <!-- Controles de reproducción -->
+    <circle cx="255" cy="173" r="4" style="fill: var(--user-accent, #fc3c44)" />
+    <circle cx="270" cy="173" r="3" fill="#71717a" />
+    <circle cx="282" cy="173" r="3" fill="#71717a" />
+  </g>
+</svg>

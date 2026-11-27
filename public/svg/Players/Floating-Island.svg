@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="96" viewBox="0 0 1600 96" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">Floating Island Player</title><desc id="desc">Cápsula flotante interactiva con controles integrados, buscador flotante y cola desplegable.</desc>
+<!-- Cápsula suspendida centrada -->
+<rect x="360" y="16" width="880" height="64" rx="32" fill="#14141c" stroke="#fff" stroke-opacity=".18" filter="drop-shadow(0 8px 24px rgba(0,0,0,0.5))"/>
+<rect x="374" y="24" width="48" height="48" rx="14" style="fill: var(--user-accent, #fc3c44)"/>
+<!-- Mini waveform/disc -->
+<circle cx="398" cy="48" r="8" fill="#fff" fill-opacity=".3"/>
+<circle cx="398" cy="48" r="3" fill="#14141c"/>
+
+<!-- Track info -->
+<rect x="438" y="36" width="160" height="10" rx="4" fill="#fff"/>
+<rect x="438" y="52" width="110" height="8" rx="3" fill="#fff" fill-opacity=".5"/>
+
+<!-- Scrubber barra fina -->
+<rect x="630" y="46" width="300" height="4" rx="2" fill="#fff" fill-opacity=".2"/>
+<rect x="630" y="46" width="120" height="4" rx="2" style="fill: var(--user-accent, #fc3c44)"/>
+<circle cx="750" cy="48" r="5" style="fill: var(--user-accent, #fc3c44)"/>
+
+<!-- Transport & island actions -->
+<g stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M960 42v12l-8-6 8-6Z"/>
+  <circle cx="986" cy="48" r="14" fill="#fff" fill-opacity=".15" stroke="none"/>
+  <path d="M982 43v10l8-5-8-5Z" style="fill:#fff"/>
+  <path d="M1012 42v12l8-6-8-6Z"/>
+  
+  <!-- Search icon trigger -->
+  <circle cx="1060" cy="48" r="6"/>
+  <path d="m1064 52 4 4"/>
+  
+  <!-- Queue icon trigger -->
+  <path d="M1100 44h14M1100 48h14M1100 52h8" style="stroke: var(--user-accent, #fc3c44)"/>
+  
+  <!-- Expand/Immersive trigger -->
+  <path d="M1140 44h6v6m0-6-7 7m-7 3h-6v-6m0 6 7-7"/>
+</g>
+</svg>

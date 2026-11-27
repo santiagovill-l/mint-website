@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Immersive Sonoma</title>
+  <desc id="desc">Portada a sangre completa con un panel de vidrio flotante a la derecha y controles superpuestos.</desc>
+  <defs>
+    <linearGradient id="bleed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 25%, #2a3550)"/>
+      <stop offset=".5" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 70%, #5d6d8f)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #d9b39a)"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="url(#bleed)"/>
+  <path d="M0 150c58-30 102 8 160-14 56-21 110-6 160-28v92H0Z" fill="#1b1c26" fill-opacity=".55"/>
+  <circle cx="88" cy="70" r="30" style="fill: color-mix(in srgb, var(--user-accent, #fc3c44) 35%, #ffffff)" fill-opacity=".35"/>
+  <path d="M0 0h320v200H0Z" fill="#0a0b10" fill-opacity=".14"/>
+
+  <rect x="186" y="48" width="116" height="104" rx="12" fill="url(#glass)" stroke="#ffffff" stroke-opacity=".32"/>
+  <rect x="198" y="62" width="52" height="7" rx="3.5" fill="#ffffff" fill-opacity=".65"/>
+  <rect x="198" y="76" width="88" height="4" rx="2" fill="#ffffff" fill-opacity=".32"/>
+  <rect x="198" y="90" width="88" height="4" rx="2" fill="#ffffff" fill-opacity=".22"/>
+  <rect x="198" y="104" width="68" height="4" rx="2" fill="#ffffff" fill-opacity=".18"/>
+  <rect x="198" y="118" width="88" height="4" rx="2" fill="#ffffff" fill-opacity=".22"/>
+  <rect x="198" y="132" width="48" height="4" rx="2" fill="#ffffff" fill-opacity=".18"/>
+
+  <rect x="24" y="158" width="160" height="26" rx="13" fill="#0b0c11" fill-opacity=".55" stroke="#ffffff" stroke-opacity=".18"/>
+  <circle cx="42" cy="171" r="7" style="fill: var(--user-accent, #fc3c44)"/>
+  <path d="m40 167 6 4-6 4Z" fill="#ffffff"/>
+  <rect x="58" y="167" width="76" height="4" rx="2" fill="#ffffff" fill-opacity=".38"/>
+  <rect x="58" y="176" width="52" height="3" rx="1.5" fill="#ffffff" fill-opacity=".22"/>
+  <circle cx="162" cy="171" r="2" fill="#ffffff" fill-opacity=".55"/>
+  <circle cx="172" cy="171" r="2" fill="#ffffff" fill-opacity=".4"/>
+</svg>

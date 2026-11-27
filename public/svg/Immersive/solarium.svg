@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Immersive Solarium</title>
+  <desc id="desc">Portada circular centrada con un halo de luz cálido y un dock flotante en la parte inferior.</desc>
+  <defs>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" style="stop-color: var(--user-accent, #fc3c44)" stop-opacity=".45"/>
+      <stop offset="1" style="stop-color: var(--user-accent, #fc3c44)" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #ffffff)"/>
+      <stop offset=".55" style="stop-color: var(--user-accent, #fc3c44)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #000000)"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="#140d0c"/>
+  <rect width="320" height="200" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".06"/>
+  <circle cx="160" cy="92" r="86" fill="url(#halo)"/>
+  <circle cx="160" cy="92" r="52" fill="url(#art)"/>
+  <circle cx="160" cy="92" r="52" fill="none" stroke="#ffffff" stroke-opacity=".24"/>
+  <path d="M132 108c14-22 28-30 44-24 9 3 15 12 18 22-16 10-44 12-62 2Z" fill="#3b2420" fill-opacity=".55"/>
+  <circle cx="145" cy="74" r="7" fill="#fff3dc" fill-opacity=".75"/>
+
+  <rect x="112" y="162" width="96" height="22" rx="11" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-opacity=".28"/>
+  <circle cx="126" cy="173" r="2" fill="#ffffff" fill-opacity=".7"/>
+  <circle cx="141" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
+  <circle cx="156" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
+  <circle cx="171" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
+  <circle cx="194" cy="173" r="3" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".95"/>
+</svg>

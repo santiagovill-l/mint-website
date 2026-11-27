@@ -1,0 +1,142 @@
+import { SITE_CONFIG } from './site';
+
+export interface RouteSeoMeta {
+  path: string;
+  title: string;
+  description: string;
+  changefreq: 'weekly' | 'monthly';
+  priority: string;
+  noscriptSummary: string;
+  schemas: Record<string, unknown>[];
+}
+
+const softwareApplicationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Mint',
+  operatingSystem: 'Windows 10, Windows 11',
+  applicationCategory: 'MultimediaApplication',
+  softwareVersion: SITE_CONFIG.version,
+  description:
+    'Native Windows desktop music player uniting Local bit-perfect audio (ManagedBass), Spotify (Web Playback SDK + Widevine), Apple Music (MusicKit JS + FairPlay), YouTube Music (InnerTube), and SoundCloud in one universal queue with real-time word-synced lyrics.',
+  url: `${SITE_CONFIG.siteUrl}/`,
+  downloadUrl: `${SITE_CONFIG.siteUrl}/download`,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Mint',
+  url: `${SITE_CONFIG.siteUrl}/`,
+  description: 'Official website for Mint, the native high-fidelity Windows desktop music player.',
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Does Mint convert Spotify or Apple Music tracks into YouTube Music streams?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Every platform plays natively using its own official protocol or SDK: Local files via .NET 10 ManagedBass 32-bit float, Spotify via Web Playback SDK with Widevine CDM, Apple Music via MusicKit JS and FairPlay, YouTube Music via native C# InnerTube, and SoundCloud via OAuth 2.0 direct streaming.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Where do synchronized karaoke lyrics come from?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Mint checks embedded local ID3v2 SYLT tags first, then resolves LyricsPlus, Better Lyrics, LrcMux, Karalyr, LiriQo, Lyrica, Apple Music, YRC/QRC, AMLL, and LRCLIB with local disk caching.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How are my account tokens stored?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Desktop session refresh tokens are sealed with Windows DPAPI inside the local .NET backend and are never persisted in browser localStorage.',
+      },
+    },
+  ],
+};
+
+export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
+  '/': {
+    path: '/',
+    title: 'Mint — Native Desktop Music Player for Windows',
+    description:
+      'Native Windows music player for local bit-perfect audio, Spotify, Apple Music, YouTube Music, and SoundCloud—with real-time karaoke lyrics and zero ads.',
+    changefreq: 'weekly',
+    priority: '1.0',
+    noscriptSummary:
+      'Mint is a native Windows 10/11 desktop music player powered by .NET 10 and ManagedBass 32-bit float audio, combining Local FLAC/ALAC, Spotify, Apple Music, YouTube Music, and SoundCloud into one queue with syllable-synced lyrics.',
+    schemas: [softwareApplicationSchema, websiteSchema],
+  },
+  '/features': {
+    path: '/features',
+    title: 'Features, Native Playback & ManagedBass Audio — Mint',
+    description:
+      'Native platform playback (no YouTube proxy), ManagedBass 32-bit float DSP, real-time syllable-synced karaoke lyrics, Dynamic Floating Island, and 4 layouts.',
+    changefreq: 'monthly',
+    priority: '0.9',
+    noscriptSummary:
+      'Mint features native playback per provider, BS.1770 -14 LUFS loudness normalization, Biquad EQ, True-Peak limiting, AutoMix SQLite BPM cache, real-time character/syllable/line lyrics, and 4 desktop layouts.',
+    schemas: [softwareApplicationSchema],
+  },
+  '/download': {
+    path: '/download',
+    title: 'Download Mint for Windows 10 & 11 (64-bit)',
+    description:
+      'Download Mint for Windows with the bundled .NET 10 ManagedBass audio engine and CastLabs Widevine CDM. Verify the SHA-256 checksum and system requirements.',
+    changefreq: 'weekly',
+    priority: '0.9',
+    noscriptSummary:
+      'Download Mint v0.1.1 for Windows 10 and Windows 11 (64-bit). Self-contained installer with ManagedBass audio engine and Widevine CDM support.',
+    schemas: [softwareApplicationSchema],
+  },
+  '/changelog': {
+    path: '/changelog',
+    title: 'Changelog & Release Notes — Mint',
+    description:
+      'Release history for Mint covering Mint Nova layout, Dynamic Floating Island, transparent miniplayers, ManagedBass DSP, and Windows DPAPI security hardening.',
+    changefreq: 'weekly',
+    priority: '0.7',
+    noscriptSummary:
+      'Mint release notes for versions 0.1.1 and 0.1.0 including Mint Nova, Floating Island, Karaoke Lyrics, and MINT-01/MINT-02 security updates.',
+    schemas: [websiteSchema],
+  },
+  '/support': {
+    path: '/support',
+    title: 'Support & FAQ — Mint',
+    description:
+      'Answers about native Spotify and Apple Music playback, bit-perfect WASAPI output, real-time karaoke lyrics sources, and Windows DPAPI privacy in Mint.',
+    changefreq: 'monthly',
+    priority: '0.7',
+    noscriptSummary:
+      'Frequently asked questions about Mint native platform playback, WASAPI output, lyric timing sources, and DPAPI security.',
+    schemas: [faqSchema],
+  },
+  '/privacy': {
+    path: '/privacy',
+    title: 'Privacy & Local-First Security — Mint',
+    description:
+      'How Mint protects your library and credentials: local-first storage, Windows DPAPI token sealing (MINT-02), and constant-time loopback IPC authentication (MINT-01).',
+    changefreq: 'monthly',
+    priority: '0.5',
+    noscriptSummary:
+      'Mint stores your local library index, lyrics cache, and BPM database locally on Windows and seals session tokens with DPAPI.',
+    schemas: [websiteSchema],
+  },
+};
+
+export function getRouteSeo(path: string): RouteSeoMeta {
+  const normalized = path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+  return ROUTE_SEO[normalized] ?? ROUTE_SEO['/']!;
+}

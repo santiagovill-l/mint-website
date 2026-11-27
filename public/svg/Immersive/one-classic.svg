@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Immersive One Classic</title>
+  <desc id="desc">Portada a sangre completa con una barra de controles clásica en la parte inferior.</desc>
+  <defs>
+    <linearGradient id="classic-art" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #7f9bb8)"/>
+      <stop offset=".55" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 65%, #4a5875)"/>
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 30%, #1b1e2b)"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="url(#classic-art)"/>
+  <path d="M0 140c52-24 92 6 146-18 46-20 118-6 174-26v104H0Z" fill="#0d1018" fill-opacity=".5"/>
+  <circle cx="92" cy="58" r="22" fill="#e5eef7" fill-opacity=".28"/>
+
+  <rect x="24" y="24" width="74" height="7" rx="3.5" fill="#ffffff" fill-opacity=".7"/>
+  <rect x="24" y="38" width="48" height="4" rx="2" fill="#ffffff" fill-opacity=".4"/>
+
+  <rect x="24" y="146" width="272" height="36" rx="10" fill="#050507" fill-opacity=".72" stroke="#ffffff" stroke-opacity=".16"/>
+  <rect x="36" y="156" width="24" height="16" rx="3" fill="#ffffff" fill-opacity=".16"/>
+
+  <g fill="#ffffff" fill-opacity=".55">
+    <circle cx="102" cy="164" r="2.5"/>
+    <circle cx="124" cy="164" r="2.5"/>
+    <circle cx="146" cy="164" r="2.5"/>
+    <circle cx="190" cy="164" r="2.5"/>
+    <circle cx="212" cy="164" r="2.5"/>
+  </g>
+  <circle cx="168" cy="164" r="9" fill="#ffffff" fill-opacity=".92"/>
+  <path d="m166 160 5 4-5 4Z" fill="#0a0b0f"/>
+
+  <rect x="36" y="176" width="16" height="3" rx="1.5" fill="#ffffff" fill-opacity=".5"/>
+  <rect x="58" y="176" width="196" height="3" rx="1.5" fill="#ffffff" fill-opacity=".18"/>
+  <rect x="58" y="176" width="84" height="3" rx="1.5" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".9"/>
+  <rect x="266" y="174" width="18" height="3" rx="1.5" fill="#ffffff" fill-opacity=".3"/>
+</svg>
