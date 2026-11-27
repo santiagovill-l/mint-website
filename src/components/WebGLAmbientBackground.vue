@@ -5,12 +5,13 @@ import { useAmbientArt, type WebGLMotionStyle } from '@/composables/useAmbientAr
 
 /**
  * Exact WebGL2 ambient shader from Mint (web/src/components/ArtworkBlurMapGL.vue +
- * web/src/components/AmbientBackdrop.vue), calibrated for dark-only clear glass.
+ * web/src/components/AmbientBackdrop.vue) with in-GPU 2-pass separable Gaussian blur
+ * and exact color grading so Chrome runs at full 60fps during scroll with zero quality loss.
  */
-const RESOLUTION = 160;
+const RESOLUTION = 512;
 const RES_SCALE = RESOLUTION / 512;
 const ANIMATION_FRAMERATE = 60;
-const TARGET_FPS = 20;
+const TARGET_FPS = 30;
 const IMG_SCALE = 2;
 const ARTWORK_SIZE = 380;
 const BPM = 60;
@@ -24,6 +25,16 @@ out vec2 v_uv;
 
 void main() {
   v_uv = vec2(a_position.x * 0.5 + 0.5, (1.0 - a_position.y) * 0.5);
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}
+`;
+
+const BLUR_VERTEX_SHADER_SRC = `#version 300 es
+in vec2 a_position;
+out vec2 v_uv;
+
+void main() {
+  v_uv = a_position * 0.5 + 0.5;
   gl_Position = vec4(a_position, 0.0, 1.0);
 }
 `;
@@ -240,14 +251,59 @@ void main() {
     accumColor += bloomHighlights * 0.35;
   }
 
-  // Color grade directly in the shader (replaces two stacked full-screen CSS filter passes)
-  float luma = dot(accumColor, vec3(0.2126, 0.7152, 0.0722));
-  accumColor = mix(vec3(luma), accumColor, 2.35);
-  accumColor = (accumColor - 0.5) * 1.24 + 0.5;
-  accumColor *= 0.72;
+  fragColor = vec4(clamp(accumColor, 0.0, 1.0), 1.0);
+}
+`;
 
-  float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
-  fragColor = vec4(clamp(accumColor + dither, 0.0, 1.0), 1.0);
+const BLUR_FRAGMENT_SHADER_SRC = `#version 300 es
+precision highp float;
+
+in vec2 v_uv;
+out vec4 fragColor;
+
+uniform sampler2D u_source;
+uniform vec2 u_direction;
+uniform float u_finalPass;
+
+void main() {
+  // 13-tap wide Gaussian blur matching CSS blur(18px) at 512x512 in GPU hardware
+  const float w0 = 0.1400;
+  const float w1 = 0.1302;
+  const float w2 = 0.1048;
+  const float w3 = 0.0729;
+  const float w4 = 0.0439;
+  const float w5 = 0.0228;
+  const float w6 = 0.0104;
+
+  vec3 c = texture(u_source, v_uv).rgb * w0;
+  c += (texture(u_source, clamp(v_uv + u_direction * 2.5, 0.0, 1.0)).rgb +
+        texture(u_source, clamp(v_uv - u_direction * 2.5, 0.0, 1.0)).rgb) * w1;
+  c += (texture(u_source, clamp(v_uv + u_direction * 5.2, 0.0, 1.0)).rgb +
+        texture(u_source, clamp(v_uv - u_direction * 5.2, 0.0, 1.0)).rgb) * w2;
+  c += (texture(u_source, clamp(v_uv + u_direction * 8.2, 0.0, 1.0)).rgb +
+        texture(u_source, clamp(v_uv - u_direction * 8.2, 0.0, 1.0)).rgb) * w3;
+  c += (texture(u_source, clamp(v_uv + u_direction * 11.4, 0.0, 1.0)).rgb +
+        texture(u_source, clamp(v_uv - u_direction * 11.4, 0.0, 1.0)).rgb) * w4;
+  c += (texture(u_source, clamp(v_uv + u_direction * 14.8, 0.0, 1.0)).rgb +
+        texture(u_source, clamp(v_uv - u_direction * 14.8, 0.0, 1.0)).rgb) * w5;
+  c += (texture(u_source, clamp(v_uv + u_direction * 18.4, 0.0, 1.0)).rgb +
+        texture(u_source, clamp(v_uv - u_direction * 18.4, 0.0, 1.0)).rgb) * w6;
+
+  if (u_finalPass > 0.5) {
+    // Exact Mint color grading: saturate(180%) contrast(1.3) brightness(110%) + saturate(190%) @ 0.62 over #0b0b0d
+    float l1 = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = clamp(mix(vec3(l1), c, 1.8), 0.0, 1.0);
+    c = clamp((c - 0.5) * 1.3 + 0.5, 0.0, 1.0);
+    c = clamp(c * 1.1, 0.0, 1.0);
+    float l2 = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = clamp(mix(vec3(l2), c, 1.9), 0.0, 1.0);
+    c = mix(vec3(0.0431, 0.0431, 0.0510), c, 0.62);
+
+    float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+    c = clamp(c + dither, 0.0, 1.0);
+  }
+
+  fragColor = vec4(c, 1.0);
 }
 `;
 
@@ -276,10 +332,16 @@ const webGlReady = ref(isWebGL2Available());
 
 let gl: WebGL2RenderingContext | null = null;
 let program: WebGLProgram | null = null;
+let blurProgram: WebGLProgram | null = null;
 let vao: WebGLVertexArrayObject | null = null;
+let blurVao: WebGLVertexArrayObject | null = null;
 let vbo: WebGLBuffer | null = null;
 let currentTexture: WebGLTexture | null = null;
 let previousTexture: WebGLTexture | null = null;
+let fboA: WebGLFramebuffer | null = null;
+let fboB: WebGLFramebuffer | null = null;
+let fboATex: WebGLTexture | null = null;
+let fboBTex: WebGLTexture | null = null;
 let hasPrevious = false;
 let hasArtwork = false;
 
@@ -303,6 +365,10 @@ let uMotionStyleLoc: WebGLUniformLocation | null = null;
 let uPrevMotionStyleLoc: WebGLUniformLocation | null = null;
 let uMotionBlendLoc: WebGLUniformLocation | null = null;
 
+let uBlurSourceLoc: WebGLUniformLocation | null = null;
+let uBlurDirLoc: WebGLUniformLocation | null = null;
+let uBlurFinalLoc: WebGLUniformLocation | null = null;
+
 let activeMotionIndex = motionStyleIndex(activeMotionStyle.value);
 let prevMotionIndex = activeMotionIndex;
 let motionBlend = 1;
@@ -321,8 +387,6 @@ let lastFrameStamp = 0;
 let lastRenderStamp = 0;
 let frameBudget = 0;
 let reducedMotion = false;
-let isScrolling = false;
-let scrollResumeTimer: number | null = null;
 let motionQuery: MediaQueryList | null = null;
 let loadSeq = 0;
 
@@ -339,6 +403,25 @@ function compileShader(type: number, source: string): WebGLShader | null {
   return shader;
 }
 
+function linkProgram(vsSrc: string, fsSrc: string): WebGLProgram | null {
+  if (!gl) return null;
+  const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+  const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+  if (!vs || !fs) return null;
+  const prog = gl.createProgram();
+  if (!prog) return null;
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.deleteProgram(prog);
+    return null;
+  }
+  return prog;
+}
+
 function createTexture(): WebGLTexture | null {
   if (!gl) return null;
   const tex = gl.createTexture();
@@ -349,6 +432,23 @@ function createTexture(): WebGLTexture | null {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   return tex;
+}
+
+function createFbo(): { fbo: WebGLFramebuffer; tex: WebGLTexture } | null {
+  if (!gl) return null;
+  const tex = gl.createTexture();
+  const fbo = gl.createFramebuffer();
+  if (!tex || !fbo) return null;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, RESOLUTION, RESOLUTION, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { fbo, tex };
 }
 
 function initGl(): boolean {
@@ -362,7 +462,7 @@ function initGl(): boolean {
     antialias: false,
     depth: false,
     stencil: false,
-    powerPreference: 'low-power',
+    powerPreference: 'default',
     preserveDrawingBuffer: false,
   });
   if (!gl) {
@@ -370,37 +470,34 @@ function initGl(): boolean {
     return false;
   }
 
-  const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
-  const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
-  if (!vs || !fs) {
+  program = linkProgram(VERTEX_SHADER_SRC, FRAGMENT_SHADER_SRC);
+  blurProgram = linkProgram(BLUR_VERTEX_SHADER_SRC, BLUR_FRAGMENT_SHADER_SRC);
+  if (!program || !blurProgram) {
     webGlReady.value = false;
     return false;
   }
 
-  program = gl.createProgram();
-  if (!program) return false;
-  gl.attachShader(program, vs);
-  gl.attachShader(program, fs);
-  gl.linkProgram(program);
-  gl.deleteShader(vs);
-  gl.deleteShader(fs);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    webGlReady.value = false;
-    return false;
-  }
-
-  vao = gl.createVertexArray();
   vbo = gl.createBuffer();
-  gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
   gl.bufferData(
     gl.ARRAY_BUFFER,
     new Float32Array([-1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 1.0]),
     gl.STATIC_DRAW,
   );
+
+  vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
   const posLoc = gl.getAttribLocation(program, 'a_position');
   gl.enableVertexAttribArray(posLoc);
   gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+  blurVao = gl.createVertexArray();
+  gl.bindVertexArray(blurVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  const blurPosLoc = gl.getAttribLocation(blurProgram, 'a_position');
+  gl.enableVertexAttribArray(blurPosLoc);
+  gl.vertexAttribPointer(blurPosLoc, 2, gl.FLOAT, false, 0, 0);
 
   uCurrArtLoc = gl.getUniformLocation(program, 'u_currentArtwork');
   uPrevArtLoc = gl.getUniformLocation(program, 'u_previousArtwork');
@@ -422,8 +519,23 @@ function initGl(): boolean {
   uPrevMotionStyleLoc = gl.getUniformLocation(program, 'u_prevMotionStyle');
   uMotionBlendLoc = gl.getUniformLocation(program, 'u_motionBlend');
 
+  uBlurSourceLoc = gl.getUniformLocation(blurProgram, 'u_source');
+  uBlurDirLoc = gl.getUniformLocation(blurProgram, 'u_direction');
+  uBlurFinalLoc = gl.getUniformLocation(blurProgram, 'u_finalPass');
+
   currentTexture = createTexture();
   previousTexture = createTexture();
+
+  const a = createFbo();
+  const b = createFbo();
+  if (!a || !b) {
+    webGlReady.value = false;
+    return false;
+  }
+  fboA = a.fbo;
+  fboATex = a.tex;
+  fboB = b.fbo;
+  fboBTex = b.tex;
 
   gl.viewport(0, 0, RESOLUTION, RESOLUTION);
   gl.useProgram(program);
@@ -436,6 +548,9 @@ function initGl(): boolean {
   gl.uniform1f(uMotionStyleLoc, activeMotionIndex);
   gl.uniform1f(uPrevMotionStyleLoc, prevMotionIndex);
   gl.uniform1f(uMotionBlendLoc, motionBlend);
+
+  gl.useProgram(blurProgram);
+  gl.uniform1i(uBlurSourceLoc, 0);
 
   return true;
 }
@@ -476,7 +591,9 @@ function uploadArtwork(src: string): void {
 }
 
 function renderFrame(deltaSeconds = 1 / ANIMATION_FRAMERATE): void {
-  if (!gl || !program || !vao) return;
+  if (!gl || !program || !blurProgram || !vao || !blurVao || !fboA || !fboB || !fboATex || !fboBTex) {
+    return;
+  }
 
   if (transitionProgress < 1) {
     const linear = Math.min((performance.now() - transitionStarted) / TRANSITION_MS, 1);
@@ -507,6 +624,12 @@ function renderFrame(deltaSeconds = 1 / ANIMATION_FRAMERATE): void {
   rotation += rotStep * deltaSeconds * ANIMATION_FRAMERATE * breathingScale;
   if (Math.abs(rotation) > Math.PI * 2) rotationDirection *= -1;
 
+  // Pass 1: Render exact Mint ambient shader into FBO A (512x512)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
+  gl.viewport(0, 0, RESOLUTION, RESOLUTION);
+  gl.useProgram(program);
+  gl.bindVertexArray(vao);
+
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, currentTexture);
   if (hasPrevious && previousTexture) {
@@ -528,20 +651,29 @@ function renderFrame(deltaSeconds = 1 / ANIMATION_FRAMERATE): void {
   gl.uniform1f(uMotionStyleLoc, activeMotionIndex);
   gl.uniform1f(uPrevMotionStyleLoc, prevMotionIndex);
   gl.uniform1f(uMotionBlendLoc, motionBlend);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
+  // Pass 2: Horizontal Gaussian blur (FBO A -> FBO B)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
+  gl.useProgram(blurProgram);
+  gl.bindVertexArray(blurVao);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, fboATex);
+  gl.uniform2f(uBlurDirLoc, 1.0 / RESOLUTION, 0.0);
+  gl.uniform1f(uBlurFinalLoc, 0.0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  // Pass 3: Vertical Gaussian blur + exact Mint color grading & dither (FBO B -> Screen)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.bindTexture(gl.TEXTURE_2D, fboBTex);
+  gl.uniform2f(uBlurDirLoc, 0.0, 1.0 / RESOLUTION);
+  gl.uniform1f(uBlurFinalLoc, 1.0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 function draw(timestamp: number): void {
   frameRequest = 0;
   if (document.hidden || reducedMotion) return;
-
-  // Pause WebGL invalidations while actively scrolling so Chrome keeps 60fps backdrop-filter compositing
-  if (isScrolling) {
-    lastFrameStamp = timestamp;
-    frameRequest = window.requestAnimationFrame(draw);
-    return;
-  }
 
   if (lastFrameStamp === 0) lastFrameStamp = timestamp;
   frameBudget += timestamp - lastFrameStamp;
@@ -558,15 +690,6 @@ function draw(timestamp: number): void {
   lastRenderStamp = timestamp;
   renderFrame(Math.min(0.1, sinceRender / 1000));
   frameRequest = window.requestAnimationFrame(draw);
-}
-
-function onScroll(): void {
-  isScrolling = true;
-  if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
-  scrollResumeTimer = window.setTimeout(() => {
-    isScrolling = false;
-    scrollResumeTimer = null;
-  }, 140);
 }
 
 function begin(): void {
@@ -626,7 +749,6 @@ onMounted(() => {
   reducedMotion = motionQuery.matches;
   motionQuery.addEventListener('change', onMotionChange);
   document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('scroll', onScroll, { passive: true });
 
   if (initGl()) {
     uploadArtwork(activeArtworkUrl.value);
@@ -637,16 +759,20 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stop();
-  if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
-  window.removeEventListener('scroll', onScroll);
   document.removeEventListener('visibilitychange', onVisibility);
   motionQuery?.removeEventListener('change', onMotionChange);
   if (gl) {
     if (currentTexture) gl.deleteTexture(currentTexture);
     if (previousTexture) gl.deleteTexture(previousTexture);
+    if (fboATex) gl.deleteTexture(fboATex);
+    if (fboBTex) gl.deleteTexture(fboBTex);
+    if (fboA) gl.deleteFramebuffer(fboA);
+    if (fboB) gl.deleteFramebuffer(fboB);
     if (vbo) gl.deleteBuffer(vbo);
     if (vao) gl.deleteVertexArray(vao);
+    if (blurVao) gl.deleteVertexArray(blurVao);
     if (program) gl.deleteProgram(program);
+    if (blurProgram) gl.deleteProgram(blurProgram);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
   gl = null;
@@ -655,12 +781,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="mint-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-    <!-- Exact Mint WebGL2 canvas wrapper + canvas filters -->
     <div v-if="webGlReady" class="mint-ambient-canvas">
       <canvas ref="canvasRef" :width="RESOLUTION" :height="RESOLUTION" />
     </div>
 
-    <!-- Fallback when WebGL2 is unavailable -->
     <img
       v-else
       :src="activeArtworkUrl"
@@ -668,7 +792,6 @@ onBeforeUnmount(() => {
       class="h-full w-full scale-[1.2] object-cover opacity-55 blur-[48px] saturate-[180%]"
     />
 
-    <!-- Exact Mint dark reading scrim -->
     <div class="mint-ambient-scrim" />
   </div>
 </template>

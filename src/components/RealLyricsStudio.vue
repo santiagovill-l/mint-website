@@ -330,16 +330,11 @@ let lastFrame = 0;
 
 function tick(now: number): void {
   if (lastFrame !== 0 && isPlaying.value && isInView && lines.value.length > 0) {
-    const dt = now - lastFrame;
-    if (dt >= 32) {
-      const clampedDt = Math.min(80, dt);
-      const nextPos = positionMs.value + clampedDt;
-      positionMs.value = nextPos >= totalDurationMs.value ? firstLineStartMs.value : nextPos;
-      lastFrame = now;
-    }
-  } else {
-    lastFrame = now;
+    const dt = Math.min(80, now - lastFrame);
+    const nextPos = positionMs.value + dt;
+    positionMs.value = nextPos >= totalDurationMs.value ? firstLineStartMs.value : nextPos;
   }
+  lastFrame = now;
   rafId = window.requestAnimationFrame(tick);
 }
 

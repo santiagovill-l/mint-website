@@ -23,7 +23,7 @@ export function isWebGL2Available(): boolean {
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'low-power',
+      powerPreference: 'default',
     });
     cachedWebGL2Availability = Boolean(gl);
     return cachedWebGL2Availability;
