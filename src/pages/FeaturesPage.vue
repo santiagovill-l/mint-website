@@ -13,27 +13,23 @@ import {
   PhLightning,
   PhLockKey,
   PhMusicNotes,
-  PhPause,
-  PhPlay,
   PhQueue,
   PhShieldCheck,
   PhShuffle,
-  PhSkipBack,
-  PhSkipForward,
   PhSlidersHorizontal,
   PhSoundcloudLogo,
   PhSparkle,
-  PhSpeakerHigh,
   PhSpotifyLogo,
   PhUserCircle,
   PhVinylRecord,
   PhWaveform,
   PhYoutubeLogo,
 } from '@phosphor-icons/vue';
-import { MINT_TRACKS, useAmbientArt } from '@/composables/useAmbientArt';
+import RealMiniplayersShowcase from '@/components/RealMiniplayersShowcase.vue';
+import { useAmbientArt } from '@/composables/useAmbientArt';
 import { SITE_CONFIG } from '@/config/site';
 
-const { setActiveTrack } = useAmbientArt();
+const { activeTrack, setActiveTrack } = useAmbientArt();
 
 const sectionAnchors = [
   { id: 'audio-engine', label: 'Audio Engine', icon: PhWaveform },
@@ -260,14 +256,15 @@ const activeSkinId = ref<MiniplayerSkinId>('floating-island');
 const activeSkin = computed<MiniplayerSkin>(
   () => miniplayerSkins.find((s) => s.id === activeSkinId.value) ?? miniplayerSkins[0]!,
 );
-const activeSkinTrack = computed(
-  () => MINT_TRACKS.find((t) => t.id === activeSkin.value.trackId) ?? MINT_TRACKS[0]!,
-);
-const miniPlaying = ref(true);
 
 function selectSkin(skin: MiniplayerSkin): void {
   activeSkinId.value = skin.id;
   setActiveTrack(skin.trackId);
+}
+
+function onSkinUpdated(skinId: MiniplayerSkinId): void {
+  const skin = miniplayerSkins.find((s) => s.id === skinId);
+  if (skin) selectSkin(skin);
 }
 
 const shellLayouts = ['Calico', 'Nova', 'Mojave', 'Mavericks'];
@@ -784,161 +781,19 @@ const specs = [
       </div>
 
       <div class="grid gap-6 lg:grid-cols-12">
-        <!-- Live Miniplayer Stage -->
+        <!-- Live Miniplayer Stage (Exact Mint components) -->
         <div
-          class="clear-glass-stage relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-[26px] p-6 sm:p-10 lg:col-span-7"
+          class="clear-glass-stage relative flex min-h-[420px] items-center justify-center rounded-[26px] p-5 sm:p-8 lg:col-span-8"
         >
-          <!-- Square Miniplayer Preview -->
-          <div
-            v-if="activeSkinId === 'square'"
-            class="group relative h-[228px] w-[228px] overflow-hidden rounded-[24px] shadow-[0_24px_56px_rgba(0,0,0,0.55)]"
-          >
-            <img
-              :src="activeSkinTrack.artworkUrl"
-              :alt="activeSkinTrack.album"
-              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-            <div
-              class="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/80 via-black/20 to-transparent p-4"
-            >
-              <div class="flex items-center justify-between">
-                <span class="rounded-full bg-black/45 px-2.5 py-0.5 font-mono text-[10px] text-white/85 backdrop-blur-md">
-                  352 × 352
-                </span>
-              </div>
-              <div>
-                <p class="truncate text-sm font-semibold text-white">{{ activeSkinTrack.title }}</p>
-                <p class="truncate text-xs text-white/75">{{ activeSkinTrack.artist }}</p>
-                <div class="mt-3 flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="Previous track"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
-                  >
-                    <PhSkipBack :size="14" weight="fill" />
-                  </button>
-                  <button
-                    type="button"
-                    :aria-label="miniPlaying ? 'Pause' : 'Play'"
-                    class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#111114] transition-transform hover:scale-105"
-                    @click="miniPlaying = !miniPlaying"
-                  >
-                    <PhPause v-if="miniPlaying" :size="16" weight="fill" />
-                    <PhPlay v-else :size="16" weight="fill" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next track"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
-                  >
-                    <PhSkipForward :size="14" weight="fill" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Compact / LCD Miniplayer Preview -->
-          <div
-            v-else-if="activeSkinId === 'lcd'"
-            class="clear-glass w-full max-w-[360px] rounded-[22px] p-4 shadow-[0_24px_56px_rgba(0,0,0,0.45)]"
-          >
-            <div class="flex items-center gap-3.5">
-              <img
-                :src="activeSkinTrack.artworkUrl"
-                :alt="activeSkinTrack.album"
-                class="h-14 w-14 shrink-0 rounded-xl object-cover"
-              />
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold text-fg">{{ activeSkinTrack.title }}</p>
-                <p class="truncate text-xs text-muted">{{ activeSkinTrack.artist }}</p>
-                <div class="mt-2 flex items-center gap-2 font-mono text-[10px] text-subtle">
-                  <span>1:08</span>
-                  <div class="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
-                    <div class="h-full w-[42%] rounded-full bg-white" />
-                  </div>
-                  <span>-2:42</span>
-                </div>
-              </div>
-            </div>
-            <div class="mt-3.5 flex items-center justify-between border-t border-white/[0.08] pt-3">
-              <span class="font-mono text-[10px] text-subtle">352 × 152 · LCD</span>
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Previous track"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:text-fg"
-                >
-                  <PhSkipBack :size="14" weight="fill" />
-                </button>
-                <button
-                  type="button"
-                  :aria-label="miniPlaying ? 'Pause' : 'Play'"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111114]"
-                  @click="miniPlaying = !miniPlaying"
-                >
-                  <PhPause v-if="miniPlaying" :size="14" weight="fill" />
-                  <PhPlay v-else :size="14" weight="fill" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next track"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:text-fg"
-                >
-                  <PhSkipForward :size="14" weight="fill" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Floating Island Miniplayer Preview -->
-          <div
-            v-else
-            class="flex w-full max-w-[490px] items-center gap-3.5 rounded-full bg-[#111114]/88 px-3.5 py-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-2xl"
-          >
-            <img
-              :src="activeSkinTrack.artworkUrl"
-              :alt="activeSkinTrack.album"
-              class="h-11 w-11 shrink-0 rounded-full object-cover"
-            />
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-xs font-semibold text-white">{{ activeSkinTrack.title }}</p>
-              <p class="truncate text-[11px] text-white/65">{{ activeSkinTrack.artist }}</p>
-              <div class="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/15">
-                <div class="h-full w-[58%] rounded-full bg-white" />
-              </div>
-            </div>
-            <div class="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                aria-label="Previous track"
-                class="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/75 hover:text-white"
-              >
-                <PhSkipBack :size="13" weight="fill" />
-              </button>
-              <button
-                type="button"
-                :aria-label="miniPlaying ? 'Pause' : 'Play'"
-                class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111114]"
-                @click="miniPlaying = !miniPlaying"
-              >
-                <PhPause v-if="miniPlaying" :size="14" weight="fill" />
-                <PhPlay v-else :size="14" weight="fill" />
-              </button>
-              <button
-                type="button"
-                aria-label="Next track"
-                class="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/75 hover:text-white"
-              >
-                <PhSkipForward :size="13" weight="fill" />
-              </button>
-              <PhSpeakerHigh :size="14" class="ml-1 hidden text-white/60 sm:block" />
-            </div>
-          </div>
+          <RealMiniplayersShowcase
+            :skin="activeSkinId"
+            :track="activeTrack"
+            @update:skin="onSkinUpdated"
+          />
         </div>
 
         <!-- Active Skin Details -->
-        <div class="clear-glass flex flex-col justify-between rounded-[26px] p-6 lg:col-span-5">
+        <div class="clear-glass flex flex-col justify-between rounded-[26px] p-6 lg:col-span-4">
           <div>
             <span class="font-mono text-[11px] text-subtle">{{ activeSkin.size }}</span>
             <h3 class="mt-1.5 text-xl font-semibold tracking-[-0.02em] text-fg">
