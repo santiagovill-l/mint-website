@@ -92,19 +92,119 @@ const activeArtworkUrl = ref<string>(MINT_TRACKS[0]!.artworkUrl);
 const activeKeyHsl = ref<[number, number, number]>(MINT_TRACKS[0]!.keyHsl);
 const activeMotionStyle = ref<WebGLMotionStyle>('mint');
 
+const prefersReducedMotion =
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const isPlaying = ref<boolean>(!prefersReducedMotion);
+const positionMs = ref<number>(MINT_TRACKS[0]!.defaultPositionMs);
+const isScrubbing = ref<boolean>(false);
+
 const activeTrack = computed<MintTrack>(
   () => MINT_TRACKS.find((t) => t.id === activeTrackId.value) ?? MINT_TRACKS[0]!,
 );
 
+let clockSubscribers = 0;
+let clockRafId = 0;
+let clockLastFrame = 0;
+
+function advanceToNextTrack(): void {
+  const idx = Math.max(0, MINT_TRACKS.findIndex((t) => t.id === activeTrackId.value));
+  const next = MINT_TRACKS[(idx + 1) % MINT_TRACKS.length]!;
+  activeTrackId.value = next.id;
+  activeArtworkUrl.value = next.artworkUrl;
+  activeKeyHsl.value = next.keyHsl;
+  positionMs.value = next.defaultPositionMs;
+}
+
+function clockTick(now: number): void {
+  if (
+    clockLastFrame !== 0 &&
+    isPlaying.value &&
+    !isScrubbing.value &&
+    (typeof document === 'undefined' || !document.hidden)
+  ) {
+    const dt = Math.min(80, now - clockLastFrame);
+    const nextPos = positionMs.value + dt;
+    if (nextPos >= activeTrack.value.durationMs) {
+      advanceToNextTrack();
+    } else {
+      positionMs.value = nextPos;
+    }
+  }
+  clockLastFrame = now;
+  clockRafId = window.requestAnimationFrame(clockTick);
+}
+
+function acquirePlaybackClock(): void {
+  clockSubscribers += 1;
+  if (clockSubscribers === 1 && typeof window !== 'undefined' && clockRafId === 0) {
+    clockLastFrame = 0;
+    clockRafId = window.requestAnimationFrame(clockTick);
+  }
+}
+
+function releasePlaybackClock(): void {
+  clockSubscribers = Math.max(0, clockSubscribers - 1);
+  if (clockSubscribers === 0 && typeof window !== 'undefined' && clockRafId !== 0) {
+    window.cancelAnimationFrame(clockRafId);
+    clockRafId = 0;
+    clockLastFrame = 0;
+  }
+}
+
 export function useAmbientArt() {
   function setActiveTrack(trackId: string, motionStyle?: WebGLMotionStyle): void {
+    const track = MINT_TRACKS.find((t) => t.id === trackId) ?? MINT_TRACKS[0]!;
+    const changed = track.id !== activeTrackId.value;
+    activeTrackId.value = track.id;
+    activeArtworkUrl.value = track.artworkUrl;
+    activeKeyHsl.value = track.keyHsl;
+    if (changed) {
+      positionMs.value = track.defaultPositionMs;
+    }
+    if (motionStyle) {
+      activeMotionStyle.value = motionStyle;
+    }
+  }
+
+  function playTrack(trackId: string, startMs?: number): void {
     const track = MINT_TRACKS.find((t) => t.id === trackId) ?? MINT_TRACKS[0]!;
     activeTrackId.value = track.id;
     activeArtworkUrl.value = track.artworkUrl;
     activeKeyHsl.value = track.keyHsl;
-    if (motionStyle) {
-      activeMotionStyle.value = motionStyle;
+    positionMs.value = startMs ?? track.defaultPositionMs;
+    isPlaying.value = true;
+  }
+
+  function nextTrack(): void {
+    const idx = Math.max(0, MINT_TRACKS.findIndex((t) => t.id === activeTrackId.value));
+    const next = MINT_TRACKS[(idx + 1) % MINT_TRACKS.length]!;
+    playTrack(next.id);
+  }
+
+  function prevTrack(): void {
+    if (positionMs.value > 6000) {
+      positionMs.value = 0;
+      return;
     }
+    const idx = Math.max(0, MINT_TRACKS.findIndex((t) => t.id === activeTrackId.value));
+    const prev = MINT_TRACKS[(idx - 1 + MINT_TRACKS.length) % MINT_TRACKS.length]!;
+    playTrack(prev.id);
+  }
+
+  function togglePlayPause(): void {
+    isPlaying.value = !isPlaying.value;
+  }
+
+  function setPlaying(playing: boolean): void {
+    isPlaying.value = playing;
+  }
+
+  function seekTo(ms: number): void {
+    const dur = activeTrack.value.durationMs || 0;
+    positionMs.value = Math.max(0, Math.min(dur, Math.round(ms)));
   }
 
   function setAmbientArtwork(
@@ -112,7 +212,11 @@ export function useAmbientArt() {
     keyHsl: [number, number, number] = [355, 76, 48],
   ): void {
     const matched = MINT_TRACKS.find((t) => t.artworkUrl === artworkUrl);
-    if (matched) activeTrackId.value = matched.id;
+    if (matched) {
+      const changed = matched.id !== activeTrackId.value;
+      activeTrackId.value = matched.id;
+      if (changed) positionMs.value = matched.defaultPositionMs;
+    }
     activeArtworkUrl.value = artworkUrl;
     activeKeyHsl.value = keyHsl;
   }
@@ -127,8 +231,19 @@ export function useAmbientArt() {
     activeArtworkUrl,
     activeKeyHsl,
     activeMotionStyle,
+    isPlaying,
+    positionMs,
+    isScrubbing,
     setActiveTrack,
+    playTrack,
+    nextTrack,
+    prevTrack,
+    togglePlayPause,
+    setPlaying,
+    seekTo,
     setAmbientArtwork,
     setMotionStyle,
+    acquirePlaybackClock,
+    releasePlaybackClock,
   };
 }

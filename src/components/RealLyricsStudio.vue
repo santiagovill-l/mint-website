@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { PhArrowCounterClockwise, PhMusicNotes, PhPause, PhPlay } from '@phosphor-icons/vue';
 import GlassSelect from '@/components/GlassSelect.vue';
-import { MINT_TRACKS } from '@/composables/useAmbientArt';
+import { useAmbientArt } from '@/composables/useAmbientArt';
 import { useSyncedLyrics, type TimedLyric } from '@/composables/useSyncedLyrics';
 
 type LyricsSourceId =
@@ -42,8 +42,17 @@ interface DemoBreak {
   endMs: number;
 }
 
-const mbdtfTrack = ref(MINT_TRACKS[0]!);
-const { lines: rawLrc, status: lyricsStatus } = useSyncedLyrics(mbdtfTrack);
+const {
+  activeTrack,
+  isPlaying,
+  positionMs,
+  seekTo,
+  togglePlayPause,
+  setPlaying,
+  acquirePlaybackClock,
+  releasePlaybackClock,
+} = useAmbientArt();
+const { lines: rawLrc, status: lyricsStatus } = useSyncedLyrics(activeTrack);
 
 const lyricsSource = ref<LyricsSourceId>('lyricsplus');
 const timingMode = ref<LyricsTimingMode>('character');
@@ -138,28 +147,31 @@ function buildDemoLines(timed: TimedLyric[], durationMs: number): {
   return { lines, breaks };
 }
 
-const built = computed(() => buildDemoLines(rawLrc.value, mbdtfTrack.value.durationMs));
+const built = computed(() => buildDemoLines(rawLrc.value, activeTrack.value.durationMs));
 const lines = computed(() => built.value.lines);
 const breaks = computed(() => built.value.breaks);
 
 const firstLineStartMs = computed(() => lines.value[0]?.startMs ?? 0);
-const totalDurationMs = computed(() => mbdtfTrack.value.durationMs);
 
 const LIFT_MS = 600;
-const isPlaying = ref(true);
-const positionMs = ref(0);
 const following = ref(true);
 const scrollerRef = ref<HTMLElement | null>(null);
 
 watch(
-  lines,
-  (nextLines) => {
-    if (nextLines.length > 0 && positionMs.value < nextLines[0]!.startMs) {
-      positionMs.value = nextLines[0]!.startMs;
-    }
+  () => activeTrack.value.id,
+  () => {
+    clearAutoFollowTimer();
+    stopChase();
+    following.value = true;
+    window.requestAnimationFrame(() => scrollToActive(false));
   },
-  { immediate: true },
 );
+
+watch(lines, (nextLines) => {
+  if (nextLines.length > 0 && following.value) {
+    window.requestAnimationFrame(() => scrollToActive(false));
+  }
+});
 
 const activeBreak = computed<DemoBreak | null>(() => {
   const pos = positionMs.value;
@@ -238,16 +250,16 @@ function wordStartMs(word: DemoWord): number {
 
 function seekToMs(ms: number): void {
   clearAutoFollowTimer();
-  positionMs.value = ms;
+  seekTo(ms);
   following.value = true;
   window.requestAnimationFrame(() => scrollToActive());
 }
 
 function resetDemo(): void {
   clearAutoFollowTimer();
-  positionMs.value = firstLineStartMs.value;
+  seekTo(firstLineStartMs.value);
   following.value = true;
-  isPlaying.value = true;
+  setPlaying(true);
   window.requestAnimationFrame(() => scrollToActive());
 }
 
@@ -364,43 +376,15 @@ watch([activeLineIndex, activeBreak, lyricsSize, surfaceMode], () => {
 });
 
 const rootRef = ref<HTMLElement | null>(null);
-let isInView = true;
-let observer: IntersectionObserver | null = null;
-let rafId = 0;
-let lastFrame = 0;
-
-function tick(now: number): void {
-  if (lastFrame !== 0 && isPlaying.value && isInView && lines.value.length > 0) {
-    const dt = Math.min(80, now - lastFrame);
-    const nextPos = positionMs.value + dt;
-    positionMs.value = nextPos >= totalDurationMs.value ? firstLineStartMs.value : nextPos;
-  }
-  lastFrame = now;
-  rafId = window.requestAnimationFrame(tick);
-}
 
 onMounted(() => {
-  const reduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) isPlaying.value = false;
-  if (typeof IntersectionObserver !== 'undefined' && rootRef.value) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        isInView = entries[0]?.isIntersecting ?? true;
-      },
-      { rootMargin: '120px' },
-    );
-    observer.observe(rootRef.value);
-  }
+  acquirePlaybackClock();
   window.requestAnimationFrame(() => scrollToActive(false));
-  rafId = window.requestAnimationFrame(tick);
 });
 
 onBeforeUnmount(() => {
-  if (rafId) window.cancelAnimationFrame(rafId);
-  if (autoFollowTimer !== null) window.clearTimeout(autoFollowTimer);
-  observer?.disconnect();
+  releasePlaybackClock();
+  clearAutoFollowTimer();
   stopChase();
 });
 </script>
@@ -415,7 +399,7 @@ onBeforeUnmount(() => {
       >
       <img
         v-if="surfaceMode === 'immersive'"
-        src="/mockups/art/mbdtf.jpg"
+        :src="activeTrack.artworkUrl"
         alt=""
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-35 blur-2xl transition-opacity duration-300"
@@ -425,18 +409,18 @@ onBeforeUnmount(() => {
       <div class="relative z-10 flex items-center justify-between border-b clear-divider px-5 py-3.5">
         <div class="flex min-w-0 items-center gap-3">
           <img
-            src="/mockups/art/mbdtf.jpg"
-            alt="My Beautiful Dark Twisted Fantasy album artwork"
+            :src="activeTrack.artworkUrl"
+            :alt="`${activeTrack.album} album artwork`"
             width="36"
             height="36"
             class="h-9 w-9 shrink-0 rounded-lg object-cover shadow-md"
           />
           <div class="min-w-0">
             <p class="truncate text-[13.5px] font-bold tracking-[-0.02em] text-white">
-              Devil In A New Dress
+              {{ activeTrack.title }}
             </p>
             <p class="truncate text-[11.5px] text-white/60">
-              Kanye West · My Beautiful Dark Twisted Fantasy
+              {{ activeTrack.artist }} · {{ activeTrack.album }}
             </p>
           </div>
         </div>
@@ -445,7 +429,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-semibold text-[#111114] transition-colors hover:bg-white/90"
-            @click="isPlaying = !isPlaying"
+            @click="togglePlayPause"
           >
             <PhPause v-if="isPlaying" :size="11" weight="fill" />
             <PhPlay v-else :size="11" weight="fill" />

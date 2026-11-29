@@ -36,7 +36,19 @@ type IslandAnchor =
   | 'bottom-center'
   | 'bottom-right';
 
-const { activeTrack, setActiveTrack } = useAmbientArt();
+const {
+  activeTrack,
+  isPlaying,
+  positionMs,
+  isScrubbing,
+  playTrack,
+  nextTrack,
+  prevTrack,
+  togglePlayPause,
+  seekTo,
+  acquirePlaybackClock,
+  releasePlaybackClock,
+} = useAmbientArt();
 const { lines: syncedLyrics, status: lyricsStatus } = useSyncedLyrics(activeTrack);
 
 const settingsOpen = ref(false);
@@ -133,11 +145,8 @@ const idleMode = ref<IslandCompactMode>('compact');
 const isHovered = ref(false);
 const activeModal = ref<'none' | 'queue' | 'lyrics' | 'search'>('none');
 const volumeOpen = ref(false);
-const isPlaying = ref(true);
 const volume = ref(0.78);
 const previousVolume = ref(0.78);
-const positionMs = ref(activeTrack.value.defaultPositionMs);
-const isScrubbing = ref(false);
 const scrubDragPositionMs = ref(0);
 const searchQuery = ref('');
 
@@ -147,7 +156,6 @@ const searchInputRef = ref<HTMLInputElement | null>(null);
 
 let leaveTimer: ReturnType<typeof setTimeout> | null = null;
 let autoDotTimer: ReturnType<typeof setTimeout> | null = null;
-let tickTimer: ReturnType<typeof setInterval> | null = null;
 let cleanupScrubListeners: (() => void) | null = null;
 
 const effectiveMode = computed<IslandCompactMode>(() => {
@@ -174,10 +182,6 @@ const progressPercent = computed(() => {
 
 const volumePercent = computed(() => Math.round(volume.value * 100));
 
-const currentTrackIndex = computed(() =>
-  Math.max(0, MINT_TRACKS.findIndex((t) => t.id === activeTrack.value.id)),
-);
-
 const searchSongs = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   if (!q) return MINT_TRACKS;
@@ -201,13 +205,6 @@ const activeLyricIndex = computed(() => {
   }
   return active;
 });
-
-watch(
-  () => activeTrack.value.id,
-  () => {
-    positionMs.value = activeTrack.value.defaultPositionMs;
-  },
-);
 
 watch(
   () => [islandSettings.collapseTo, islandSettings.behavior, islandSettings.delay],
@@ -312,27 +309,7 @@ function settleIdle(): void {
 }
 
 function playSong(item: MintTrack): void {
-  setActiveTrack(item.id);
-  positionMs.value = item.defaultPositionMs;
-  isPlaying.value = true;
-}
-
-function nextTrack(): void {
-  const next = MINT_TRACKS[(currentTrackIndex.value + 1) % MINT_TRACKS.length]!;
-  playSong(next);
-}
-
-function prevTrack(): void {
-  if (positionMs.value > 6000) {
-    positionMs.value = 0;
-    return;
-  }
-  const prevIdx = (currentTrackIndex.value - 1 + MINT_TRACKS.length) % MINT_TRACKS.length;
-  playSong(MINT_TRACKS[prevIdx]!);
-}
-
-function togglePlayPause(): void {
-  isPlaying.value = !isPlaying.value;
+  playTrack(item.id);
 }
 
 function toggleMute(): void {
@@ -400,7 +377,7 @@ function onScrubPointerDown(event: PointerEvent): void {
     }
     const finalPos = calculateScrubPosition(e.clientX);
     isScrubbing.value = false;
-    positionMs.value = finalPos;
+    seekTo(finalPos);
     cleanup();
     if (!isHovered.value) onPlayerLeave();
   };
@@ -433,21 +410,13 @@ function onStageKeyDown(event: KeyboardEvent): void {
 
 onMounted(() => {
   scheduleAutoCollapse();
-  tickTimer = setInterval(() => {
-    if (!isPlaying.value || isScrubbing.value) return;
-    const nextPos = positionMs.value + 250;
-    if (nextPos >= activeTrack.value.durationMs) {
-      nextTrack();
-    } else {
-      positionMs.value = nextPos;
-    }
-  }, 250);
+  acquirePlaybackClock();
 });
 
 onBeforeUnmount(() => {
   if (leaveTimer) clearTimeout(leaveTimer);
   if (autoDotTimer) clearTimeout(autoDotTimer);
-  if (tickTimer) clearInterval(tickTimer);
+  releasePlaybackClock();
   cleanupScrubListeners?.();
 });
 </script>
@@ -652,7 +621,7 @@ onBeforeUnmount(() => {
                       'is-active': idx === activeLyricIndex,
                       'is-past': idx < activeLyricIndex,
                     }"
-                    @click="positionMs = line.startMs"
+                    @click="seekTo(line.startMs)"
                   >
                     {{ line.text }}
                   </button>
