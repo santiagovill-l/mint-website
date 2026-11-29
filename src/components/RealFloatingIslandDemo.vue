@@ -1325,7 +1325,7 @@ onBeforeUnmount(() => {
 .island-search-row-duration { font-size: 11px; color: rgba(255, 255, 255, 0.45); font-variant-numeric: tabular-nums; }
 .island-now-tag { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #ff7b8a; }
 .island-search-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 16px; color: rgba(255, 255, 255, 0.45); font-size: 13px; }
-.island-lyrics-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 6px; }
+.island-lyrics-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 6px; }
 .island-lyrics-status { margin: auto; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
 .island-lyric-row { border: none; background: transparent; padding: 5px 8px; border-radius: 8px; text-align: left; font-size: 14px; font-weight: 600; line-height: 1.35; color: rgba(255, 255, 255, 0.5); cursor: pointer; }
 .island-lyric-row.is-active { color: #fff; background: rgba(255, 255, 255, 0.08); }

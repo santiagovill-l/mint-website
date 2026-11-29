@@ -490,6 +490,7 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: contain;
   contain: layout paint;
   font-size: var(--lyric-size, 24px);
   color: #ffffff;

@@ -864,7 +864,7 @@ export class WebsiteLyricEngine {
     root.addEventListener('click', this.handleClick);
     root.addEventListener('mouseenter', this.handleMouseEnter);
     root.addEventListener('mouseleave', this.handleMouseLeave);
-    root.addEventListener('wheel', this.handleWheel, { passive: true });
+    root.addEventListener('wheel', this.handleWheel, { passive: false });
 
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObs = new ResizeObserver((entries) => {
@@ -928,13 +928,20 @@ export class WebsiteLyricEngine {
   private handleMouseEnter = (): void => { this.hovering = true; this.needsLayout = true; };
   private handleMouseLeave = (): void => { this.hovering = false; this.needsLayout = true; };
   private handleWheel = (ev: WheelEvent): void => {
-    if (!this.lines.length) return;
+    if (!this.lines.length || ev.ctrlKey) return;
+    ev.preventDefault();
     if (!this.userScrolling) {
       this.scrollAnchorIndex = this.activeIndex;
       this.userScrolling = true;
       this.onUserScrollChange?.(true);
     }
-    this.userScrollOffset -= ev.deltaY;
+    const deltaY =
+      ev.deltaMode === 1
+        ? ev.deltaY * 28
+        : ev.deltaMode === 2
+          ? ev.deltaY * Math.max(1, this.viewportH)
+          : ev.deltaY;
+    this.userScrollOffset -= deltaY;
     this.userResumeIn = USER_SCROLL_RESUME_S;
   };
 
