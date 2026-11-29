@@ -2,7 +2,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   PhArrowsInSimple,
-  PhArrowsOut,
   PhChatTeardropText,
   PhDotsThree,
   PhList,
@@ -45,7 +44,7 @@ const emit = defineEmits<{
 const { setActiveTrack } = useAmbientArt();
 
 const currentTrack = computed<MintTrack>(() => props.track);
-const { lines: syncedLyrics, status: lyricsStatus } = useSyncedLyrics(currentTrack);
+const { lines: syncedLyrics } = useSyncedLyrics(currentTrack);
 
 const keyColor = computed(() => {
   const [h, s, l] = currentTrack.value.keyHsl;
@@ -58,7 +57,6 @@ const positionMs = ref(currentTrack.value.defaultPositionMs);
 const shuffleOn = ref(false);
 const repeatMode = ref<'off' | 'all' | 'one'>('off');
 const volume = ref(0.78);
-const previousVolume = ref(0.78);
 const showRemaining = ref(true);
 const isPinned = ref(true);
 const windowHovered = ref(false);
@@ -124,15 +122,6 @@ function cycleRepeat(): void {
   repeatMode.value = repeatMode.value === 'off' ? 'all' : repeatMode.value === 'all' ? 'one' : 'off';
 }
 
-function toggleMute(): void {
-  if (volume.value > 0) {
-    previousVolume.value = volume.value;
-    volume.value = 0;
-  } else {
-    volume.value = previousVolume.value || 0.78;
-  }
-}
-
 function onVolumeInput(e: Event): void {
   volume.value = Number((e.target as HTMLInputElement).value);
 }
@@ -145,13 +134,7 @@ const dragPositionMs = ref(0);
 const barCursor = ref(0);
 let cleanupBarListeners: (() => void) | null = null;
 
-const displayPositionMs = computed(() =>
-  isDragging.value
-    ? dragPositionMs.value
-    : isIslandScrubbing.value
-      ? islandScrubMs.value
-      : positionMs.value,
-);
+const displayPositionMs = computed(() => (isDragging.value ? dragPositionMs.value : positionMs.value));
 
 const progressFraction = computed(() => {
   if (durationMs.value <= 0) return 0;
@@ -349,126 +332,11 @@ watch([() => props.skin, isPlaying], async ([skin]) => {
   }
 });
 
-/* ---- Floating Island (exact NovaIslandPlayer.vue) ----------------------- */
-const islandIdleMode = ref<IslandCompactMode>('expanded');
-const islandHovered = ref(false);
-const islandModal = ref<'none' | 'queue' | 'lyrics' | 'search'>('none');
-const islandVolumeOpen = ref(false);
-const islandSearchQuery = ref('');
-const islandSearchInputRef = ref<HTMLInputElement | null>(null);
-const islandScrubberRef = ref<HTMLElement | null>(null);
-const isIslandScrubbing = ref(false);
-const islandScrubMs = ref(0);
-let cleanupIslandScrub: (() => void) | null = null;
-let islandLeaveTimer: ReturnType<typeof setTimeout> | null = null;
-
-const islandEffectiveMode = computed<IslandCompactMode>(() => {
-  if (islandModal.value !== 'none' || isIslandScrubbing.value || islandVolumeOpen.value || islandHovered.value) {
-    return 'expanded';
-  }
-  return islandIdleMode.value;
-});
-
-const islandSearchSongs = computed(() => {
-  const q = islandSearchQuery.value.trim().toLowerCase();
-  if (!q) return MINT_TRACKS;
-  return MINT_TRACKS.filter(
-    (t) =>
-      t.title.toLowerCase().includes(q) ||
-      t.artist.toLowerCase().includes(q) ||
-      t.album.toLowerCase().includes(q),
-  );
-});
-
-function onIslandHover(): void {
-  if (islandLeaveTimer) {
-    clearTimeout(islandLeaveTimer);
-    islandLeaveTimer = null;
-  }
-  islandHovered.value = true;
-}
-
-function onIslandLeave(): void {
-  if (islandModal.value !== 'none' || isIslandScrubbing.value || islandVolumeOpen.value) return;
-  if (islandLeaveTimer) clearTimeout(islandLeaveTimer);
-  islandLeaveTimer = setTimeout(() => {
-    islandHovered.value = false;
-    islandLeaveTimer = null;
-  }, 140);
-}
-
-function cycleIslandMode(): void {
-  if (islandEffectiveMode.value === 'expanded') {
-    islandIdleMode.value = 'compact';
-    islandHovered.value = false;
-  } else if (islandEffectiveMode.value === 'compact') {
-    islandIdleMode.value = 'dot';
-    islandHovered.value = false;
-  } else {
-    islandIdleMode.value = 'expanded';
-    islandHovered.value = true;
-  }
-}
+/* ---- Floating Island (controlled solely by Dot / Compact / Expanded) ---- */
+const islandEffectiveMode = ref<IslandCompactMode>('expanded');
 
 function setIslandMode(mode: IslandCompactMode): void {
-  islandModal.value = 'none';
-  islandVolumeOpen.value = false;
-  islandIdleMode.value = mode;
-  islandHovered.value = mode === 'expanded';
-}
-
-async function toggleIslandModal(modal: 'queue' | 'lyrics' | 'search'): Promise<void> {
-  islandVolumeOpen.value = false;
-  if (islandModal.value === modal) {
-    islandModal.value = 'none';
-  } else {
-    islandModal.value = modal;
-    if (modal === 'search') {
-      await nextTick();
-      islandSearchInputRef.value?.focus();
-    }
-  }
-}
-
-function calcIslandScrub(clientX: number): number {
-  const el = islandScrubberRef.value;
-  if (!el || !durationMs.value) return positionMs.value;
-  const rect = el.getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
-  return Math.round(ratio * durationMs.value);
-}
-
-function onIslandScrubDown(event: PointerEvent): void {
-  cleanupIslandScrub?.();
-  isIslandScrubbing.value = true;
-  islandScrubMs.value = calcIslandScrub(event.clientX);
-
-  const onMove = (e: PointerEvent) => {
-    if (!isIslandScrubbing.value) return;
-    islandScrubMs.value = calcIslandScrub(e.clientX);
-  };
-
-  const cleanup = () => {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onUp);
-    if (cleanupIslandScrub === cleanup) cleanupIslandScrub = null;
-  };
-
-  const onUp = (e: PointerEvent) => {
-    if (!isIslandScrubbing.value) {
-      cleanup();
-      return;
-    }
-    positionMs.value = calcIslandScrub(e.clientX);
-    isIslandScrubbing.value = false;
-    cleanup();
-  };
-
-  cleanupIslandScrub = cleanup;
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onUp);
+  islandEffectiveMode.value = mode;
 }
 
 /* ---- Live playback clock ------------------------------------------------ */
@@ -477,7 +345,7 @@ let tickTimer: ReturnType<typeof setInterval> | null = null;
 onMounted(() => {
   startVisualizer();
   tickTimer = setInterval(() => {
-    if (!isPlaying.value || isDragging.value || isIslandScrubbing.value) return;
+    if (!isPlaying.value || isDragging.value) return;
     const nextPos = positionMs.value + 250;
     if (nextPos >= durationMs.value && durationMs.value > 0) {
       if (repeatMode.value === 'one') positionMs.value = 0;
@@ -491,9 +359,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (vizRafId !== 0) cancelAnimationFrame(vizRafId);
   if (tickTimer) clearInterval(tickTimer);
-  if (islandLeaveTimer) clearTimeout(islandLeaveTimer);
   cleanupBarListeners?.();
-  cleanupIslandScrub?.();
 });
 </script>
 
@@ -1064,7 +930,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- =====================================================================
-         3. FLOATING ISLAND — Exact port of MiniPlayerIsland.vue + NovaIslandPlayer.vue
+         3. FLOATING ISLAND — Non-clickable showcase driven by Dot/Compact/Expanded
          ===================================================================== -->
     <div v-else class="miniplayer-island-host">
       <div
@@ -1073,154 +939,11 @@ onBeforeUnmount(() => {
           'mode-dot': islandEffectiveMode === 'dot',
           'mode-compact': islandEffectiveMode === 'compact',
           'mode-expanded': islandEffectiveMode === 'expanded',
-          'has-modal': islandModal !== 'none',
           'has-song': true,
         }"
-        @mouseenter="onIslandHover"
-        @mouseleave="onIslandLeave"
-        @click.stop
+        aria-hidden="true"
       >
-        <!-- Floating Popup (Search / Queue / Lyrics) -->
-        <Transition name="island-popup">
-          <div
-            v-if="islandModal !== 'none'"
-            class="island-popup"
-            :class="islandModal === 'search' ? 'island-popup--search' : 'island-popup--queue'"
-          >
-            <template v-if="islandModal === 'search'">
-              <header class="island-search-head">
-                <div class="island-search-input-wrap">
-                  <span class="island-search-icon">
-                    <PhMagnifyingGlass :size="15" />
-                  </span>
-                  <input
-                    ref="islandSearchInputRef"
-                    v-model="islandSearchQuery"
-                    class="island-search-input"
-                    type="text"
-                    placeholder="Search..."
-                    @keydown.escape.stop="islandModal = 'none'"
-                  />
-                  <button
-                    v-if="islandSearchQuery"
-                    class="island-search-clear"
-                    type="button"
-                    aria-label="Clear search"
-                    @click="islandSearchQuery = ''"
-                  >
-                    <PhX :size="11" />
-                  </button>
-                </div>
-                <button class="island-popup-close" type="button" aria-label="Close" @click="islandModal = 'none'">
-                  <PhX :size="13" />
-                </button>
-              </header>
-
-              <div class="island-search-body">
-                <div class="island-search-label">
-                  <span>{{ islandSearchQuery.trim() ? 'Results' : 'Recent & Library' }}</span>
-                </div>
-                <div class="island-search-songs">
-                  <div
-                    v-for="songItem in islandSearchSongs"
-                    :key="songItem.id"
-                    class="island-search-row"
-                    @click="
-                      playTrack(songItem);
-                      islandModal = 'none';
-                    "
-                  >
-                    <div class="island-search-row-art">
-                      <img :src="songItem.artworkUrl" alt="" draggable="false" />
-                      <div class="island-search-row-hover-play">
-                        <PhPlay :size="11" weight="fill" />
-                      </div>
-                    </div>
-                    <div class="island-search-row-meta">
-                      <div class="island-search-row-title text-truncate">{{ songItem.title }}</div>
-                      <div class="island-search-row-subtitle text-truncate">
-                        {{ songItem.artist }} · {{ songItem.album }}
-                      </div>
-                    </div>
-                    <span class="island-search-row-duration">{{ formatTime(songItem.durationMs) }}</span>
-                  </div>
-                </div>
-              </div>
-            </template>
-
-            <template v-else>
-              <header class="island-popup-head">
-                <div class="island-popup-tabs">
-                  <button
-                    class="island-popup-tab"
-                    :class="{ on: islandModal === 'queue' }"
-                    type="button"
-                    @click="islandModal = 'queue'"
-                  >
-                    <PhList :size="15" />
-                    <span>Queue</span>
-                  </button>
-                  <button
-                    class="island-popup-tab"
-                    :class="{ on: islandModal === 'lyrics' }"
-                    type="button"
-                    @click="islandModal = 'lyrics'"
-                  >
-                    <PhChatTeardropText :size="15" />
-                    <span>Lyrics</span>
-                  </button>
-                </div>
-                <button class="island-popup-close" type="button" aria-label="Close" @click="islandModal = 'none'">
-                  <PhX :size="13" />
-                </button>
-              </header>
-
-              <div class="island-popup-body">
-                <div v-if="islandModal === 'queue'" class="island-search-body">
-                  <div class="island-search-songs">
-                    <div
-                      v-for="songItem in MINT_TRACKS"
-                      :key="songItem.id"
-                      class="island-search-row"
-                      :class="{ 'is-current': songItem.id === currentTrack.id }"
-                      @click="playTrack(songItem)"
-                    >
-                      <div class="island-search-row-art">
-                        <img :src="songItem.artworkUrl" alt="" draggable="false" />
-                        <div class="island-search-row-hover-play">
-                          <PhPlay :size="11" weight="fill" />
-                        </div>
-                      </div>
-                      <div class="island-search-row-meta">
-                        <div class="island-search-row-title text-truncate">{{ songItem.title }}</div>
-                        <div class="island-search-row-subtitle text-truncate">{{ songItem.artist }}</div>
-                      </div>
-                      <span v-if="songItem.id === currentTrack.id" class="island-now-tag">Now Playing</span>
-                      <span v-else class="island-search-row-duration">{{ formatTime(songItem.durationMs) }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div v-else class="island-lyrics-body">
-                  <p v-if="lyricsStatus === 'loading'" class="island-lyrics-status">Loading lyrics…</p>
-                  <p v-else-if="sungLyrics.length === 0" class="island-lyrics-status">No synced lyrics available.</p>
-                  <button
-                    v-for="(line, idx) in sungLyrics"
-                    :key="`${line.startMs}-${idx}`"
-                    type="button"
-                    class="island-lyric-row"
-                    :class="{ 'is-active': idx === activeLyricIndex, 'is-past': idx < activeLyricIndex }"
-                    @click="positionMs = line.startMs"
-                  >
-                    {{ line.text }}
-                  </button>
-                </div>
-              </div>
-            </template>
-          </div>
-        </Transition>
-
-        <!-- Exact NovaIslandPlayer Pill -->
+        <!-- Exact NovaIslandPlayer Pill (display-only preview) -->
         <div
           class="nova-player-pill"
           :class="[
@@ -1228,49 +951,25 @@ onBeforeUnmount(() => {
             {
               'is-active': true,
               'is-playing': isPlaying,
-              'is-scrubbing': isIslandScrubbing,
             },
           ]"
-          @dblclick="cycleIslandMode"
         >
           <div class="nova-ambient" aria-hidden="true" />
 
-          <div
-            class="nova-artwork-badge"
-            :title="`${currentTrack.title} · ${currentTrack.artist}`"
-            @click="
-              islandEffectiveMode === 'dot'
-                ? setIslandMode('compact')
-                : setIslandMode('expanded')
-            "
-          >
+          <div class="nova-artwork-badge">
             <img :src="currentTrack.artworkUrl" :alt="currentTrack.album" draggable="false" />
-            <div v-if="islandEffectiveMode !== 'dot'" class="nova-artwork-overlay">
-              <PhArrowsOut :size="13" />
-            </div>
           </div>
 
-          <div
-            class="nova-meta"
-            :title="`${currentTrack.title} · ${currentTrack.artist}`"
-            @click="islandEffectiveMode === 'compact' && setIslandMode('expanded')"
-          >
+          <div class="nova-meta">
             <div class="nova-title">
               <span class="nova-title-text">{{ currentTrack.title }}</span>
             </div>
             <div class="nova-artist">{{ currentTrack.artist }}</div>
           </div>
 
-          <div
-            class="nova-scrubber"
-            role="slider"
-            aria-label="Progress"
-            :aria-valuenow="displayPositionMs"
-            :aria-valuemax="durationMs"
-            @pointerdown.stop
-          >
+          <div class="nova-scrubber">
             <span class="nova-scrubber-time">{{ currentLabel }}</span>
-            <div ref="islandScrubberRef" class="nova-scrubber-track" @pointerdown="onIslandScrubDown">
+            <div class="nova-scrubber-track">
               <div class="nova-scrubber-fill" :style="{ transform: `scaleX(${progressFraction})` }" />
             </div>
             <span class="nova-scrubber-time nova-scrubber-time--right">
@@ -1279,94 +978,38 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="nova-transport">
-            <button type="button" class="nova-btn nova-btn--prev" aria-label="Previous" @click.stop="prevTrack">
+            <span class="nova-btn nova-btn--prev">
               <PhSkipBack :size="13" weight="fill" />
-            </button>
-            <button
-              type="button"
-              class="nova-btn nova-btn--primary nova-btn--play"
-              :aria-label="isPlaying ? 'Pause' : 'Play'"
-              @click.stop="togglePlayPause"
-            >
+            </span>
+            <span class="nova-btn nova-btn--primary nova-btn--play">
               <PhPause v-if="isPlaying" :size="13" weight="fill" />
               <PhPlay v-else :size="13" weight="fill" />
-            </button>
-            <button type="button" class="nova-btn nova-btn--next" aria-label="Next" @click.stop="nextTrack">
+            </span>
+            <span class="nova-btn nova-btn--next">
               <PhSkipForward :size="13" weight="fill" />
-            </button>
+            </span>
           </div>
 
           <div class="nova-actions">
-            <button
-              type="button"
-              class="nova-btn"
-              :class="{ on: islandVolumeOpen }"
-              aria-label="Volume"
-              @click.stop="
-                islandVolumeOpen = !islandVolumeOpen;
-                islandModal = 'none';
-              "
-            >
-              <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" />
-              <PhSpeakerLow v-else-if="volumePercent < 45" :size="14" />
-              <PhSpeakerHigh v-else :size="14" />
-            </button>
-
+            <span class="nova-btn">
+              <PhSpeakerHigh :size="14" />
+            </span>
             <div class="nova-action-group">
-              <button
-                type="button"
-                class="nova-btn"
-                :class="{ on: islandModal === 'search' }"
-                aria-label="Search"
-                @click.stop="toggleIslandModal('search')"
-              >
+              <span class="nova-btn">
                 <PhMagnifyingGlass :size="14" />
-              </button>
-              <button
-                type="button"
-                class="nova-btn"
-                :class="{ on: islandModal === 'queue' }"
-                aria-label="Queue"
-                @click.stop="toggleIslandModal('queue')"
-              >
+              </span>
+              <span class="nova-btn">
                 <PhList :size="15" />
-              </button>
-              <button
-                type="button"
-                class="nova-btn"
-                :class="{ on: islandModal === 'lyrics' }"
-                aria-label="Lyrics"
-                @click.stop="toggleIslandModal('lyrics')"
-              >
+              </span>
+              <span class="nova-btn">
                 <PhChatTeardropText :size="15" />
-              </button>
+              </span>
             </div>
           </div>
         </div>
-
-        <!-- Volume Popover -->
-        <Transition name="island-popup">
-          <div v-if="islandVolumeOpen && islandEffectiveMode === 'expanded'" class="nova-volume-popover" @click.stop>
-            <button type="button" class="nova-btn" :aria-label="volumePercent === 0 ? 'Unmute' : 'Mute'" @click="toggleMute">
-              <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" />
-              <PhSpeakerHigh v-else :size="14" />
-            </button>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              :value="volume"
-              aria-label="Output volume"
-              class="nova-volume-range"
-              @input="onVolumeInput"
-            />
-            <span class="nova-scrubber-time">{{ volumePercent }}%</span>
-          </div>
-        </Transition>
       </div>
 
-      <!-- Subtle state switcher for Dot / Compact / Expanded -->
+      <!-- State switcher for Dot / Compact / Expanded -->
       <div class="island-mode-bar">
         <button
           v-for="mode in (['dot', 'compact', 'expanded'] as const)"
@@ -2137,6 +1780,7 @@ onBeforeUnmount(() => {
   align-items: center;
   max-width: 100%;
   user-select: none;
+  pointer-events: none;
   z-index: 20;
 }
 
