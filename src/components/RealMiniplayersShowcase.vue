@@ -46,6 +46,41 @@ const { setActiveTrack } = useAmbientArt();
 const currentTrack = computed<MintTrack>(() => props.track);
 const { lines: syncedLyrics } = useSyncedLyrics(currentTrack);
 
+const prefersReducedMotion =
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const animatedVideoRef = ref<HTMLVideoElement | null>(null);
+const videoReady = ref(false);
+const activeAnimatedArtworkUrl = computed(() =>
+  prefersReducedMotion ? null : (currentTrack.value.animatedArtworkUrl ?? null),
+);
+
+function syncAnimatedVideoPlayback(): void {
+  const el = animatedVideoRef.value;
+  if (!el || !activeAnimatedArtworkUrl.value) return;
+  if (isPlaying.value) {
+    void el.play().catch(() => {});
+  } else {
+    el.pause();
+  }
+}
+
+function onAnimatedVideoReady(): void {
+  videoReady.value = true;
+  syncAnimatedVideoPlayback();
+}
+
+watch(
+  [activeAnimatedArtworkUrl, () => props.skin],
+  async () => {
+    videoReady.value = false;
+    await nextTick();
+    syncAnimatedVideoPlayback();
+  },
+);
+
 const keyColor = computed(() => {
   const [h, s, l] = currentTrack.value.keyHsl;
   return `hsl(${h} ${s}% ${Math.max(54, l)}%)`;
@@ -326,6 +361,7 @@ function startVisualizer(): void {
 watch([() => props.skin, isPlaying], async ([skin]) => {
   controlsVolumeOpen.value = false;
   controlsOverflowOpen.value = false;
+  syncAnimatedVideoPlayback();
   if (skin !== 'floating-island') {
     await nextTick();
     startVisualizer();
@@ -393,6 +429,24 @@ onBeforeUnmount(() => {
         >
           <div class="square-artwork">
             <img :src="currentTrack.artworkUrl" :alt="currentTrack.title" draggable="false" />
+            <video
+              v-if="activeAnimatedArtworkUrl"
+              :key="`square-${activeAnimatedArtworkUrl}`"
+              ref="animatedVideoRef"
+              class="animated-artwork-video"
+              :class="{ 'is-ready': videoReady }"
+              :src="activeAnimatedArtworkUrl"
+              :poster="currentTrack.artworkUrl"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+              aria-hidden="true"
+              @playing="onAnimatedVideoReady"
+              @canplay="onAnimatedVideoReady"
+              @error="videoReady = false"
+            />
           </div>
 
           <!-- Single-line mini lyrics (Cider's LyricView `type="single-line"`) -->
@@ -702,6 +756,24 @@ onBeforeUnmount(() => {
                   @click="emit('update:skin', 'square')"
                 >
                   <img :src="currentTrack.artworkUrl" :alt="currentTrack.title" class="artwork-media" draggable="false" />
+                  <video
+                    v-if="activeAnimatedArtworkUrl"
+                    :key="`lcd-${activeAnimatedArtworkUrl}`"
+                    ref="animatedVideoRef"
+                    class="animated-artwork-video"
+                    :class="{ 'is-ready': videoReady }"
+                    :src="activeAnimatedArtworkUrl"
+                    :poster="currentTrack.artworkUrl"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="auto"
+                    aria-hidden="true"
+                    @playing="onAnimatedVideoReady"
+                    @canplay="onAnimatedVideoReady"
+                    @error="videoReady = false"
+                  />
                 </div>
 
                 <div class="split-metadata">
@@ -958,6 +1030,24 @@ onBeforeUnmount(() => {
 
           <div class="nova-artwork-badge">
             <img :src="currentTrack.artworkUrl" :alt="currentTrack.album" draggable="false" />
+            <video
+              v-if="activeAnimatedArtworkUrl"
+              :key="`island-${activeAnimatedArtworkUrl}`"
+              ref="animatedVideoRef"
+              class="animated-artwork-video"
+              :class="{ 'is-ready': videoReady }"
+              :src="activeAnimatedArtworkUrl"
+              :poster="currentTrack.artworkUrl"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="auto"
+              aria-hidden="true"
+              @playing="onAnimatedVideoReady"
+              @canplay="onAnimatedVideoReady"
+              @error="videoReady = false"
+            />
           </div>
 
           <div class="nova-meta">
@@ -1181,6 +1271,22 @@ onBeforeUnmount(() => {
   display: block;
 }
 
+.animated-artwork-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.animated-artwork-video.is-ready {
+  opacity: 1;
+}
+
 .player-controls {
   position: absolute;
   bottom: 10px;
@@ -1366,6 +1472,7 @@ onBeforeUnmount(() => {
 }
 
 .artwork {
+  position: relative;
   width: 60px;
   height: 60px;
   transition: filter 0.2s ease-in-out;

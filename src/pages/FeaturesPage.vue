@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import {
   PhAppleLogo,
   PhAppWindow,
@@ -26,10 +26,20 @@ import {
   PhYoutubeLogo,
 } from '@phosphor-icons/vue';
 import RealMiniplayersShowcase from '@/components/RealMiniplayersShowcase.vue';
-import { useAmbientArt } from '@/composables/useAmbientArt';
+import { MINT_TRACKS, useAmbientArt } from '@/composables/useAmbientArt';
 import { SITE_CONFIG } from '@/config/site';
 
 const { activeTrack, setActiveTrack } = useAmbientArt();
+
+const miniplayerTracks = computed(() => {
+  const papota = MINT_TRACKS.find((t) => t.id === 'papota');
+  const rest = MINT_TRACKS.filter((t) => t.id !== 'papota');
+  return papota ? [papota, ...rest] : MINT_TRACKS;
+});
+
+onMounted(() => {
+  setActiveTrack('papota');
+});
 
 const sectionAnchors = [
   { id: 'audio-engine', label: 'Audio Engine', icon: PhWaveform },
@@ -252,14 +262,13 @@ const miniplayerSkins: MiniplayerSkin[] = [
   },
 ];
 
-const activeSkinId = ref<MiniplayerSkinId>('floating-island');
+const activeSkinId = ref<MiniplayerSkinId>('square');
 const activeSkin = computed<MiniplayerSkin>(
   () => miniplayerSkins.find((s) => s.id === activeSkinId.value) ?? miniplayerSkins[0]!,
 );
 
 function selectSkin(skin: MiniplayerSkin): void {
   activeSkinId.value = skin.id;
-  setActiveTrack(skin.trackId);
 }
 
 function onSkinUpdated(skinId: MiniplayerSkinId): void {
@@ -816,6 +825,38 @@ const specs = [
           </div>
 
           <div class="clear-divider mt-6 border-t pt-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-mono text-[11px] text-subtle">Now Playing Preview</p>
+              <span v-if="activeTrack.animatedArtworkUrl" class="font-mono text-[10px] text-accent-text">
+                Animated Artwork
+              </span>
+            </div>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button
+                v-for="item in miniplayerTracks"
+                :key="item.id"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                :class="
+                  activeTrack.id === item.id
+                    ? 'bg-white text-[#111114]'
+                    : 'clear-glass-inner text-muted hover:text-fg'
+                "
+                @click="setActiveTrack(item.id)"
+              >
+                <img
+                  :src="item.artworkUrl"
+                  :alt="item.album"
+                  width="16"
+                  height="16"
+                  class="h-4 w-4 rounded-full object-cover"
+                />
+                <span class="max-w-[120px] truncate">{{ item.title }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="clear-divider mt-5 border-t pt-4">
             <p class="font-mono text-[11px] text-subtle">Also included in Mint</p>
             <div class="mt-2.5 space-y-2 text-xs">
               <div class="flex flex-wrap items-center gap-1.5">

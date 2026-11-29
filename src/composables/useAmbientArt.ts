@@ -11,6 +11,7 @@ export interface MintTrack {
   defaultPositionMs: number;
   provider: string;
   artworkUrl: string;
+  animatedArtworkUrl?: string;
   keyHsl: [number, number, number];
 }
 
@@ -29,6 +30,19 @@ export const MINT_TRACKS: MintTrack[] = [
     provider: 'Apple Music',
     artworkUrl: '/mockups/art/mbdtf.jpg',
     keyHsl: [355, 76, 48],
+  },
+  {
+    id: 'papota',
+    title: 'RE FORRO',
+    artist: 'CA7RIEL & Paco Amoroso',
+    album: 'PAPOTA',
+    durationMs: 185896,
+    defaultPositionMs: 42000,
+    provider: 'Apple Music',
+    artworkUrl: '/mockups/art/papota.jpg',
+    animatedArtworkUrl:
+      'https://mvod.itunes.apple.com/itunes-assets/HLSVideo211/v4/79/c2/11/79c21134-dd73-14d2-1e42-63de41f9ac55/P1019357042_Anull_video_gr250_sdr_960x960-.mp4',
+    keyHsl: [212, 82, 42],
   },
   {
     id: 'starboy',
@@ -50,6 +64,8 @@ export const MINT_TRACKS: MintTrack[] = [
     defaultPositionMs: 84000,
     provider: 'Local FLAC',
     artworkUrl: '/mockups/art/currents.jpg',
+    animatedArtworkUrl:
+      'https://mvod.itunes.apple.com/itunes-assets/HLSMusic116/v4/6c/57/68/6c57687c-8f42-484f-89dc-67044258540b/P376780144_Anull_video_gr250_sdr_960x960_-.mp4',
     keyHsl: [275, 48, 42],
   },
   {
@@ -72,6 +88,8 @@ export const MINT_TRACKS: MintTrack[] = [
     defaultPositionMs: 112000,
     provider: 'SoundCloud',
     artworkUrl: '/mockups/art/ram.jpg',
+    animatedArtworkUrl:
+      'https://mvod.itunes.apple.com/itunes-assets/HLSVideo116/v4/59/6c/c5/596cc514-3a5b-fd4f-ac73-d538ed3df4aa/P652753837_Anull_video_gr250_sdr_960x960-.mp4',
     keyHsl: [28, 46, 44],
   },
   {

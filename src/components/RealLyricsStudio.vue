@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { PhArrowCounterClockwise, PhMusicNotes, PhPause, PhPlay } from '@phosphor-icons/vue';
+import { PhMusicNotes } from '@phosphor-icons/vue';
 import GlassSelect from '@/components/GlassSelect.vue';
 import { useAmbientArt } from '@/composables/useAmbientArt';
 import { useSyncedLyrics, type TimedLyric } from '@/composables/useSyncedLyrics';
@@ -44,11 +44,8 @@ interface DemoBreak {
 
 const {
   activeTrack,
-  isPlaying,
   positionMs,
   seekTo,
-  togglePlayPause,
-  setPlaying,
   acquirePlaybackClock,
   releasePlaybackClock,
 } = useAmbientArt();
@@ -151,8 +148,6 @@ const built = computed(() => buildDemoLines(rawLrc.value, activeTrack.value.dura
 const lines = computed(() => built.value.lines);
 const breaks = computed(() => built.value.breaks);
 
-const firstLineStartMs = computed(() => lines.value[0]?.startMs ?? 0);
-
 const LIFT_MS = 600;
 const following = ref(true);
 const scrollerRef = ref<HTMLElement | null>(null);
@@ -252,14 +247,6 @@ function seekToMs(ms: number): void {
   clearAutoFollowTimer();
   seekTo(ms);
   following.value = true;
-  window.requestAnimationFrame(() => scrollToActive());
-}
-
-function resetDemo(): void {
-  clearAutoFollowTimer();
-  seekTo(firstLineStartMs.value);
-  following.value = true;
-  setPlaying(true);
   window.requestAnimationFrame(() => scrollToActive());
 }
 
@@ -423,26 +410,6 @@ onBeforeUnmount(() => {
               {{ activeTrack.artist }} · {{ activeTrack.album }}
             </p>
           </div>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            class="inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-semibold text-[#111114] transition-colors hover:bg-white/90"
-            @click="togglePlayPause"
-          >
-            <PhPause v-if="isPlaying" :size="11" weight="fill" />
-            <PhPlay v-else :size="11" weight="fill" />
-            <span>{{ isPlaying ? 'Pause' : 'Play' }}</span>
-          </button>
-          <button
-            type="button"
-            class="clear-glass-inner inline-flex h-7 w-7 items-center justify-center rounded-full text-white/75 transition-colors hover:text-white"
-            aria-label="Restart lyrics"
-            @click="resetDemo"
-          >
-            <PhArrowCounterClockwise :size="12" />
-          </button>
         </div>
       </div>
 
