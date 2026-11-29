@@ -40,6 +40,7 @@ const animationStyle = ref<LyricsAnimationStyle>('fluid');
 const timingMode = ref<LyricsTimingMode>('character');
 const lyricsSize = ref<LyricsSize>('medium');
 const surfaceMode = ref<LyricsSurface>('immersive');
+const hideCompleted = ref(false);
 
 const sourceLabels: { id: LyricsSourceId; label: string; hint: string }[] = [
   { id: 'lyricsplus', label: 'LyricsPlus', hint: 'Syllable' },
@@ -187,7 +188,7 @@ function mountEngine(): void {
     style: reducedMotion ? 'reduced' : animationStyle.value,
     timingMode: timingMode.value,
     alignPosition: surfaceMode.value === 'immersive' ? 0.44 : 0.34,
-    hideCompleted: surfaceMode.value === 'immersive',
+    hideCompleted: hideCompleted.value,
     reducedMotion,
     onSeek: (ms) => {
       seekTo(ms);
@@ -222,6 +223,10 @@ function resumeFollowing(): void {
   following.value = true;
   engine?.resumeFollowing();
 }
+
+watch(hideCompleted, (hide) => {
+  engine?.setHideCompleted(hide);
+});
 
 watch(
   [lines, animationStyle, timingMode, surfaceMode, lyricsSource],
@@ -436,6 +441,26 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
+          <div class="clear-glass-inner flex items-center justify-between gap-3 rounded-2xl p-3.5">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-fg">Hide completed lines</p>
+              <p class="text-[11px] text-subtle">Fade out already-sung lines (off by default)</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              :aria-checked="hideCompleted"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-white/15 transition-colors"
+              :class="hideCompleted ? 'bg-btn-primary-bg' : 'bg-white/12'"
+              @click="hideCompleted = !hideCompleted"
+            >
+              <span
+                class="inline-block h-4 w-4 rounded-full bg-white shadow transition-transform"
+                :class="hideCompleted ? 'translate-x-5' : 'translate-x-1'"
+              />
+            </button>
+          </div>
+
           <div class="clear-glass-inner rounded-2xl p-3.5">
             <div class="mb-2 flex items-center justify-between text-xs font-semibold text-fg">
               <span>Preferred lyrics source</span>
@@ -567,14 +592,14 @@ onBeforeUnmount(() => {
 }
 
 .lyrics-surface :deep(.ml-word--emphasize) {
-  padding: 1em;
-  margin: -1em;
+  padding: 0.35em 0.45em;
+  margin: -0.35em -0.45em;
 }
 
 .lyrics-surface :deep(.ml-char) {
   display: inline-block;
-  padding: 1em;
-  margin: -1em;
+  padding: 0;
+  margin: 0;
   -webkit-font-smoothing: antialiased;
 }
 

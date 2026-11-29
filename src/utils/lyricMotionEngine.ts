@@ -142,8 +142,6 @@ class WebsiteLyricLineNode {
   private lastTransform = '';
   private lastOpacity = '';
   private lastFilter = '';
-  private lastBright = '';
-  private lastDark = '';
   private lastTMs = 0;
   private lastPlaying = false;
   private styleDirty = true;
@@ -332,16 +330,25 @@ class WebsiteLyricLineNode {
   measureGeometry(): void {
     this.height = this.element.offsetHeight;
     if (!this.bakeable) return;
+    if (this.height <= 0) {
+      this.geoValid = false;
+      return;
+    }
     const fontPx = parseFloat(getComputedStyle(this.element).fontSize) || 24;
+    let anyValid = false;
     this.maskGeo = this.maskTargets.map(({ el }) => {
       const pad = el.classList.contains('ml-word--emphasize')
         ? parseFloat(getComputedStyle(el).paddingLeft) || 0
         : 0;
       const w = el.offsetWidth - pad * 2;
       const h = el.offsetHeight - pad * 2 || fontPx;
-      return w > 0 ? { w, h } : null;
+      if (w > 0) {
+        anyValid = true;
+        return { w, h };
+      }
+      return null;
     });
-    this.geoValid = true;
+    this.geoValid = anyValid;
   }
 
   measureGeometryIfNeeded(): void {
@@ -759,28 +766,13 @@ class WebsiteLyricLineNode {
       this.element.style.opacity = opStr;
       this.lastOpacity = opStr;
     }
-    const b = Math.round(this.blur * 4) / 4;
-    const filterStr = b > 0.1 ? `blur(${b.toFixed(2)}px)` : '';
+    const b = Math.round(this.blur * 2) / 2;
+    const filterStr = b >= 0.5 ? `blur(${b.toFixed(1)}px)` : '';
     if (filterStr !== this.lastFilter) {
       this.bodyEl.style.filter = filterStr;
       this.lastFilter = filterStr;
     }
 
-    if (this.bakeable && this.style !== 'classic') {
-      const norm = this.style === 'desktop'
-        ? (this.activeNow ? 1 : 0)
-        : clamp01((this.scale.position - this.fx.deselScale) / Math.max(0.05, 1 - this.fx.deselScale));
-      const bright = (Math.round((norm * 0.7 + 0.3) * 50) / 50).toFixed(2);
-      const dark = (Math.round((norm * 0.12 + 0.3) * 50) / 50).toFixed(2);
-      if (bright !== this.lastBright || dark !== this.lastDark) {
-        for (const { el } of this.maskTargets) {
-          el.style.setProperty('--ml-bright', bright);
-          el.style.setProperty('--ml-dark', dark);
-        }
-        this.lastBright = bright;
-        this.lastDark = dark;
-      }
-    }
     if (this.dotsEl) this.updateDots();
   }
 
@@ -936,6 +928,13 @@ export class WebsiteLyricEngine {
     this.userScrollOffset -= ev.deltaY;
     this.userResumeIn = USER_SCROLL_RESUME_S;
   };
+
+  setHideCompleted(hide: boolean): void {
+    if (hide !== this.hideCompleted) {
+      this.hideCompleted = hide;
+      this.needsLayout = true;
+    }
+  }
 
   resumeFollowing(): void {
     if (this.userScrolling) {
@@ -1105,7 +1104,7 @@ export class WebsiteLyricEngine {
       const targetBlur =
         line.activeNow || this.hovering || this.reducedMotion || this.style === 'reduced' || this.style === 'desktop' || line.data.kind === 'credit'
           ? 0
-          : Math.min(5, 1 + dist * 1.1);
+          : Math.min(3.5, 0.75 + dist * 0.85);
 
       const offscreen = y < -line.height - vh * 0.3 || y > vh * 1.3;
       line.setLive(!offscreen);
@@ -1170,6 +1169,7 @@ export class WebsiteLyricEngine {
 
     let revealDirty = false;
     for (const l of this.lines) {
+      if (!l.live && l.posY.resting && l.scale.resting) continue;
       l.update(dt, arc);
       if (l.consumeRevealDirty()) revealDirty = true;
     }
