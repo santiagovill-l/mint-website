@@ -5,6 +5,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  envPrefix: ['VITE_', 'MINT_VITE_'],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -22,6 +23,7 @@ export default defineConfig({
           if (!normalized.includes('/node_modules/')) return undefined;
           if (normalized.includes('/@phosphor-icons/')) return 'vendor-icons';
           if (normalized.includes('/@vercel/')) return 'vendor-vercel';
+          if (normalized.includes('/posthog-js/')) return 'vendor-posthog';
           if (normalized.includes('/vue-router/')) return 'vendor-router';
           if (normalized.includes('/node_modules/vue/') || normalized.includes('/@vue/')) return 'vendor-vue';
           return undefined;

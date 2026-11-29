@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import HomePage from '@/pages/HomePage.vue';
 import { applyRouteSeo } from '@/composables/useSeo';
+import { capturePostHogPageview } from '@/utils/posthog';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -49,6 +50,7 @@ const router = createRouter({
 
 router.afterEach((to) => {
   applyRouteSeo(to.path);
+  capturePostHogPageview(to.fullPath);
 });
 
 export default router;
