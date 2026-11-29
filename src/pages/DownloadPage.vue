@@ -58,25 +58,25 @@ const requirements = [
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <a
-            :href="SITE_CONFIG.links.downloadDirect"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-medium text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            class="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-medium text-btn-primary-fg opacity-45"
           >
             <PhDownloadSimple :size="16" weight="bold" />
             <span>Download Installer (.exe)</span>
-          </a>
+          </button>
 
-          <a
-            :href="SITE_CONFIG.links.githubReleases"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="clear-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-medium text-fg"
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            class="clear-glass-pill inline-flex h-11 cursor-not-allowed items-center gap-1.5 rounded-full px-5 text-sm font-medium text-fg opacity-45"
           >
             <span>All Releases</span>
             <PhArrowUpRight :size="15" />
-          </a>
+          </button>
         </div>
       </div>
 
