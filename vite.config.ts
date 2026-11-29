@@ -21,8 +21,9 @@ export default defineConfig({
           const normalized = id.replace(/\\/g, '/');
           if (!normalized.includes('/node_modules/')) return undefined;
           if (normalized.includes('/@phosphor-icons/')) return 'vendor-icons';
+          if (normalized.includes('/@vercel/')) return 'vendor-vercel';
           if (normalized.includes('/vue-router/')) return 'vendor-router';
-          if (normalized.includes('/vue/') || normalized.includes('/@vue/')) return 'vendor-vue';
+          if (normalized.includes('/node_modules/vue/') || normalized.includes('/@vue/')) return 'vendor-vue';
           return undefined;
         },
       },
