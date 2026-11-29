@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
+import { Analytics } from '@vercel/analytics/vue';
+import { SpeedInsights } from '@vercel/speed-insights/vue';
 import SiteHeader from '@/components/SiteHeader.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import WebGLAmbientBackground from '@/components/WebGLAmbientBackground.vue';
+
+const currentRoute = useRoute();
 </script>
 
 <template>
   <div class="relative flex min-h-dvh flex-col text-fg">
+    <Analytics />
+    <SpeedInsights :route="currentRoute.path" />
     <WebGLAmbientBackground />
 
     <a
