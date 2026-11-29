@@ -678,7 +678,7 @@ onBeforeUnmount(() => {
                             @click="squareLyricsVisible = !squareLyricsVisible"
                           >
                             <span class="chrome-button-content">
-                              <PhChatTeardropText :size="18" />
+                              <PhChatTeardropText :size="18" weight="fill" />
                             </span>
                           </button>
                           <button
@@ -955,7 +955,7 @@ onBeforeUnmount(() => {
                       @click="emit('update:skin', 'square')"
                     >
                       <span class="chrome-button-content">
-                        <PhChatTeardropText :size="18" />
+                        <PhChatTeardropText :size="18" weight="fill" />
                       </span>
                     </button>
                     <button
@@ -1092,7 +1092,7 @@ onBeforeUnmount(() => {
                 <PhList :size="15" />
               </span>
               <span class="nova-btn">
-                <PhChatTeardropText :size="15" />
+                <PhChatTeardropText :size="15" weight="fill" />
               </span>
             </div>
           </div>

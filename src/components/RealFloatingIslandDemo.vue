@@ -562,7 +562,7 @@ onBeforeUnmount(() => {
                     type="button"
                     @click="activeModal = 'lyrics'"
                   >
-                    <PhChatTeardropText :size="15" />
+                    <PhChatTeardropText :size="15" weight="fill" />
                     <span>Lyrics</span>
                   </button>
                 </div>
@@ -769,7 +769,7 @@ onBeforeUnmount(() => {
                 aria-label="Live Lyrics"
                 @click.stop="toggleModal('lyrics')"
               >
-                <PhChatTeardropText :size="15" />
+                <PhChatTeardropText :size="15" weight="fill" />
               </button>
             </div>
           </div>
