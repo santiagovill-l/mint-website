@@ -10,8 +10,8 @@ import {
   PhPlay,
   PhSkipBack,
   PhSkipForward,
-  PhSpeakerHigh,
-  PhSpeakerLow,
+  PhSpeakerSimpleHigh,
+  PhSpeakerSimpleLow,
   PhSpeakerSimpleSlash,
   PhX,
 } from '@phosphor-icons/vue';
@@ -736,8 +736,8 @@ onBeforeUnmount(() => {
                 @click.stop="volumeOpen = !volumeOpen"
               >
                 <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" weight="fill" />
-                <PhSpeakerLow v-else-if="volumePercent < 45" :size="14" weight="fill" />
-                <PhSpeakerHigh v-else :size="14" weight="fill" />
+                <PhSpeakerSimpleLow v-else-if="volumePercent < 45" :size="14" weight="fill" />
+                <PhSpeakerSimpleHigh v-else :size="14" weight="fill" />
               </button>
             </div>
 
@@ -785,7 +785,7 @@ onBeforeUnmount(() => {
               @click="toggleMute"
             >
               <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" weight="fill" />
-              <PhSpeakerHigh v-else :size="14" weight="fill" />
+              <PhSpeakerSimpleHigh v-else :size="14" weight="fill" />
             </button>
             <input
               type="range"

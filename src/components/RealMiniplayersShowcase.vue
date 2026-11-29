@@ -14,9 +14,9 @@ import {
   PhShuffle,
   PhSkipBack,
   PhSkipForward,
-  PhSpeakerHigh,
-  PhSpeakerLow,
-  PhSpeakerNone,
+  PhSpeakerSimpleHigh,
+  PhSpeakerSimpleLow,
+  PhSpeakerSimpleNone,
   PhSpeakerSimpleSlash,
   PhX,
 } from '@phosphor-icons/vue';
@@ -556,9 +556,9 @@ onBeforeUnmount(() => {
                             >
                               <span class="chrome-button-content">
                                 <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="16" weight="fill" />
-                                <PhSpeakerNone v-else-if="volumePercent < 25" :size="16" weight="fill" />
-                                <PhSpeakerLow v-else-if="volumePercent < 50" :size="16" weight="fill" />
-                                <PhSpeakerHigh v-else :size="16" weight="fill" />
+                                <PhSpeakerSimpleNone v-else-if="volumePercent < 25" :size="16" weight="fill" />
+                                <PhSpeakerSimpleLow v-else-if="volumePercent < 50" :size="16" weight="fill" />
+                                <PhSpeakerSimpleHigh v-else :size="16" weight="fill" />
                               </span>
                             </button>
 
@@ -845,9 +845,9 @@ onBeforeUnmount(() => {
                       >
                         <span class="chrome-button-content">
                           <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="16" weight="fill" />
-                          <PhSpeakerNone v-else-if="volumePercent < 25" :size="16" weight="fill" />
-                          <PhSpeakerLow v-else-if="volumePercent < 50" :size="16" weight="fill" />
-                          <PhSpeakerHigh v-else :size="16" weight="fill" />
+                          <PhSpeakerSimpleNone v-else-if="volumePercent < 25" :size="16" weight="fill" />
+                          <PhSpeakerSimpleLow v-else-if="volumePercent < 50" :size="16" weight="fill" />
+                          <PhSpeakerSimpleHigh v-else :size="16" weight="fill" />
                         </span>
                       </button>
 
@@ -1082,7 +1082,7 @@ onBeforeUnmount(() => {
 
           <div class="nova-actions">
             <span class="nova-btn">
-              <PhSpeakerHigh :size="14" weight="fill" />
+              <PhSpeakerSimpleHigh :size="14" weight="fill" />
             </span>
             <div class="nova-action-group">
               <span class="nova-btn">
