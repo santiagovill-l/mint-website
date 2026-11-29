@@ -282,6 +282,7 @@ class WebsiteLyricLineNode {
         }
         this.maskTargets.push({ el: wordSpan, startMs, endMs });
       } else if (this.timingMode === 'syllable' && w.tokens.length > 1) {
+        wordSpan.className = 'ml-word-group';
         for (const tk of w.tokens) {
           const sp = document.createElement('span');
           sp.className = 'ml-syllable';
@@ -705,10 +706,15 @@ class WebsiteLyricLineNode {
     this.styleDirty = true;
   }
 
+  get isStyleDirty(): boolean {
+    return this.styleDirty;
+  }
+
   setLive(live: boolean): void {
     if (live !== this.live) {
       this.live = live;
       this.element.classList.toggle('ml-live', live);
+      this.element.style.visibility = live ? '' : 'hidden';
       this.lastTransform = '';
       this.styleDirty = true;
     }
@@ -868,6 +874,9 @@ export class WebsiteLyricEngine {
             const h = entry.contentRect?.height ?? 0;
             if (h && Math.abs(h - this.viewportH) > 0.6) {
               this.viewportH = h;
+              for (const l of this.lines) {
+                if (l.mounted) l.measureHeight();
+              }
               changed = true;
             } else if (h) {
               this.viewportH = h;
@@ -966,6 +975,9 @@ export class WebsiteLyricEngine {
 
     this.lines = rows.map((r) => new WebsiteLyricLineNode(r, this.style, this.timingMode, this.fx, this.reducedMotion));
     this.unmountedCount = this.lines.length;
+    if (this.lines.length) {
+      this.mountChunk(this.lines);
+    }
     this.viewportH = this.element.clientHeight || 0;
     this.needsLayout = true;
     this.jumpNextLayout = true;
@@ -1059,7 +1071,9 @@ export class WebsiteLyricEngine {
 
     for (let i = 0; i < this.lines.length; i++) {
       const l = this.lines[i]!;
-      const act = l.data.kind !== 'credit' && l.data.startMs <= positionMs && positionMs <= l.data.endMs;
+      const act =
+        l.data.kind !== 'credit' &&
+        (i === idx || (l.data.startMs <= positionMs && positionMs <= l.data.endMs));
       if (act !== l.activeNow) { l.activeNow = act; this.needsLayout = true; }
       l.element.classList.toggle('is-active', act);
       l.applyTime(positionMs, playing, isSeek, playChanged);
@@ -1169,7 +1183,7 @@ export class WebsiteLyricEngine {
 
     let revealDirty = false;
     for (const l of this.lines) {
-      if (!l.live && l.posY.resting && l.scale.resting) continue;
+      if (!l.live && !l.isStyleDirty && l.posY.resting && l.scale.resting) continue;
       l.update(dt, arc);
       if (l.consumeRevealDirty()) revealDirty = true;
     }

@@ -565,6 +565,11 @@ onBeforeUnmount(() => {
   letter-spacing: -0.012em;
 }
 
+.lyrics-surface :deep(.ml-word-group) {
+  display: inline-block;
+  white-space: pre-wrap;
+}
+
 .lyrics-surface :deep(.ml-word),
 .lyrics-surface :deep(.ml-syllable) {
   display: inline-block;
