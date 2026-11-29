@@ -237,24 +237,57 @@ function wordStartMs(word: DemoWord): number {
 }
 
 function seekToMs(ms: number): void {
+  clearAutoFollowTimer();
   positionMs.value = ms;
   following.value = true;
+  window.requestAnimationFrame(() => scrollToActive());
 }
 
 function resetDemo(): void {
+  clearAutoFollowTimer();
   positionMs.value = firstLineStartMs.value;
   following.value = true;
   isPlaying.value = true;
+  window.requestAnimationFrame(() => scrollToActive());
 }
 
+const AUTO_FOLLOW_IDLE_MS = 5000;
 let autoFollowTimer: number | null = null;
-function onManualScroll(): void {
-  following.value = false;
-  if (autoFollowTimer !== null) window.clearTimeout(autoFollowTimer);
+let programmaticScrollUntil = 0;
+
+function clearAutoFollowTimer(): void {
+  if (autoFollowTimer !== null) {
+    window.clearTimeout(autoFollowTimer);
+    autoFollowTimer = null;
+  }
+}
+
+function scheduleAutoFollow(): void {
+  clearAutoFollowTimer();
   autoFollowTimer = window.setTimeout(() => {
+    autoFollowTimer = null;
     following.value = true;
     scrollToActive();
-  }, 3500);
+  }, AUTO_FOLLOW_IDLE_MS);
+}
+
+function onManualScroll(): void {
+  stopChase();
+  following.value = false;
+  scheduleAutoFollow();
+}
+
+function onScrollerScroll(): void {
+  if (performance.now() < programmaticScrollUntil) return;
+  stopChase();
+  following.value = false;
+  scheduleAutoFollow();
+}
+
+function onLyricsActivity(): void {
+  if (!following.value) {
+    scheduleAutoFollow();
+  }
 }
 
 let chaseTarget: number | null = null;
@@ -268,21 +301,28 @@ function stopChase(): void {
   chaseTarget = null;
 }
 
+function setScrollTopProgrammatic(body: HTMLElement, nextTop: number): void {
+  programmaticScrollUntil = performance.now() + 80;
+  body.scrollTop = nextTop;
+}
+
 function chaseStep(now: number): void {
   const body = scrollerRef.value;
-  if (!body || chaseTarget === null) {
+  if (!body || !following.value || chaseTarget === null) {
     stopChase();
     return;
   }
   const dt = chaseLast === 0 ? 16 : Math.min(64, now - chaseLast);
   chaseLast = now;
-  const dist = chaseTarget - body.scrollTop;
+  const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+  const target = Math.min(maxScroll, Math.max(0, chaseTarget));
+  const dist = target - body.scrollTop;
   if (Math.abs(dist) < 0.5) {
-    body.scrollTop = chaseTarget;
+    setScrollTopProgrammatic(body, target);
     stopChase();
     return;
   }
-  body.scrollTop += dist * (1 - Math.exp(-dt / 110));
+  setScrollTopProgrammatic(body, body.scrollTop + dist * (1 - Math.exp(-dt / 110)));
   chaseRaf = window.requestAnimationFrame(chaseStep);
 }
 
@@ -299,10 +339,11 @@ function scrollToActive(animate = true): void {
     targetNode.getBoundingClientRect().top -
     body.getBoundingClientRect().top -
     body.clientHeight * ratio;
-  const clamped = Math.max(0, top);
+  const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+  const clamped = Math.min(maxScroll, Math.max(0, top));
   if (!animate) {
     stopChase();
-    body.scrollTop = clamped;
+    setScrollTopProgrammatic(body, clamped);
     return;
   }
   chaseTarget = clamped;
@@ -313,7 +354,7 @@ function scrollToActive(animate = true): void {
 }
 
 function resumeFollowing(): void {
-  if (autoFollowTimer !== null) window.clearTimeout(autoFollowTimer);
+  clearAutoFollowTimer();
   following.value = true;
   scrollToActive();
 }
@@ -427,7 +468,10 @@ onBeforeUnmount(() => {
         class="lyrics-surface relative z-10 flex-1 overflow-y-auto px-6 py-9"
         :style="{ '--lyric-size': fontSizePx }"
         @wheel.passive="onManualScroll"
+        @touchstart.passive="onManualScroll"
         @touchmove.passive="onManualScroll"
+        @scroll.passive="onScrollerScroll"
+        @pointermove.passive="onLyricsActivity"
       >
         <div
           v-if="lyricsStatus === 'loading'"
@@ -633,6 +677,7 @@ onBeforeUnmount(() => {
   --lyrics-ink: #ffffff;
   --lyrics-rest: rgb(255 255 255 / 35%);
   font-family: var(--font-lyrics);
+  overscroll-behavior: contain;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
