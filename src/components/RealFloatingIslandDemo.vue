@@ -735,9 +735,9 @@ onBeforeUnmount(() => {
                 aria-label="Volume"
                 @click.stop="volumeOpen = !volumeOpen"
               >
-                <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" />
-                <PhSpeakerLow v-else-if="volumePercent < 45" :size="14" />
-                <PhSpeakerHigh v-else :size="14" />
+                <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" weight="fill" />
+                <PhSpeakerLow v-else-if="volumePercent < 45" :size="14" weight="fill" />
+                <PhSpeakerHigh v-else :size="14" weight="fill" />
               </button>
             </div>
 
@@ -784,8 +784,8 @@ onBeforeUnmount(() => {
               :aria-label="volumePercent === 0 ? 'Unmute' : 'Mute'"
               @click="toggleMute"
             >
-              <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" />
-              <PhSpeakerHigh v-else :size="14" />
+              <PhSpeakerSimpleSlash v-if="volumePercent === 0" :size="14" weight="fill" />
+              <PhSpeakerHigh v-else :size="14" weight="fill" />
             </button>
             <input
               type="range"
