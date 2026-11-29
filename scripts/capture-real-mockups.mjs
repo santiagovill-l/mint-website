@@ -176,7 +176,7 @@ try {
   const shot = async (filename) => {
     const res = await send('Page.captureScreenshot', {
       format: 'webp',
-      quality: 88,
+      quality: 96,
       fromSurface: true,
     });
     await writeFile(path.join(outDir, filename), Buffer.from(res.data, 'base64'));
@@ -197,7 +197,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', {
     width: 1440,
     height: 900,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
     mobile: false,
   });
 
