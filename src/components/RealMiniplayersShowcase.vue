@@ -2131,6 +2131,7 @@ onBeforeUnmount(() => {
 
 .nova-floating-island-wrapper {
   position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2143,8 +2144,11 @@ onBeforeUnmount(() => {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   box-sizing: border-box;
   height: 44px;
+  min-width: 0;
+  max-width: 100%;
   border-radius: 9999px;
   background: rgba(24, 24, 32, 0.86);
   backdrop-filter: blur(28px) saturate(180%);
@@ -2156,41 +2160,33 @@ onBeforeUnmount(() => {
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
   overflow: hidden;
   isolation: isolate;
+  will-change: width;
   transition:
     width 380ms cubic-bezier(0.32, 0.72, 0, 1),
-    min-width 380ms cubic-bezier(0.32, 0.72, 0, 1),
-    max-width 380ms cubic-bezier(0.32, 0.72, 0, 1),
     padding 380ms cubic-bezier(0.32, 0.72, 0, 1),
-    gap 380ms cubic-bezier(0.32, 0.72, 0, 1);
+    gap 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 300ms ease,
+    border-color 220ms ease;
 }
 
 .nova-player-pill.pill--dot {
   width: 44px;
-  min-width: 44px;
-  max-width: 44px;
-  padding: 0;
+  padding: 0 5px;
   gap: 0;
-  justify-content: center;
   cursor: pointer;
 }
 
 .nova-player-pill.pill--compact {
-  width: min(248px, 100%);
-  min-width: min(220px, 100%);
-  max-width: 100%;
+  width: 248px;
   padding: 0 8px 0 6px;
   gap: 8px;
-  justify-content: flex-start;
   cursor: pointer;
 }
 
 .nova-player-pill.pill--expanded {
-  width: min(560px, 100%);
-  min-width: 0;
-  max-width: 100%;
+  width: 560px;
   padding: 0 12px 0 8px;
   gap: 10px;
-  justify-content: flex-start;
 }
 
 .nova-ambient {
@@ -2265,18 +2261,23 @@ onBeforeUnmount(() => {
   justify-content: center;
   overflow: hidden;
   cursor: pointer;
+  transition:
+    flex-basis 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    max-width 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 220ms ease;
 }
 
 .nova-player-pill.pill--dot .nova-meta {
-  max-width: 0 !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  overflow: hidden !important;
+  flex: 0 1 0px;
+  min-width: 0;
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.nova-player-pill.pill--compact .nova-meta { flex: 1; min-width: 0; max-width: 165px; }
-.nova-player-pill.pill--compact .nova-meta .nova-artist { max-height: 0; opacity: 0; overflow: hidden; }
-.nova-player-pill.pill--expanded .nova-meta { min-width: 72px; max-width: 126px; }
+.nova-player-pill.pill--compact .nova-meta { flex: 1 1 165px; min-width: 0; max-width: 165px; opacity: 1; }
+.nova-player-pill.pill--compact .nova-meta .nova-artist { max-height: 0; opacity: 0; margin-top: 0; }
+.nova-player-pill.pill--expanded .nova-meta { flex: 0 1 126px; min-width: 0; max-width: 126px; opacity: 1; }
 .nova-player-pill.pill--expanded .nova-meta .nova-artist { max-height: 18px; opacity: 1; margin-top: 1px; }
 
 .nova-title {
@@ -2290,19 +2291,35 @@ onBeforeUnmount(() => {
 }
 
 .nova-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nova-artist { font-size: 10.5px; font-weight: 500; color: rgba(255, 255, 255, 0.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nova-artist {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: max-height 280ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms ease, margin-top 280ms ease;
+}
 
 .nova-scrubber {
   position: relative;
   z-index: 1;
   display: flex;
+  flex: 0 1 0px;
+  min-width: 0;
   height: 16px;
   align-items: center;
   gap: 7px;
+  overflow: hidden;
+  transition:
+    flex-grow 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    max-width 380ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease,
+    gap 300ms ease;
 }
 
-.nova-player-pill.pill--expanded .nova-scrubber { flex: 1 1 auto; min-width: 56px; max-width: 210px; opacity: 1; }
-.nova-player-pill:not(.pill--expanded) .nova-scrubber { max-width: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; gap: 0 !important; }
+.nova-player-pill.pill--expanded .nova-scrubber { flex: 1 1 auto; max-width: 210px; opacity: 1; }
+.nova-player-pill:not(.pill--expanded) .nova-scrubber { flex: 0 1 0px; max-width: 0; opacity: 0; pointer-events: none; gap: 0; }
 
 .nova-scrubber-time { flex: 0 0 auto; font-size: 10px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.6); }
 .nova-scrubber-time--right { text-align: right; }
@@ -2325,16 +2342,59 @@ onBeforeUnmount(() => {
 .nova-player-pill.is-scrubbing .nova-scrubber-track { height: 5px; }
 .nova-scrubber-fill { width: 100%; height: 100%; background: #fff; border-radius: 9999px; transform-origin: left center; }
 
-.nova-transport { position: relative; z-index: 1; display: flex; align-items: center; }
+.nova-transport {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  max-width: 100px;
+  opacity: 1;
+  transition:
+    max-width 340ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease,
+    gap 300ms ease;
+}
+.nova-transport .nova-btn--prev,
+.nova-transport .nova-btn--next {
+  max-width: 26px;
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    max-width 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
 .nova-player-pill.pill--compact .nova-transport .nova-btn--prev,
-.nova-player-pill.pill--compact .nova-transport .nova-btn--next,
-.nova-player-pill.pill--dot .nova-transport { max-width: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }
+.nova-player-pill.pill--compact .nova-transport .nova-btn--next {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.nova-player-pill.pill--dot .nova-transport {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+  gap: 0;
+}
 .nova-player-pill.pill--compact .nova-btn--play { width: 28px; height: 28px; }
 .nova-player-pill.pill--expanded .nova-transport { gap: 3px; }
 
-.nova-actions { position: relative; z-index: 1; display: flex; align-items: center; }
+.nova-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition:
+    max-width 360ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease,
+    gap 300ms ease;
+}
 .nova-player-pill.pill--expanded .nova-actions { gap: 2px; max-width: 180px; opacity: 1; }
-.nova-player-pill:not(.pill--expanded) .nova-actions { max-width: 0 !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; gap: 0 !important; }
+.nova-player-pill:not(.pill--expanded) .nova-actions { max-width: 0; opacity: 0; pointer-events: none; gap: 0; }
 .nova-action-group { display: flex; align-items: center; gap: 2px; }
 
 .nova-btn {
