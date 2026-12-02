@@ -1,30 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="100%" height="100%" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">Immersive Solarium</title>
-  <desc id="desc">Portada circular centrada con un halo de luz cálido y un dock flotante en la parte inferior.</desc>
-  <defs>
-    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
-      <stop offset="0" style="stop-color: var(--user-accent, #fc3c44)" stop-opacity=".45"/>
-      <stop offset="1" style="stop-color: var(--user-accent, #fc3c44)" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #ffffff)"/>
-      <stop offset=".55" style="stop-color: var(--user-accent, #fc3c44)"/>
-      <stop offset="1" style="stop-color: color-mix(in srgb, var(--user-accent, #fc3c44) 45%, #000000)"/>
-    </linearGradient>
-  </defs>
+  <desc id="desc">Portada a ventana completa con la carátula centrada y un dock flotante de vidrio abajo.</desc>
 
-  <rect width="320" height="200" fill="#140d0c"/>
-  <rect width="320" height="200" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".06"/>
-  <circle cx="160" cy="92" r="86" fill="url(#halo)"/>
-  <circle cx="160" cy="92" r="52" fill="url(#art)"/>
-  <circle cx="160" cy="92" r="52" fill="none" stroke="#ffffff" stroke-opacity=".24"/>
-  <path d="M132 108c14-22 28-30 44-24 9 3 15 12 18 22-16 10-44 12-62 2Z" fill="#3b2420" fill-opacity=".55"/>
-  <circle cx="145" cy="74" r="7" fill="#fff3dc" fill-opacity=".75"/>
+  <!-- Full-screen window: the artwork bleeds behind everything. -->
+  <rect x="0.5" y="0.5" width="319" height="199" rx="14" fill="#0e0f12" stroke="#fff" stroke-opacity=".08" />
+  <rect x="1" y="1" width="318" height="198" rx="13.5" fill="#fff" fill-opacity=".035" />
 
-  <rect x="112" y="162" width="96" height="22" rx="11" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-opacity=".28"/>
-  <circle cx="126" cy="173" r="2" fill="#ffffff" fill-opacity=".7"/>
-  <circle cx="141" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
-  <circle cx="156" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
-  <circle cx="171" cy="173" r="2" fill="#ffffff" fill-opacity=".5"/>
-  <circle cx="194" cy="173" r="3" style="fill: var(--user-accent, #fc3c44)" fill-opacity=".95"/>
+  <!-- Window controls -->
+  <circle cx="282" cy="16" r="2.5" fill="#fff" fill-opacity=".22" />
+  <circle cx="292" cy="16" r="2.5" fill="#fff" fill-opacity=".22" />
+  <circle cx="302" cy="16" r="2.5" fill="#fff" fill-opacity=".22" />
+  <rect x="14" y="11" width="10" height="10" rx="5" fill="#fff" fill-opacity=".1" />
+
+  <!-- Centred artwork and title -->
+  <rect x="120" y="22" width="80" height="80" rx="14" fill="#fff" fill-opacity=".14" />
+  <rect x="122" y="24" width="76" height="76" rx="12.5" stroke="#fff" stroke-opacity=".06" />
+  <rect x="128" y="114" width="64" height="6" rx="3" fill="#fff" fill-opacity=".88" />
+  <rect x="140" y="125" width="40" height="4" rx="2" fill="#fff" fill-opacity=".32" />
+
+  <!-- Floating glass dock -->
+  <rect x="84" y="150" width="152" height="36" rx="18" fill="#1a1b20" fill-opacity=".9" stroke="#fff" stroke-opacity=".08" />
+  <rect x="98" y="159" width="124" height="2" rx="1" fill="#fff" fill-opacity=".18" />
+  <rect x="98" y="159" width="42" height="2" rx="1" fill="#fff" fill-opacity=".88" />
+  <rect x="139.5" y="169" width="1.4" height="6" rx=".7" fill="#fff" fill-opacity=".6" />
+  <polygon points="146,169 141.5,172 146,175" fill="#fff" fill-opacity=".6" />
+  <circle cx="160" cy="172" r="8" fill="#fff" fill-opacity=".14" />
+  <polygon points="157.8,168 164,172 157.8,176" fill="#fff" fill-opacity=".92" />
+  <polygon points="174,169 178.5,172 174,175" fill="#fff" fill-opacity=".6" />
+  <rect x="179.1" y="169" width="1.4" height="6" rx=".7" fill="#fff" fill-opacity=".6" />
+  <circle cx="104" cy="172" r="2" fill="#fff" fill-opacity=".32" />
+  <circle cx="216" cy="172" r="2" fill="#fff" fill-opacity=".32" />
 </svg>
