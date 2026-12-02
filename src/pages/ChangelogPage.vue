@@ -11,6 +11,39 @@ interface ReleaseEntry {
 
 const releases: ReleaseEntry[] = [
   {
+    version: '0.2.0',
+    date: '2026-12-02',
+    summary: 'The first installable Mint on Tauri: a lighter native shell for Windows, preview builds for macOS and Linux, and signed automatic updates.',
+    changes: [
+      {
+        group: 'New',
+        items: [
+          'Tauri 2 desktop shell with a custom bilingual (Spanish/English) Windows installer that installs per user and fetches WebView2 when missing.',
+          'Signed automatic updates: Mint checks on launch and from Settings → Account → Updates, verifies each package, and restarts into the new version.',
+          'Preview builds for macOS (Apple Silicon .dmg) and Linux (AppImage and .deb) with Keychain / Secret Service credential storage, Now Playing and MPRIS media controls.',
+          'Windows media keys and the volume-flyout media card through System Media Transport Controls.',
+          'Play intent preload: hovering a song for a moment prepares it, so playback starts on click.',
+        ],
+      },
+      {
+        group: 'Improved',
+        items: [
+          'SoundCloud starts in under a second, even for two-hour mixes, by reading only the fragment index of each HLS segment.',
+          'YouTube Music and Apple Music artist pages load their profile and top songs in parallel and prefetch on hover.',
+          'Discord Rich Presence no longer probes absent pipes every cycle and backs off while Discord is closed.',
+          'Lyrics fall back to the secondary LyricsPlus server immediately during an outage instead of retrying every song.',
+        ],
+      },
+      {
+        group: 'Security',
+        items: [
+          'Update packages are verified against Mint’s minisign public key before anything is installed.',
+          'The desktop shell keeps the same token-authenticated loopback bridge (MINT-01) and native credential sealing (MINT-02) on every platform.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.1.1',
     date: '2026-11-26',
     summary: 'Mint Nova layout, Dynamic Floating Island player, curated transparent miniplayers, and Profile Studio.',

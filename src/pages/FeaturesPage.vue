@@ -257,7 +257,7 @@ const miniplayerSkins: MiniplayerSkin[] = [
     size: '620 × 96 px',
     trackId: 'currents',
     summary:
-      '100% transparent Electron window so only the dynamic capsule floats over your desktop with zero rectangular frame.',
+      '100% transparent native window so only the dynamic capsule floats over your desktop with zero rectangular frame.',
     highlights: ['True transparent desktop window', 'Dot, Compact, and Expanded states', 'Instant queue & search popovers'],
   },
 ];
@@ -321,9 +321,9 @@ const lyricsTiers = [
 const architectureLayers = [
   {
     layer: 'Layer 01 · Shell',
-    title: 'Electron 45 + CastLabs Widevine',
+    title: 'Tauri 2 + WebView2',
     detail:
-      'Sandboxed window management, system tray, transparent miniplayers, DRM CDM support, and strict contextBridge IPC.',
+      'Rust shell with native windows, system tray, transparent miniplayers, media keys, signed auto-updates, and an isolated Widevine web view for protected streams.',
   },
   {
     layer: 'Layer 02 · Interface',
@@ -346,6 +346,7 @@ const specs = [
   { label: 'AutoMix Engine', value: 'CrossfadeAudioEngine + offline SQLite SHA-256 cache for BPM & intro-gate' },
   { label: 'Lyrics Pipeline', value: 'ID3v2 SYLT → Apple Music → YRC/QRC → AMLL → LRCLIB (%AppData%\\Mint\\lyrics)' },
   { label: 'Security (MINT-01 / 02)', value: 'Constant-time X-Mint-Bridge-Token loopback auth · Windows DPAPI token sealing (zero localStorage secrets)' },
+  { label: 'Desktop Shell', value: 'Tauri 2 (Rust) · WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux · minisign-verified updates' },
   { label: 'Integrations', value: 'Local TagLibSharp · Spotify PKCE · Apple MusicKit · YouTube Music InnerTube · SoundCloud · Discord RPC' },
 ];
 </script>
@@ -975,7 +976,7 @@ const specs = [
             <p class="text-sm font-semibold text-fg">MINT-02 · Windows DPAPI Credential Sealing</p>
             <p class="mt-1 text-xs leading-relaxed text-muted">
               Account refresh tokens are encrypted at rest via Windows DPAPI inside the .NET
-              sidecar and never persisted inside Electron renderer <code class="font-mono text-fg">localStorage</code>.
+              sidecar and never persisted inside the interface’s <code class="font-mono text-fg">localStorage</code>.
             </p>
           </div>
         </div>

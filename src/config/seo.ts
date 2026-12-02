@@ -14,7 +14,7 @@ const softwareApplicationSchema = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'Mint',
-  operatingSystem: 'Windows 10, Windows 11',
+  operatingSystem: 'Windows 10, Windows 11, macOS 12+, Linux',
   applicationCategory: 'MultimediaApplication',
   softwareVersion: SITE_CONFIG.version,
   description:
@@ -92,13 +92,13 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
   },
   '/download': {
     path: '/download',
-    title: 'Download Mint for Windows 10 & 11 (64-bit)',
+    title: 'Download Mint for Windows, macOS and Linux',
     description:
-      'Download Mint for Windows with the bundled .NET 10 ManagedBass audio engine and CastLabs Widevine CDM. Verify the SHA-256 checksum and system requirements.',
+      'Download Mint for Windows, macOS and Linux with the bundled .NET 10 ManagedBass audio engine and signed automatic updates. Verify the SHA-256 checksums and system requirements.',
     changefreq: 'weekly',
     priority: '0.9',
     noscriptSummary:
-      'Download Mint v0.1.1 for Windows 10 and Windows 11 (64-bit). Self-contained installer with ManagedBass audio engine and Widevine CDM support.',
+      `Download Mint v${SITE_CONFIG.version} for Windows 10/11 (x64), macOS on Apple Silicon and Linux x86_64. Self-contained installer with the ManagedBass audio engine and signed automatic updates.`,
     schemas: [softwareApplicationSchema],
   },
   '/changelog': {
@@ -109,7 +109,7 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     changefreq: 'weekly',
     priority: '0.7',
     noscriptSummary:
-      'Mint release notes for versions 0.1.1 and 0.1.0 including Mint Nova, Floating Island, Karaoke Lyrics, and MINT-01/MINT-02 security updates.',
+      'Mint release notes for versions 0.2.0, 0.1.1 and 0.1.0 including the Tauri desktop shell, signed automatic updates, Mint Nova, Floating Island, Karaoke Lyrics, and MINT-01/MINT-02 security updates.',
     schemas: [websiteSchema],
   },
   '/support': {

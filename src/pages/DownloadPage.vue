@@ -1,16 +1,44 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { PhArrowUpRight, PhCheck, PhCopy, PhDownloadSimple, PhWindowsLogo } from '@phosphor-icons/vue';
-import { SITE_CONFIG } from '@/config/site';
+import { computed, onMounted, ref, type Component } from 'vue';
+import {
+  PhAppleLogo,
+  PhArrowUpRight,
+  PhArrowsClockwise,
+  PhCheck,
+  PhCopy,
+  PhDownloadSimple,
+  PhLinuxLogo,
+  PhWindowsLogo,
+} from '@phosphor-icons/vue';
+import { SITE_CONFIG, type SiteDownload } from '@/config/site';
 
-const copied = ref(false);
+const icons: Record<SiteDownload['id'], Component> = {
+  windows: PhWindowsLogo,
+  macos: PhAppleLogo,
+  'linux-appimage': PhLinuxLogo,
+  'linux-deb': PhLinuxLogo,
+};
 
-async function copyChecksum(): Promise<void> {
+/** The visitor's system goes first; Windows when it cannot be told. */
+const detected = ref<SiteDownload['id']>('windows');
+onMounted(() => {
+  const agent = `${navigator.userAgent} ${navigator.platform}`.toLowerCase();
+  if (agent.includes('mac')) detected.value = 'macos';
+  else if (agent.includes('linux') && !agent.includes('android')) detected.value = 'linux-appimage';
+});
+
+const primary = computed(
+  () => SITE_CONFIG.downloads.find((item) => item.id === detected.value) ?? SITE_CONFIG.downloads[0]!,
+);
+const others = computed(() => SITE_CONFIG.downloads.filter((item) => item.id !== primary.value.id));
+
+const copiedId = ref<string | null>(null);
+async function copyChecksum(item: SiteDownload): Promise<void> {
   try {
-    await navigator.clipboard.writeText(SITE_CONFIG.sha256);
-    copied.value = true;
+    await navigator.clipboard.writeText(item.sha256);
+    copiedId.value = item.id;
     window.setTimeout(() => {
-      copied.value = false;
+      if (copiedId.value === item.id) copiedId.value = null;
     }, 2000);
   } catch {
     // Clipboard unavailable in restricted contexts
@@ -18,94 +46,147 @@ async function copyChecksum(): Promise<void> {
 }
 
 const requirements = [
-  { label: 'Operating System', value: 'Windows 10 (1903+) or Windows 11, 64-bit' },
-  { label: 'Architecture', value: 'x64 (AMD64 / Intel 64)' },
-  { label: 'Audio Output', value: 'WASAPI Shared or Exclusive DAC / Audio Interface' },
-  { label: 'Storage', value: '~220 MB installed (excluding local music library)' },
-  { label: 'DRM Support', value: 'Widevine CDM bundled via CastLabs Electron 45' },
-  { label: 'Runtime', value: 'Self-contained .NET 10 sidecar (no separate install required)' },
+  { label: 'Windows', value: 'Windows 10 (1903+) or Windows 11, x64. Installs per user, no administrator rights.' },
+  { label: 'macOS', value: 'macOS 12 Monterey or later on Apple Silicon (M1 and newer). Preview build.' },
+  { label: 'Linux', value: 'x86_64 with WebKitGTK 4.1 (Ubuntu 22.04+, Fedora 38+ or equivalent). Preview build.' },
+  { label: 'Web Runtime', value: 'Microsoft Edge WebView2 on Windows — downloaded by the installer if missing.' },
+  { label: 'Audio Engine', value: 'Self-contained .NET 10 + ManagedBass sidecar. No separate runtime to install.' },
+  { label: 'Storage', value: '~200 MB installed (excluding your local music library).' },
 ];
 </script>
 
 <template>
   <div class="mx-auto max-w-[1040px] px-5 py-20 sm:px-6 sm:py-24">
-    <header class="max-w-[620px]">
-      <p class="font-mono text-xs text-muted">Download</p>
+    <header class="max-w-[640px]">
+      <p class="font-mono text-xs text-muted">Download · v{{ SITE_CONFIG.version }}</p>
       <h1 class="hero-text-shadow mt-3 text-4xl font-semibold tracking-[-0.035em] text-fg sm:text-5xl">
-        Get Mint for Windows.
+        Get Mint.
       </h1>
       <p class="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-        Everything is bundled in a single desktop installer — including the native .NET 10
-        ManagedBass audio engine and Widevine CDM support.
+        One installer with everything inside — the native .NET 10 ManagedBass audio engine, the
+        interface and its tray, miniplayer and Floating Island. Mint keeps itself up to date.
       </p>
     </header>
 
-    <!-- Primary Download Panel -->
+    <!-- Primary download: the visitor's platform -->
     <section class="clear-glass mt-12 rounded-[26px] p-6 sm:p-10">
       <div class="flex flex-col justify-between gap-8 md:flex-row md:items-center">
         <div>
           <div class="inline-flex items-center gap-2 text-xs font-medium text-muted">
-            <PhWindowsLogo :size="16" weight="fill" />
-            <span>{{ SITE_CONFIG.platformLabel }}</span>
+            <component :is="icons[primary.id]" :size="16" weight="fill" />
+            <span>{{ primary.requirement }}</span>
+            <span
+              v-if="primary.preview"
+              class="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-subtle"
+            >Preview</span>
           </div>
           <h2 class="mt-2 text-2xl font-semibold tracking-[-0.02em] text-fg">
-            Mint {{ SITE_CONFIG.version }}
+            Mint {{ SITE_CONFIG.version }} for {{ primary.platform }}
           </h2>
           <p class="mt-1 font-mono text-xs tabular-nums text-subtle">
-            {{ SITE_CONFIG.installerFileName }} · {{ SITE_CONFIG.installerSize }} ·
-            {{ SITE_CONFIG.releaseDate }}
+            {{ primary.fileName }} · {{ primary.size }} · {{ SITE_CONFIG.releaseDate }}
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            class="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-medium text-btn-primary-fg opacity-45"
+          <a
+            :href="SITE_CONFIG.links.downloadFile(primary.fileName)"
+            class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-medium text-btn-primary-fg transition-opacity hover:opacity-90"
           >
             <PhDownloadSimple :size="16" weight="bold" />
-            <span>Download Installer (.exe)</span>
-          </button>
-
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            class="clear-glass-pill inline-flex h-11 cursor-not-allowed items-center gap-1.5 rounded-full px-5 text-sm font-medium text-fg opacity-45"
+            <span>Download for {{ primary.platform }}</span>
+          </a>
+          <a
+            :href="SITE_CONFIG.links.githubReleases"
+            target="_blank"
+            rel="noopener"
+            class="clear-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-medium text-fg"
           >
             <span>All Releases</span>
             <PhArrowUpRight :size="15" />
-          </button>
+          </a>
         </div>
       </div>
 
-      <!-- SHA-256 verification -->
       <div class="clear-divider mt-8 pt-6">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div class="min-w-0">
             <p class="text-xs font-medium text-muted">SHA-256 Checksum</p>
-            <p class="mt-1 truncate font-mono text-xs tabular-nums text-subtle">
-              {{ SITE_CONFIG.sha256 }}
-            </p>
+            <p class="mt-1 truncate font-mono text-xs tabular-nums text-subtle">{{ primary.sha256 }}</p>
           </div>
           <button
             type="button"
             class="clear-glass-pill inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-fg"
-            @click="copyChecksum"
+            @click="copyChecksum(primary)"
           >
-            <PhCheck v-if="copied" :size="13" />
+            <PhCheck v-if="copiedId === primary.id" :size="13" />
             <PhCopy v-else :size="13" />
-            <span>{{ copied ? 'Copied' : 'Copy SHA-256' }}</span>
+            <span>{{ copiedId === primary.id ? 'Copied' : 'Copy SHA-256' }}</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- System Requirements -->
-    <section class="mt-12 clear-glass rounded-[24px] p-6 sm:p-8">
-      <h2 class="text-xl font-semibold tracking-[-0.02em] text-fg">System Requirements</h2>
+    <!-- Other platforms -->
+    <section class="mt-6 grid gap-4 md:grid-cols-3">
+      <article
+        v-for="item in others"
+        :key="item.id"
+        class="clear-glass flex flex-col justify-between gap-5 rounded-[22px] p-6"
+      >
+        <div>
+          <div class="flex items-center gap-2 text-fg">
+            <component :is="icons[item.id]" :size="18" weight="fill" />
+            <h3 class="text-sm font-semibold">{{ item.platform }}</h3>
+            <span
+              v-if="item.preview"
+              class="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-subtle"
+            >Preview</span>
+          </div>
+          <p class="mt-2 text-xs text-muted">{{ item.requirement }}</p>
+          <p class="mt-1 font-mono text-[11px] tabular-nums text-subtle">{{ item.fileName }} · {{ item.size }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a
+            :href="SITE_CONFIG.links.downloadFile(item.fileName)"
+            class="clear-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium text-fg"
+          >
+            <PhDownloadSimple :size="14" weight="bold" />
+            <span>Download</span>
+          </a>
+          <button
+            type="button"
+            class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs text-muted transition-colors hover:text-fg"
+            :title="item.sha256"
+            @click="copyChecksum(item)"
+          >
+            <PhCheck v-if="copiedId === item.id" :size="13" />
+            <PhCopy v-else :size="13" />
+            <span>{{ copiedId === item.id ? 'Copied' : 'SHA-256' }}</span>
+          </button>
+        </div>
+      </article>
+    </section>
 
+    <!-- Automatic updates -->
+    <section class="mt-12 clear-glass rounded-[24px] p-6 sm:p-8">
+      <div class="flex items-start gap-4">
+        <PhArrowsClockwise :size="20" class="mt-0.5 shrink-0 text-muted" />
+        <div class="max-w-[680px] space-y-2 text-sm leading-relaxed text-muted">
+          <h2 class="text-base font-semibold text-fg">Updates install themselves</h2>
+          <p>
+            Mint checks for a new version a few seconds after it opens, and whenever you ask from
+            <span class="text-fg">Settings → Account → Updates</span>. Every update is signed, and Mint
+            verifies that signature before installing anything. Your library, playlists and accounts
+            stay where they are.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Requirements -->
+    <section class="mt-8 clear-glass rounded-[24px] p-6 sm:p-8">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-fg">System Requirements</h2>
       <dl class="mt-6 divide-y divide-white/[0.06]">
         <div
           v-for="req in requirements"
@@ -118,17 +199,33 @@ const requirements = [
       </dl>
     </section>
 
-    <!-- Install Note -->
+    <!-- First launch notes -->
     <section class="mt-8 clear-glass rounded-[22px] p-6 sm:p-8">
-      <div class="max-w-[660px] space-y-3 text-sm leading-relaxed text-muted">
-        <h2 class="text-base font-semibold text-fg">Windows SmartScreen Note</h2>
+      <div class="max-w-[680px] space-y-4 text-sm leading-relaxed text-muted">
+        <h2 class="text-base font-semibold text-fg">First launch</h2>
         <p>
-          Mint is distributed directly through GitHub Releases. Until the installer builds reputation
-          with Microsoft Defender SmartScreen, Windows may display an unrecognized app prompt. You
-          can verify the installer's SHA-256 checksum against the release notes before running it.
+          <span class="text-fg">Windows.</span> Until the installer builds reputation with Microsoft
+          Defender SmartScreen, Windows may show “Windows protected your PC”. Choose
+          <span class="text-fg">More info → Run anyway</span>. You can compare the SHA-256 checksum
+          above with the one on the release page first.
         </p>
         <p>
-          Looking for what changed in this build?
+          <span class="text-fg">macOS.</span> The preview build is not notarized yet. The first time,
+          open <span class="text-fg">System Settings → Privacy &amp; Security</span> and choose
+          <span class="text-fg">Open Anyway</span>.
+        </p>
+        <p>
+          <span class="text-fg">Linux.</span> Mark the AppImage as executable
+          (<code class="font-mono text-xs text-fg">chmod +x Mint_{{ SITE_CONFIG.version }}_amd64.AppImage</code>)
+          or install the .deb package.
+        </p>
+        <p>
+          On macOS and Linux the system web view has no Widevine, so Spotify’s in-app player and full
+          Apple Music playback are not available there yet. Local files, YouTube Music and SoundCloud work
+          everywhere.
+        </p>
+        <p>
+          Looking for what changed?
           <RouterLink to="/changelog" class="text-fg underline underline-offset-4 hover:text-accent">
             View the changelog
           </RouterLink>

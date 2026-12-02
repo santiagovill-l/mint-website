@@ -26,7 +26,7 @@ const faqs: FaqItem[] = [
     id: 'bit-perfect',
     question: 'How does bit-perfect WASAPI playback work in Mint?',
     answer:
-      'Mint runs a native .NET 10 + ManagedBass audio sidecar outside the Electron renderer. When Exclusive WASAPI is enabled on a compatible DAC, Mint reports the exact capability granted by Windows rather than faking bit-perfect badges.',
+      'Mint runs a native .NET 10 + ManagedBass audio sidecar outside the interface’s web view. When Exclusive WASAPI is enabled on a compatible DAC, Mint reports the exact capability granted by Windows rather than faking bit-perfect badges.',
   },
   {
     id: 'lyrics',
@@ -38,7 +38,13 @@ const faqs: FaqItem[] = [
     id: 'platforms',
     question: 'Is macOS or Linux supported?',
     answer:
-      'Mint is currently built and tuned exclusively for Windows 10 and Windows 11 (64-bit) to take full advantage of WASAPI, DPAPI credential sealing, and native desktop integration.',
+      'Yes, as a preview. Mint 0.2.0 ships for Windows 10/11 (x64), macOS 12+ on Apple Silicon, and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build. On macOS and Linux the system web view has no Widevine, so Spotify’s in-app player and full Apple Music playback are not available there yet; local files, YouTube Music and SoundCloud work everywhere.',
+  },
+  {
+    id: 'updates',
+    question: 'How do updates work?',
+    answer:
+      'Mint checks for a new version a few seconds after it opens and from Settings → Account → Updates. Updates are downloaded from GitHub, signed, and verified by Mint before installing. On Windows the installer closes Mint, updates it and opens it again; your library, playlists and accounts are kept.',
   },
   {
     id: 'privacy',
