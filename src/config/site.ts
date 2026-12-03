@@ -15,7 +15,7 @@ export interface SiteDownload {
 }
 
 const RELEASES = 'https://github.com/santiagovill-l/mint-releases/releases';
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 
 export const SITE_CONFIG = {
   name: 'Mint',
@@ -26,7 +26,7 @@ export const SITE_CONFIG = {
   platformLabel: 'Windows 10 & 11 (64-bit)',
   installerFileName: `Mint_${VERSION}_x64-setup.exe`,
   installerSize: '58 MB',
-  sha256: '083142be2d3893aadaacd0c59ed80e3e3208fd10bde548e9841f68025af5ae0f',
+  sha256: 'a25e115b130a49b814ee21f6358bc9860208a852168bbee18a825b3f9c4bcda5',
   downloads: [
     {
       id: 'windows',
@@ -34,7 +34,7 @@ export const SITE_CONFIG = {
       requirement: 'Windows 10 & 11 · x64',
       fileName: `Mint_${VERSION}_x64-setup.exe`,
       size: '58 MB',
-      sha256: '083142be2d3893aadaacd0c59ed80e3e3208fd10bde548e9841f68025af5ae0f',
+      sha256: 'a25e115b130a49b814ee21f6358bc9860208a852168bbee18a825b3f9c4bcda5',
     },
     {
       id: 'macos',
@@ -42,7 +42,7 @@ export const SITE_CONFIG = {
       requirement: 'macOS 12+ · Apple Silicon',
       fileName: `Mint_${VERSION}_aarch64.dmg`,
       size: '72 MB',
-      sha256: '06d4063c99e535ca85ed6d09ee49080b6d2c3c58ddeefb1d8b31e429d584a8eb',
+      sha256: '59854b9fb0f86f3d5d34c64fbc5d547967af5c74fa819394f3a7db7c21468a9a',
       preview: true,
     },
     {
@@ -51,7 +51,7 @@ export const SITE_CONFIG = {
       requirement: 'x86_64 · glibc 2.35+',
       fileName: `Mint_${VERSION}_amd64.AppImage`,
       size: '146 MB',
-      sha256: '43f7dd1b24eb2d74f8b3c382e774f21db1cfda9d31051b66af27a1c90de7ef2f',
+      sha256: '89b1d57dde260964975dd374520fc7ab7165720915947bab989ca9a158ae9599',
       preview: true,
     },
     {
@@ -60,7 +60,7 @@ export const SITE_CONFIG = {
       requirement: 'x86_64 · .deb package',
       fileName: `Mint_${VERSION}_amd64.deb`,
       size: '76 MB',
-      sha256: '73a7688471cd1ddf2299a7bd7f5d47bae72058d37c658be8124456bdb048f5b5',
+      sha256: '6dcb2d4516a7bff5015a044a84955948330bc78e2c35daa89c30635fae66c38d',
       preview: true,
     },
   ] as readonly SiteDownload[],

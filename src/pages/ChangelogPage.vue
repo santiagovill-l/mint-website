@@ -11,6 +11,20 @@ interface ReleaseEntry {
 
 const releases: ReleaseEntry[] = [
   {
+    version: '0.2.1',
+    date: '2026-12-02',
+    summary: 'A small fix release. Installed copies of 0.2.0 update to it on their own.',
+    changes: [
+      {
+        group: 'Improved',
+        items: [
+          'Home and New no longer stay on loading placeholders when something fails at startup; they explain what went wrong and offer Try again.',
+          'The onboarding startup music plays again.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.2.0',
     date: '2026-12-02',
     summary: 'The first installable Mint on Tauri: a lighter native shell for Windows, preview builds for macOS and Linux, and signed automatic updates.',
