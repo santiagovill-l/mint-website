@@ -9,10 +9,10 @@ import MintMark from './MintMark.vue';
 import { SITE_CONFIG } from '@/config/site';
 
 const socials = [
-  { label: 'TikTok (@getmint)', href: SITE_CONFIG.links.tiktok, icon: PhTiktokLogo },
-  { label: 'Instagram (@getmint)', href: SITE_CONFIG.links.instagram, icon: PhInstagramLogo },
+  { label: 'TikTok (@getmint.studio)', href: SITE_CONFIG.links.tiktok, icon: PhTiktokLogo },
+  { label: 'Instagram (@getmint.studio)', href: SITE_CONFIG.links.instagram, icon: PhInstagramLogo },
   { label: 'Discord (getmint)', href: SITE_CONFIG.links.discord, icon: PhDiscordLogo },
-  { label: 'GitHub', href: SITE_CONFIG.links.githubRepo, icon: PhGithubLogo },
+  { label: 'GitHub (mint-releases)', href: SITE_CONFIG.links.githubRepo, icon: PhGithubLogo },
 ];
 </script>
 
@@ -50,6 +50,16 @@ const socials = [
           </li>
           <li>
             <RouterLink to="/changelog" class="transition-colors hover:text-fg">Changelog</RouterLink>
+          </li>
+          <li>
+            <a
+              :href="SITE_CONFIG.links.stems"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="transition-colors hover:text-fg"
+            >
+              Stems
+            </a>
           </li>
         </ul>
       </div>

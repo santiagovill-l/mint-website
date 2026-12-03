@@ -71,8 +71,9 @@ export const SITE_CONFIG = {
     githubRepo: 'https://github.com/santiagovill-l/mint-releases',
     githubIssues: 'https://github.com/santiagovill-l/mint-releases/issues',
     discord: 'https://discord.gg/getmint',
-    tiktok: 'https://tiktok.com/@getmint',
-    instagram: 'https://instagram.com/getmint',
+    tiktok: 'https://www.tiktok.com/@getmint.studio',
+    instagram: 'https://www.instagram.com/getmint.studio',
+    stems: 'https://stems.getmint.studio/',
   },
   screenshots: {} as SiteScreenshots,
 } as const;
