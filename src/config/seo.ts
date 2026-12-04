@@ -1,4 +1,8 @@
+import { RELEASES } from './changelog';
 import { SITE_CONFIG } from './site';
+
+const CHANGELOG_VERSIONS = RELEASES.map((release) => release.version);
+const CHANGELOG_VERSION_LIST = `${CHANGELOG_VERSIONS.slice(0, -1).join(', ')} and ${CHANGELOG_VERSIONS.at(-1)}`;
 
 export interface RouteSeoMeta {
   path: string;
@@ -109,7 +113,7 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     changefreq: 'weekly',
     priority: '0.7',
     noscriptSummary:
-      'Mint release notes for versions 0.2.3, 0.2.2, 0.2.1, 0.2.0, 0.1.1 and 0.1.0 including the Tauri desktop shell, Listen Together, smart playlists, signed automatic updates, Mint Nova, Floating Island, Karaoke Lyrics, and MINT-01/MINT-02 security updates.',
+      `Mint release notes for versions ${CHANGELOG_VERSION_LIST} including the Tauri desktop shell, Listen Together, smart playlists, signed automatic updates, Mint Nova, Floating Island, Karaoke Lyrics, and MINT-01/MINT-02 security updates.`,
     schemas: [websiteSchema],
   },
   '/support': {

@@ -1,0 +1,49 @@
+name: Sync Mint release
+
+# Puts each new public Mint release on the site: version, download sizes,
+# SHA-256 checksums and a changelog entry from the release notes. A push to
+# main deploys the site on Vercel.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [mint-release]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-release
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Read the latest release
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/sync-release.mjs
+
+      - name: Build the site
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          npm install --global pnpm@12.24.0
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Publish
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "Santi"
+          git config user.email "198568484+santiagovill-l@users.noreply.github.com"
+          git add src/data/release.json src/data/changelog.json
+          git commit -m "feat(download): Mint ${{ steps.sync.outputs.version }}"
+          git push

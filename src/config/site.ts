@@ -1,3 +1,5 @@
+import release from '@/data/release.json';
+
 export interface SiteScreenshots {
   player?: string;
   lyrics?: string;
@@ -15,34 +17,41 @@ export interface SiteDownload {
 }
 
 const RELEASES = 'https://github.com/santiagovill-l/mint-releases/releases';
-const VERSION = '0.2.3';
+/** Written by `scripts/sync-release.mjs` from the latest public release. */
+const VERSION = release.version;
+const RELEASE_DATE = new Date(`${release.date}T12:00:00Z`).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const FILES = release.downloads;
 
 export const SITE_CONFIG = {
   name: 'Mint',
   tagline: 'Music, composed.',
   siteUrl: 'https://mint-audio.vercel.app',
   version: VERSION,
-  releaseDate: 'December 2026',
+  releaseDate: RELEASE_DATE,
   platformLabel: 'Windows 10 & 11 (64-bit)',
   installerFileName: `Mint_${VERSION}_x64-setup.exe`,
-  installerSize: '59 MB',
-  sha256: '6079de81321fcfa04c488084633a965e98341d4ffb1991cad8873ff9c9dc44ff',
+  installerSize: FILES.windows.size,
+  sha256: FILES.windows.sha256,
   downloads: [
     {
       id: 'windows',
       platform: 'Windows',
       requirement: 'Windows 10 & 11 · x64',
       fileName: `Mint_${VERSION}_x64-setup.exe`,
-      size: '59 MB',
-      sha256: '6079de81321fcfa04c488084633a965e98341d4ffb1991cad8873ff9c9dc44ff',
+      size: FILES.windows.size,
+      sha256: FILES.windows.sha256,
     },
     {
       id: 'macos',
       platform: 'macOS',
       requirement: 'macOS 12+ · Apple Silicon',
       fileName: `Mint_${VERSION}_aarch64.dmg`,
-      size: '71 MB',
-      sha256: '7f75071415cad9700f81fedd3a5139d2d9aa087f2a75cb01f101eb2c3d8eefbb',
+      size: FILES.macos.size,
+      sha256: FILES.macos.sha256,
       preview: true,
     },
     {
@@ -50,8 +59,8 @@ export const SITE_CONFIG = {
       platform: 'Linux · AppImage',
       requirement: 'x86_64 · glibc 2.35+',
       fileName: `Mint_${VERSION}_amd64.AppImage`,
-      size: '146 MB',
-      sha256: '8124f155136ab4674926e29075687bfbfb5b5ec1c1374a6c33ec4d11fae7dee8',
+      size: FILES['linux-appimage'].size,
+      sha256: FILES['linux-appimage'].sha256,
       preview: true,
     },
     {
@@ -59,8 +68,8 @@ export const SITE_CONFIG = {
       platform: 'Linux · Debian / Ubuntu',
       requirement: 'x86_64 · .deb package',
       fileName: `Mint_${VERSION}_amd64.deb`,
-      size: '75 MB',
-      sha256: '4ca7bee37311c98f525010a493147732cba519aad7d08a7281b3dedd6cb3a36b',
+      size: FILES['linux-deb'].size,
+      sha256: FILES['linux-deb'].sha256,
       preview: true,
     },
   ] as readonly SiteDownload[],

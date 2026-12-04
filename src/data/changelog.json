@@ -1,0 +1,159 @@
+[
+  {
+    "version": "0.2.4",
+    "date": "2026-12-04",
+    "summary": "Spotify for every account, library import and fixes from the beta. Installed copies update themselves.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Spotify without the official connection. If Spotify refuses Mint's connection for your account, Mint now plays Spotify through Spotify's own player, controlled from Mint's queue. Sign in to Spotify once inside Mint to hear whole songs instead of 30-second previews; Mint offers the sign-in when it hears a preview. Set the volume in Windows while this player is in use.",
+          "Import your Spotify library from Spotify's data file. Ask Spotify for your account data (Account → Privacy), then pick the ZIP in Library → Import. Mint brings your liked songs, saved albums, followed artists and playlists, with their artwork.",
+          "Import from connected platforms. Library → Import copies the songs, albums, artists and playlists of the services you have connected into your Mint Library.",
+          "Search in the Mint Nova sidebar. You can turn it off in Settings → Player."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Spotify Premium accounts no longer show as not registered.",
+          "Adding an album to a playlist adds its songs. Playlists that show an \"album\" entry are repaired."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.3",
+    "date": "2026-12-04",
+    "summary": "A quick sign-in fix. Installed copies of 0.2.2 update to it on their own.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "When Mint emails a confirmation code, the sign-in screen now asks for it, and can send a new one.",
+          "Signing in with an address that is not confirmed yet asks for the code instead of reporting a wrong password."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.2",
+    "date": "2026-12-03",
+    "summary": "A new installer, Listen Together and a big round of audio work. Installed copies update to it on their own.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Mint Setup: a new branded installer window for Windows.",
+          "Listen Together: start a room and listen in sync with friends.",
+          "Smart playlists built from rules and moods, plus a history of changes for each playlist.",
+          "Apple Music plays through Mint’s own audio engine, so EQ, normalization and Audio Labs apply to it too.",
+          "Audio Labs: multiband compressor, binaural headphone rendering and a radio sound effect.",
+          "Windows taskbar playback buttons, jump list and track notifications."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "AutoMix plans smoother transitions from each track’s tempo and energy.",
+          "Reworked audio settings, a quick volume menu, custom CSS, settings import/export and a diagnostics page.",
+          "Home loads more reliably, and the tray menu is narrower."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.1",
+    "date": "2026-12-02",
+    "summary": "A small fix release. Installed copies of 0.2.0 update to it on their own.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Home and New no longer stay on loading placeholders when something fails at startup; they explain what went wrong and offer Try again.",
+          "The onboarding startup music plays again."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-12-02",
+    "summary": "The first installable Mint on Tauri: a lighter native shell for Windows, preview builds for macOS and Linux, and signed automatic updates.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Tauri 2 desktop shell with a custom bilingual (Spanish/English) Windows installer that installs per user and fetches WebView2 when missing.",
+          "Signed automatic updates: Mint checks on launch and from Settings → Account → Updates, verifies each package, and restarts into the new version.",
+          "Preview builds for macOS (Apple Silicon .dmg) and Linux (AppImage and .deb) with Keychain / Secret Service credential storage, Now Playing and MPRIS media controls.",
+          "Windows media keys and the volume-flyout media card through System Media Transport Controls.",
+          "Play intent preload: hovering a song for a moment prepares it, so playback starts on click."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "SoundCloud starts in under a second, even for two-hour mixes, by reading only the fragment index of each HLS segment.",
+          "YouTube Music and Apple Music artist pages load their profile and top songs in parallel and prefetch on hover.",
+          "Discord Rich Presence no longer probes absent pipes every cycle and backs off while Discord is closed.",
+          "Lyrics fall back to the secondary LyricsPlus server immediately during an outage instead of retrying every song."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "Update packages are verified against Mint’s minisign public key before anything is installed.",
+          "The desktop shell keeps the same token-authenticated loopback bridge (MINT-01) and native credential sealing (MINT-02) on every platform."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.1.1",
+    "date": "2026-11-26",
+    "summary": "Mint Nova layout, Dynamic Floating Island player, curated transparent miniplayers, and Profile Studio.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Mint Nova desktop layout with a suspended glass sidebar and centered Floating Island player (Dot, Compact, and Expanded states).",
+          "Curated transparent Miniplayer simplified to three focused skins: Square, Compact LCD, and Floating Island.",
+          "Profile Studio with custom header banners, avatars, bio, and interactive listening widgets synced via Supabase.",
+          "Home Mix & Smart Recommendations combining local tracks and streaming catalogs."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Solarium immersive mode with full-window artwork framing and compact centered transport dock.",
+          "Left-aligned karaoke lyrics transcript with pause-on-scroll and instrumental rest indicators.",
+          "AutoMix SQLite SHA-256 cache for faster background BPM and intro-gate analysis."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "MINT-01: Mandatory X-Mint-Bridge-Token authentication on all private loopback HTTP endpoints.",
+          "MINT-02: Supabase refresh tokens sealed with Windows DPAPI in the native backend instead of renderer storage."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-10-14",
+    "summary": "Initial Windows release with native .NET 10 ManagedBass audio engine and universal multi-source queue.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Native .NET 10 headless sidecar with ManagedBass 32-bit float DSP chain (BS.1770 −14 LUFS, Biquad EQ, Compressor, True-Peak Limiter).",
+          "Universal playback queue supporting Local files (TagLibSharp), Spotify, Apple Music, YouTube Music, and SoundCloud.",
+          "Hierarchical lyrics resolver supporting embedded ID3v2 SYLT, Apple Music, YRC/QRC, AMLL, and LRCLIB.",
+          "Discord Rich Presence over local RPC named pipe."
+        ]
+      }
+    ]
+  }
+]

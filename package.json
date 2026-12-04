@@ -10,7 +10,8 @@
     "build:fast": "vite build && node scripts/postbuild-seo.mjs",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "verify:seo": "node scripts/verify-seo.mjs"
+    "verify:seo": "node scripts/verify-seo.mjs",
+    "sync:release": "node scripts/sync-release.mjs"
   },
   "dependencies": {
     "@phosphor-icons/vue": "2.2.1",

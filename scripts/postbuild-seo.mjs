@@ -6,7 +6,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const SITE_URL = 'https://mint-audio.vercel.app';
-const VERSION = '0.1.1';
+const release = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/data/release.json'), 'utf8'));
+const changelog = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/data/changelog.json'), 'utf8'));
+const VERSION = release.version;
+const CHANGELOG_VERSIONS = changelog.map((entry) => `v${entry.version}`);
+const CHANGELOG_VERSION_LIST = `${CHANGELOG_VERSIONS.slice(0, -1).join(', ')} and ${CHANGELOG_VERSIONS.at(-1)}`;
 
 const routes = [
   {
@@ -91,7 +95,7 @@ const routes = [
     changefreq: 'weekly',
     priority: '0.7',
     noscript:
-      '<h1>Changelog — Mint</h1><p>Release notes for Mint v0.1.1 and v0.1.0.</p>',
+      `<h1>Changelog — Mint</h1><p>Release notes for Mint ${CHANGELOG_VERSION_LIST}.</p>`,
     schemas: [
       {
         '@context': 'https://schema.org',
