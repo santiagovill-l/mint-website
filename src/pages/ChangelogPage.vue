@@ -11,6 +11,32 @@ interface ReleaseEntry {
 
 const releases: ReleaseEntry[] = [
   {
+    version: '0.2.2',
+    date: '2026-12-03',
+    summary: 'A new installer, Listen Together and a big round of audio work. Installed copies update to it on their own.',
+    changes: [
+      {
+        group: 'New',
+        items: [
+          'Mint Setup: a new branded installer window for Windows.',
+          'Listen Together: start a room and listen in sync with friends.',
+          'Smart playlists built from rules and moods, plus a history of changes for each playlist.',
+          'Apple Music plays through Mint’s own audio engine, so EQ, normalization and Audio Labs apply to it too.',
+          'Audio Labs: multiband compressor, binaural headphone rendering and a radio sound effect.',
+          'Windows taskbar playback buttons, jump list and track notifications.',
+        ],
+      },
+      {
+        group: 'Improved',
+        items: [
+          'AutoMix plans smoother transitions from each track’s tempo and energy.',
+          'Reworked audio settings, a quick volume menu, custom CSS, settings import/export and a diagnostics page.',
+          'Home loads more reliably, and the tray menu is narrower.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.2.1',
     date: '2026-12-02',
     summary: 'A small fix release. Installed copies of 0.2.0 update to it on their own.',

@@ -15,7 +15,7 @@ export interface SiteDownload {
 }
 
 const RELEASES = 'https://github.com/santiagovill-l/mint-releases/releases';
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 
 export const SITE_CONFIG = {
   name: 'Mint',
@@ -25,24 +25,24 @@ export const SITE_CONFIG = {
   releaseDate: 'December 2026',
   platformLabel: 'Windows 10 & 11 (64-bit)',
   installerFileName: `Mint_${VERSION}_x64-setup.exe`,
-  installerSize: '58 MB',
-  sha256: 'a25e115b130a49b814ee21f6358bc9860208a852168bbee18a825b3f9c4bcda5',
+  installerSize: '59 MB',
+  sha256: 'a8e2b45d582f5ea3f9a1261d43fdbefdbd9e64478934e2e348ce74872919ff8f',
   downloads: [
     {
       id: 'windows',
       platform: 'Windows',
       requirement: 'Windows 10 & 11 · x64',
       fileName: `Mint_${VERSION}_x64-setup.exe`,
-      size: '58 MB',
-      sha256: 'a25e115b130a49b814ee21f6358bc9860208a852168bbee18a825b3f9c4bcda5',
+      size: '59 MB',
+      sha256: 'a8e2b45d582f5ea3f9a1261d43fdbefdbd9e64478934e2e348ce74872919ff8f',
     },
     {
       id: 'macos',
       platform: 'macOS',
       requirement: 'macOS 12+ · Apple Silicon',
       fileName: `Mint_${VERSION}_aarch64.dmg`,
-      size: '72 MB',
-      sha256: '59854b9fb0f86f3d5d34c64fbc5d547967af5c74fa819394f3a7db7c21468a9a',
+      size: '71 MB',
+      sha256: 'd06fde44f4b39d8847b20852942187d198ad6473dfcb8f7f730aa28885895744',
       preview: true,
     },
     {
@@ -51,7 +51,7 @@ export const SITE_CONFIG = {
       requirement: 'x86_64 · glibc 2.35+',
       fileName: `Mint_${VERSION}_amd64.AppImage`,
       size: '146 MB',
-      sha256: '89b1d57dde260964975dd374520fc7ab7165720915947bab989ca9a158ae9599',
+      sha256: 'ce64781c51e6270bfe1f0971a2d45e3f63e55ab163bb735f3ca4bb8e1b7dae26',
       preview: true,
     },
     {
@@ -59,8 +59,8 @@ export const SITE_CONFIG = {
       platform: 'Linux · Debian / Ubuntu',
       requirement: 'x86_64 · .deb package',
       fileName: `Mint_${VERSION}_amd64.deb`,
-      size: '76 MB',
-      sha256: '6dcb2d4516a7bff5015a044a84955948330bc78e2c35daa89c30635fae66c38d',
+      size: '75 MB',
+      sha256: '2927920a98a60012d9e17ce13adb119c32becccd5c4e35fc66771e2f77df3f36',
       preview: true,
     },
   ] as readonly SiteDownload[],
