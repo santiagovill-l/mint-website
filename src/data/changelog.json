@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.2.8",
+    "date": "2026-12-04",
+    "summary": "Artist pages that fit any window. Installed copies update themselves.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Artist pages adapt to their own width. Top songs show in four, three, two or one column depending on how much room the page has, not the window, so song titles stay readable whether the sidebar is open or not. The latest release and the artist header scale with it."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.7",
     "date": "2026-12-04",
     "summary": "A fix for signing in to Spotify inside Mint. Installed copies update themselves.",
