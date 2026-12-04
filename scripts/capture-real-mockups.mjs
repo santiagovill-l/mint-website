@@ -28,7 +28,7 @@ for (const old of [
 }
 
 const realArtSpecs = [
-  { file: 'mbdtf.jpg', query: 'Kanye West Devil In A New Dress My Beautiful Dark Twisted Fantasy' },
+  { file: 'not-allowed.jpg', query: 'TV Girl Not Allowed Who Really Cares' },
   { file: 'blonde.jpg', query: 'Frank Ocean Nights Blonde' },
   { file: 'starboy.jpg', query: 'The Weeknd Starboy' },
   { file: 'currents.jpg', query: 'Tame Impala The Less I Know The Better Currents' },
@@ -49,7 +49,7 @@ async function ensureRealAlbumArt(spec) {
   const data = await res.json();
   const hit = (data.results ?? []).find((r) => typeof r.artworkUrl100 === 'string');
   if (!hit) throw Error(`No artwork found for ${spec.query}`);
-  const hiResUrl = hit.artworkUrl100.replace(/100x100bb/i, '600x600bb');
+  const hiResUrl = hit.artworkUrl100.replace(/100x100bb/i, '1200x1200bb');
   const imgRes = await fetch(hiResUrl, { signal: AbortSignal.timeout(15000) });
   if (!imgRes.ok) throw Error(`Artwork download failed (${imgRes.status}) for ${hiResUrl}`);
   const buf = Buffer.from(await imgRes.arrayBuffer());
@@ -66,7 +66,7 @@ async function readDataUrl(filePath, mime) {
 }
 
 const artData = {
-  mbdtf: await readDataUrl(path.join(artDir, 'mbdtf.jpg'), 'image/jpeg'),
+  notAllowed: await readDataUrl(path.join(artDir, 'not-allowed.jpg'), 'image/jpeg'),
   blonde: await readDataUrl(path.join(artDir, 'blonde.jpg'), 'image/jpeg'),
   starboy: await readDataUrl(path.join(artDir, 'starboy.jpg'), 'image/jpeg'),
   currents: await readDataUrl(path.join(artDir, 'currents.jpg'), 'image/jpeg'),
@@ -176,7 +176,7 @@ try {
   const shot = async (filename) => {
     const res = await send('Page.captureScreenshot', {
       format: 'webp',
-      quality: 96,
+      quality: 98,
       fromSurface: true,
     });
     await writeFile(path.join(outDir, filename), Buffer.from(res.data, 'base64'));
@@ -247,7 +247,7 @@ try {
     ];
 
     const songs = [
-      { id: 'mbdtf-6', providerId: 'applemusic', type: 'song', title: 'Devil In A New Dress', artist: 'Kanye West', album: 'My Beautiful Dark Twisted Fantasy', durationMs: 352000, artworkUrl: artData.mbdtf, isPlayable: true, native: { albumId: 'alb-mbdtf', isrc: 'USUM71027319' } },
+      { id: 'wrc-4', providerId: 'applemusic', type: 'song', title: 'Not Allowed', artist: 'TV Girl', album: 'Who Really Cares', durationMs: 168000, artworkUrl: artData.notAllowed, isPlayable: true, native: { albumId: 'alb-wrc', isrc: 'QZTAS1600004' } },
       { id: 'blonde-14', providerId: 'applemusic', type: 'song', title: 'Nights', artist: 'Frank Ocean', album: 'Blonde', durationMs: 307000, artworkUrl: artData.blonde, isPlayable: true, native: { albumId: 'alb-blonde', isrc: 'QZ5C81600014' } },
       { id: 'starboy-1', providerId: 'spotify', type: 'song', title: 'Starboy', artist: 'The Weeknd, Daft Punk', album: 'Starboy', durationMs: 230000, artworkUrl: artData.starboy, isPlayable: true, native: { albumId: 'alb-starboy', isrc: 'USUG11600976' } },
       { id: 'currents-7', providerId: 'local', type: 'song', title: 'The Less I Know The Better', artist: 'Tame Impala', album: 'Currents', durationMs: 216000, artworkUrl: artData.currents, isPlayable: true, native: { albumId: 'alb-currents', isrc: 'AUUM71500303' } },
@@ -256,7 +256,7 @@ try {
     ];
 
     const albums = [
-      { id: 'alb-mbdtf', providerId: 'applemusic', type: 'album', title: 'My Beautiful Dark Twisted Fantasy', artist: 'Kanye West', album: 'My Beautiful Dark Twisted Fantasy', durationMs: null, artworkUrl: artData.mbdtf, isPlayable: true },
+      { id: 'alb-wrc', providerId: 'applemusic', type: 'album', title: 'Who Really Cares', artist: 'TV Girl', album: 'Who Really Cares', durationMs: null, artworkUrl: artData.notAllowed, isPlayable: true },
       { id: 'alb-blonde', providerId: 'applemusic', type: 'album', title: 'Blonde', artist: 'Frank Ocean', album: 'Blonde', durationMs: null, artworkUrl: artData.blonde, isPlayable: true },
       { id: 'alb-starboy', providerId: 'spotify', type: 'album', title: 'Starboy', artist: 'The Weeknd', album: 'Starboy', durationMs: null, artworkUrl: artData.starboy, isPlayable: true },
       { id: 'alb-currents', providerId: 'local', type: 'album', title: 'Currents', artist: 'Tame Impala', album: 'Currents', durationMs: null, artworkUrl: artData.currents, isPlayable: true },
@@ -265,15 +265,15 @@ try {
     ];
 
     const mixes = [
-      { id: 'mix-1', title: 'Mint Mix 1', description: 'Kanye West, Frank Ocean & Kendrick Lamar', items: [songs[0], songs[1], songs[4], songs[2]], artwork: [artData.mbdtf, artData.blonde, artData.tpab, artData.starboy] },
-      { id: 'mix-2', title: 'After Hours Synth', description: 'The Weeknd, Daft Punk & Tame Impala', items: [songs[2], songs[5], songs[3], songs[1]], artwork: [artData.starboy, artData.ram, artData.currents, artData.blonde] },
-      { id: 'mix-3', title: 'Kanye West Mix', description: 'Inspired by My Beautiful Dark Twisted Fantasy', items: [songs[0], songs[4], songs[1]], artwork: [artData.mbdtf], coverStyle: 'artist', coverArtwork: artData.mbdtf },
-      { id: 'mix-4', title: 'Lossless Essentials', description: 'Local 24-bit FLAC & Apple Music Masters', items: [songs[3], songs[0], songs[1], songs[5]], artwork: [artData.currents, artData.mbdtf, artData.blonde, artData.ram] },
-      { id: 'mix-5', title: 'Midnight Rotation', description: 'Frank Ocean, Tame Impala & Daft Punk', items: [songs[1], songs[3], songs[5], songs[2]], artwork: [artData.blonde, artData.currents, artData.ram, artData.starboy] },
+      { id: 'mint-top-rated', title: 'My Top Rated', description: 'TV Girl, Frank Ocean & Tame Impala', coverStyle: 'top-rated', coverTitle: 'top\\nrated.', items: [songs[0], songs[1], songs[3], songs[2]], artwork: [artData.notAllowed, artData.blonde, artData.currents, artData.starboy] },
+      { id: 'mint-slice-of-life', title: 'Slice of Life', description: 'Recent favorites and music around them.', coverStyle: 'slice-of-life', coverTitle: 'SLICE\\nOF LIFE', items: [songs[0], songs[3], songs[1], songs[5]], artwork: [artData.notAllowed, artData.currents, artData.blonde, artData.ram] },
+      { id: 'mint-random', title: 'Random', description: 'A daily shuffle from your available music.', coverStyle: 'random', coverTitle: 'RANDOM', items: [songs[2], songs[5], songs[4], songs[1]], artwork: [artData.starboy, artData.ram, artData.tpab, artData.blonde] },
+      { id: 'mint-personal-station', title: 'Personal Station', description: 'A station shaped by your listening.', coverStyle: 'personal-station', coverTitle: 'PERSONAL\\nSTATION', items: [songs[1], songs[0], songs[3], songs[4]], artwork: [artData.blonde, artData.notAllowed, artData.currents, artData.tpab] },
+      { id: 'mint-best-of-tv-girl', title: 'Best of TV Girl', description: 'Inspired by Who Really Cares', coverStyle: 'artist', coverTitle: 'TV Girl', coverArtwork: artData.notAllowed, items: [songs[0], songs[1], songs[3]], artwork: [artData.notAllowed] },
     ];
 
     const playlistsList = [
-      { id: 'pl-1', name: 'Late Night Rotation', artworkUrl: artData.mbdtf, items: songs.slice(0, 4).map((item, idx) => ({ id: 'e-' + idx, item })) },
+      { id: 'pl-1', name: 'Late Night Rotation', artworkUrl: artData.notAllowed, items: songs.slice(0, 4).map((item, idx) => ({ id: 'e-' + idx, item })) },
       { id: 'pl-2', name: '24-bit Lossless', artworkUrl: artData.currents, items: [songs[3], songs[5], songs[0]].map((item, idx) => ({ id: 'l-' + idx, item })) },
       { id: 'pl-3', name: 'Midnight Drive', artworkUrl: artData.starboy, items: [songs[2], songs[1], songs[4]].map((item, idx) => ({ id: 'd-' + idx, item })) },
     ];
@@ -295,16 +295,16 @@ try {
       reason: null,
       retryAfterMs: null,
       lines: [
-        { text: 'Put your hands to the constellations', startMs: 0, endMs: 45000, tokens: [] },
-        { text: 'The way you look should be a sin, you my sensation', startMs: 45000, endMs: 112000, tokens: [
-          { text: 'The way ', startMs: 45000, endMs: 62000, estimated: false },
-          { text: 'you look ', startMs: 62000, endMs: 78000, estimated: false },
-          { text: 'should be ', startMs: 78000, endMs: 93000, estimated: false },
-          { text: 'a sin, ', startMs: 93000, endMs: 102000, estimated: false },
-          { text: 'you my sensation', startMs: 102000, endMs: 112000, estimated: false },
+        { text: 'All by yourself, sitting alone', startMs: 0, endMs: 36000, tokens: [] },
+        { text: 'I hope we’re still friends, yeah, I hope you don’t mind', startMs: 36000, endMs: 62000, tokens: [
+          { text: 'I hope ', startMs: 36000, endMs: 41000, estimated: false },
+          { text: 'we’re still ', startMs: 41000, endMs: 46000, estimated: false },
+          { text: 'friends, ', startMs: 46000, endMs: 50000, estimated: false },
+          { text: 'yeah, I hope ', startMs: 50000, endMs: 56000, estimated: false },
+          { text: 'you don’t mind', startMs: 56000, endMs: 62000, estimated: false },
         ] },
-        { text: 'I know I’m preaching to the congregation', startMs: 112000, endMs: 160000, tokens: [] },
-        { text: 'We love Jesus, but you done learned a lot from Satan', startMs: 160000, endMs: 210000, tokens: [] },
+        { text: 'All by yourself, sitting alone', startMs: 62000, endMs: 90000, tokens: [] },
+        { text: 'Now I’m left to wonder what it is I’m not allowed to know', startMs: 90000, endMs: 124000, tokens: [] },
       ],
     });
 
@@ -359,8 +359,8 @@ try {
     playback.queueIndex = 0;
     playback.queueCount = songs.length;
     playback.status = 'paused';
-    playback.durationMs = 352000;
-    playback.positionMs = 102000;
+    playback.durationMs = 168000;
+    playback.positionMs = 48000;
     playback.isBitPerfect = false;
     playback.sampleRate = null;
     playback.bitDepth = null;
@@ -394,12 +394,12 @@ try {
   await evaluate(applySeedScript);
   await delay(1000);
 
-  // 1. Calico Dark (Devil In A New Dress — Kanye West)
+  // 1. Calico Dark (Not Allowed — TV Girl)
   await evaluate(`
     window.__mintCtrl.settings.set('layout', 'calico');
     window.__mintCtrl.settings.set('player', 'comfy');
     window.__mintCtrl.settings.set('colorScheme', 'dark');
-    window.__mintCtrl.setTrack(0, 102000);
+    window.__mintCtrl.setTrack(0, 48000);
   `);
   await delay(1100);
   await shot('mint-calico-dark.webp');
@@ -434,9 +434,9 @@ try {
   await delay(1100);
   await shot('mint-mavericks-dark.webp');
 
-  // 5. Solarium Immersive with Lyrics open (Devil In A New Dress — Kanye West)
+  // 5. Solarium Immersive with Lyrics open (Not Allowed — TV Girl)
   await evaluate(`
-    window.__mintCtrl.setTrack(0, 102000);
+    window.__mintCtrl.setTrack(0, 48000);
     window.__mintCtrl.immersive.open();
   `);
   await delay(750);

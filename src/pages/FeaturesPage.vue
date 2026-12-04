@@ -28,6 +28,7 @@ import {
 import RealMiniplayersShowcase from '@/components/RealMiniplayersShowcase.vue';
 import { MINT_TRACKS, useAmbientArt } from '@/composables/useAmbientArt';
 import { SITE_CONFIG } from '@/config/site';
+import { trackDemoInteraction } from '@/utils/posthog';
 
 const { activeTrack, setActiveTrack } = useAmbientArt();
 
@@ -143,6 +144,16 @@ const activeStage = computed<DspStage>(
 
 const outputMode = ref<'exclusive' | 'shared'>('exclusive');
 
+function selectDspStage(stageId: string): void {
+  activeStageId.value = stageId;
+  trackDemoInteraction('features_dsp', 'select_stage', stageId);
+}
+
+function selectOutputMode(mode: 'exclusive' | 'shared'): void {
+  outputMode.value = mode;
+  trackDemoInteraction('features_dsp', 'select_output_mode', mode);
+}
+
 /* --------------------------------------------------------------------------
  * 2. Interactive AutoMix & Transition Preview
  * -------------------------------------------------------------------------- */
@@ -196,6 +207,11 @@ const transitionMeta: Record<
 
 const activeTransition = computed(() => transitionMeta[transitionMode.value]);
 
+function selectTransitionMode(mode: TransitionMode): void {
+  transitionMode.value = mode;
+  trackDemoInteraction('features_automix', 'select_transition', mode);
+}
+
 /* --------------------------------------------------------------------------
  * 3. Unified Library & Profile Studio Bento
  * -------------------------------------------------------------------------- */
@@ -237,7 +253,7 @@ const miniplayerSkins: MiniplayerSkin[] = [
     id: 'square',
     name: 'Square',
     size: '352 × 352 px',
-    trackId: 'mbdtf',
+    trackId: 'not-allowed',
     summary:
       'Edge-to-edge album artwork pinned above your workspace, revealing translucent playback controls only when you hover.',
     highlights: ['Frameless 1:1 album canvas', 'Always-on-top toggle', 'Hover-reveal glass transport'],
@@ -269,6 +285,7 @@ const activeSkin = computed<MiniplayerSkin>(
 
 function selectSkin(skin: MiniplayerSkin): void {
   activeSkinId.value = skin.id;
+  trackDemoInteraction('features_miniplayer', 'select_skin', skin.id);
 }
 
 function onSkinUpdated(skinId: MiniplayerSkinId): void {
@@ -408,7 +425,7 @@ const specs = [
                 ? 'bg-white text-[#111114] shadow-[0_10px_28px_rgba(0,0,0,0.3)]'
                 : 'clear-glass-inner text-fg hover:bg-white/[0.11]'
             "
-            @click="activeStageId = stage.id"
+            @click="selectDspStage(stage.id)"
           >
             <div class="flex w-full items-center justify-between gap-2">
               <span
@@ -479,7 +496,7 @@ const specs = [
                       ? 'bg-white text-[#111114]'
                       : 'text-muted hover:text-fg'
                   "
-                  @click="outputMode = 'exclusive'"
+                  @click="selectOutputMode('exclusive')"
                 >
                   WASAPI Exclusive
                 </button>
@@ -491,7 +508,7 @@ const specs = [
                       ? 'bg-white text-[#111114]'
                       : 'text-muted hover:text-fg'
                   "
-                  @click="outputMode = 'shared'"
+                  @click="selectOutputMode('shared')"
                 >
                   WASAPI Shared
                 </button>
@@ -545,7 +562,7 @@ const specs = [
                   ? 'bg-white text-[#111114]'
                   : 'clear-glass-pill text-muted hover:text-fg'
               "
-              @click="transitionMode = mode"
+              @click="selectTransitionMode(mode)"
             >
               {{ mode === 'automix' ? 'AutoMix' : mode === 'crossfade' ? 'Crossfade 4s' : 'Gapless' }}
             </button>

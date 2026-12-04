@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { MINT_TRACKS, useAmbientArt, type WebGLMotionStyle } from '@/composables/useAmbientArt';
+import { trackDemoInteraction } from '@/utils/posthog';
 
 interface ShowcaseTab {
   id: 'calico' | 'nova' | 'mojave' | 'mavericks';
@@ -18,8 +19,8 @@ const tabs: ShowcaseTab[] = [
     id: 'calico',
     label: 'Calico',
     caption:
-      'Calico dark immersive layout playing "Devil In A New Dress" — Kanye West with Mint Mixes, Albums & Playlists.',
-    trackId: 'mbdtf',
+      'Calico dark immersive layout playing "Not Allowed" — TV Girl with Mint Mixes, Albums & Playlists.',
+    trackId: 'not-allowed',
     motionStyle: 'mint',
     src: '/mockups/mint-calico-dark.webp',
   },
@@ -78,6 +79,12 @@ function selectTab(id: ShowcaseTab['id']): void {
   activeId.value = id;
   const tab = tabs[newIdx] ?? tabs[0]!;
   setActiveTrack(tab.trackId, tab.motionStyle);
+  trackDemoInteraction('app_showcase', 'select_layout', tab.id);
+}
+
+function selectMotionStyle(style: WebGLMotionStyle): void {
+  setMotionStyle(style);
+  trackDemoInteraction('app_showcase', 'select_motion_style', style);
 }
 
 onMounted(() => {
@@ -152,7 +159,7 @@ onMounted(() => {
                   ? 'bg-btn-primary-bg text-btn-primary-fg'
                   : 'text-muted hover:text-fg'
               "
-              @click="setMotionStyle(m.id)"
+              @click="selectMotionStyle(m.id)"
             >
               {{ m.label }}
             </button>

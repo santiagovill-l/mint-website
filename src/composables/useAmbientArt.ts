@@ -22,16 +22,16 @@ export interface MintTrack {
  */
 export const MINT_TRACKS: MintTrack[] = [
   {
-    id: 'mbdtf',
-    title: 'Devil In A New Dress',
-    artist: 'Kanye West',
-    album: 'My Beautiful Dark Twisted Fantasy',
-    bpm: 77,
-    durationMs: 352000,
-    defaultPositionMs: 102000,
+    id: 'not-allowed',
+    title: 'Not Allowed',
+    artist: 'TV Girl',
+    album: 'Who Really Cares',
+    bpm: 103,
+    durationMs: 168000,
+    defaultPositionMs: 48000,
     provider: 'Apple Music',
-    artworkUrl: '/mockups/art/mbdtf.jpg',
-    keyHsl: [355, 76, 48],
+    artworkUrl: '/mockups/art/not-allowed.jpg',
+    keyHsl: [328, 72, 48],
   },
   {
     id: 'papota',
@@ -113,7 +113,7 @@ export const MINT_TRACKS: MintTrack[] = [
   },
 ];
 
-const activeTrackId = ref<string>('mbdtf');
+const activeTrackId = ref<string>('not-allowed');
 const activeArtworkUrl = ref<string>(MINT_TRACKS[0]!.artworkUrl);
 const activeKeyHsl = ref<[number, number, number]>(MINT_TRACKS[0]!.keyHsl);
 const activeMotionStyle = ref<WebGLMotionStyle>('mint');
@@ -236,7 +236,7 @@ export function useAmbientArt() {
 
   function setAmbientArtwork(
     artworkUrl: string,
-    keyHsl: [number, number, number] = [355, 76, 48],
+    keyHsl: [number, number, number] = [328, 72, 48],
   ): void {
     const matched = MINT_TRACKS.find((t) => t.artworkUrl === artworkUrl);
     if (matched) {
