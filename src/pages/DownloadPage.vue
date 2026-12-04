@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, type Component } from 'vue';
+import { computed, ref, type Component } from 'vue';
 import {
   PhAppleLogo,
   PhArrowUpRight,
   PhArrowsClockwise,
   PhCheck,
   PhCopy,
+  PhDesktop,
   PhDownloadSimple,
+  PhInfo,
   PhLinuxLogo,
   PhWindowsLogo,
 } from '@phosphor-icons/vue';
 import { SITE_CONFIG, type SiteDownload } from '@/config/site';
+import { useDetectedPlatform } from '@/composables/useDetectedPlatform';
 
 const icons: Record<SiteDownload['id'], Component> = {
   windows: PhWindowsLogo,
@@ -20,16 +23,7 @@ const icons: Record<SiteDownload['id'], Component> = {
 };
 
 /** The visitor's system goes first; Windows when it cannot be told. */
-const detected = ref<SiteDownload['id']>('windows');
-onMounted(() => {
-  const agent = `${navigator.userAgent} ${navigator.platform}`.toLowerCase();
-  if (agent.includes('mac')) detected.value = 'macos';
-  else if (agent.includes('linux') && !agent.includes('android')) detected.value = 'linux-appimage';
-});
-
-const primary = computed(
-  () => SITE_CONFIG.downloads.find((item) => item.id === detected.value) ?? SITE_CONFIG.downloads[0]!,
-);
+const { platform, intelMac, primary } = useDetectedPlatform();
 const others = computed(() => SITE_CONFIG.downloads.filter((item) => item.id !== primary.value.id));
 
 const copiedId = ref<string | null>(null);
@@ -68,8 +62,26 @@ const requirements = [
       </p>
     </header>
 
+    <p
+      v-if="platform === 'mobile'"
+      class="clear-glass-inner mt-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs text-muted"
+    >
+      <PhDesktop :size="15" />
+      <span>Mint is a desktop app. Open this page on your computer to install it.</span>
+    </p>
+    <p
+      v-else-if="intelMac"
+      class="clear-glass-inner mt-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs text-muted"
+    >
+      <PhInfo :size="15" />
+      <span>This Mac reports an Intel processor. The macOS build needs Apple Silicon (M1 or newer).</span>
+    </p>
+
     <!-- Primary download: the visitor's platform -->
-    <section class="clear-glass mt-12 rounded-[26px] p-6 sm:p-10">
+    <section
+      class="clear-glass rounded-[26px] p-6 sm:p-10"
+      :class="platform === 'mobile' || intelMac ? 'mt-4' : 'mt-12'"
+    >
       <div class="flex flex-col justify-between gap-8 md:flex-row md:items-center">
         <div>
           <div class="inline-flex items-center gap-2 text-xs font-medium text-muted">

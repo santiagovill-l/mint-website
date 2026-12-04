@@ -13,6 +13,10 @@ import SoundEqualizerSection from '@/components/SoundEqualizerSection.vue';
 import SolariumPreviewSection from '@/components/SolariumPreviewSection.vue';
 import HomeFaqSection from '@/components/HomeFaqSection.vue';
 import { SITE_CONFIG } from '@/config/site';
+import { useDetectedPlatform } from '@/composables/useDetectedPlatform';
+
+/** The hero offers the visitor's own build; phones and unknown systems go to the download page. */
+const { primary, primaryName, matched } = useDetectedPlatform();
 
 const privacyGuarantees = [
   'Native playback for every service',
@@ -42,12 +46,21 @@ const privacyGuarantees = [
       </p>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          v-if="matched"
+          :href="SITE_CONFIG.links.downloadFile(primary.fileName)"
+          class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
+        >
+          <PhDownloadSimple :size="16" weight="bold" />
+          <span>Download for {{ primaryName }}</span>
+        </a>
         <RouterLink
+          v-else
           to="/download"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
         >
           <PhDownloadSimple :size="16" weight="bold" />
-          <span>Download for Windows</span>
+          <span>Download Mint</span>
         </RouterLink>
 
         <RouterLink
@@ -60,7 +73,13 @@ const privacyGuarantees = [
       </div>
 
       <p class="mt-4 font-mono text-[11px] tabular-nums text-subtle">
-        Multi-Platform · Own Audio Engine · Real-Time Lyrics &amp; Zero Ads
+        <template v-if="matched">
+          v{{ SITE_CONFIG.version }} · {{ primary.size }} ·
+          <RouterLink to="/download" class="underline-offset-2 transition-colors hover:text-fg hover:underline">
+            Other platforms
+          </RouterLink>
+        </template>
+        <template v-else>Multi-Platform · Own Audio Engine · Real-Time Lyrics &amp; Zero Ads</template>
       </p>
     </section>
 
