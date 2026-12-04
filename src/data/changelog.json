@@ -1,5 +1,29 @@
 [
   {
+    "version": "0.2.5",
+    "date": "2026-12-04",
+    "summary": "Spotify through YouTube Music, with Mint's own sound, and a new look for Home mixes. Installed copies update themselves.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Play Spotify through YouTube Music. Settings → Connections → Spotify → Playback mode → YouTube Music. Mint finds each Spotify song on YouTube Music and plays it with Mint's own audio: equalizer, loudness normalization, AutoMix, gapless and the volume slider all work. Your queue, likes and playlists stay Spotify. No Spotify sign-in or developer access needed.",
+          "Choose the Spotify player before you connect. The playback mode (YouTube Music, Spotify Embed, Standard, Soloist) is available even when Spotify is not connected.",
+          "Redesigned mix cards on Home, with poster-style typography."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "If YouTube Music cannot find or play a Spotify song, Mint tries Spotify's own player for that song instead of stopping.",
+          "A YouTube stream that expires or breaks in the middle of a song reconnects and continues where it was.",
+          "Spotify's player no longer stalls when it moves to the next song, and fails fast instead of waiting 15 seconds when Spotify reports an error.",
+          "Moving from Spotify's player to another source with a crossfade no longer leaves Spotify playing."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.4",
     "date": "2026-12-04",
     "summary": "Spotify for every account, library import and fixes from the beta. Installed copies update themselves.",
