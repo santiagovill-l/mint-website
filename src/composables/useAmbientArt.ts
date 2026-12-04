@@ -7,6 +7,7 @@ export interface MintTrack {
   title: string;
   artist: string;
   album: string;
+  bpm: number;
   durationMs: number;
   defaultPositionMs: number;
   provider: string;
@@ -25,6 +26,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'Devil In A New Dress',
     artist: 'Kanye West',
     album: 'My Beautiful Dark Twisted Fantasy',
+    bpm: 77,
     durationMs: 352000,
     defaultPositionMs: 102000,
     provider: 'Apple Music',
@@ -36,6 +38,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'RE FORRO',
     artist: 'CA7RIEL & Paco Amoroso',
     album: 'PAPOTA',
+    bpm: 118,
     durationMs: 185896,
     defaultPositionMs: 42000,
     provider: 'Apple Music',
@@ -49,6 +52,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'Starboy',
     artist: 'The Weeknd, Daft Punk',
     album: 'Starboy',
+    bpm: 93,
     durationMs: 230000,
     defaultPositionMs: 68000,
     provider: 'Spotify',
@@ -60,6 +64,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'The Less I Know The Better',
     artist: 'Tame Impala',
     album: 'Currents',
+    bpm: 117,
     durationMs: 216000,
     defaultPositionMs: 84000,
     provider: 'Local FLAC',
@@ -73,6 +78,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'Nights',
     artist: 'Frank Ocean',
     album: 'Blonde',
+    bpm: 90,
     durationMs: 307000,
     defaultPositionMs: 134000,
     provider: 'Apple Music',
@@ -84,6 +90,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'Instant Crush',
     artist: 'Daft Punk, Julian Casablancas',
     album: 'Random Access Memories',
+    bpm: 110,
     durationMs: 337000,
     defaultPositionMs: 112000,
     provider: 'SoundCloud',
@@ -97,6 +104,7 @@ export const MINT_TRACKS: MintTrack[] = [
     title: 'Alright',
     artist: 'Kendrick Lamar',
     album: 'To Pimp a Butterfly',
+    bpm: 110,
     durationMs: 219000,
     defaultPositionMs: 64000,
     provider: 'YouTube Music',
@@ -122,6 +130,7 @@ const isScrubbing = ref<boolean>(false);
 const activeTrack = computed<MintTrack>(
   () => MINT_TRACKS.find((t) => t.id === activeTrackId.value) ?? MINT_TRACKS[0]!,
 );
+const activeBpm = computed<number>(() => activeTrack.value.bpm);
 
 let clockSubscribers = 0;
 let clockRafId = 0;
@@ -246,6 +255,7 @@ export function useAmbientArt() {
   return {
     activeTrackId,
     activeTrack,
+    activeBpm,
     activeArtworkUrl,
     activeKeyHsl,
     activeMotionStyle,

@@ -57,6 +57,14 @@ export function initBrowserPerfProfile(): BrowserPerfProfile {
   return { browser, gpu: cachedGpu };
 }
 
+export function setDetectedGpuTier(tier: GpuTier): GpuTier {
+  cachedGpu = tier;
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.gpu = cachedGpu;
+  }
+  return cachedGpu;
+}
+
 export function reportWebGLContext(gl: WebGL2RenderingContext): GpuTier {
   try {
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
@@ -67,10 +75,7 @@ export function reportWebGLContext(gl: WebGL2RenderingContext): GpuTier {
   } catch {
     cachedGpu = 'hardware';
   }
-  if (typeof document !== 'undefined') {
-    document.documentElement.dataset.gpu = cachedGpu;
-  }
-  return cachedGpu;
+  return setDetectedGpuTier(cachedGpu);
 }
 
 export function getBrowserPerfProfile(): BrowserPerfProfile {
