@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.2.6",
+    "date": "2026-12-04",
+    "summary": "A better Windows installer: choose where Mint goes, and find it in Start. Installed copies update themselves.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Choose the install folder. Mint Setup shows where Mint will be installed, with a \"Change…\" button that opens the Windows folder picker. It still needs no administrator rights, and tells you if the folder you pick can't be written by your account.",
+          "Desktop shortcut, your choice. A \"Create a desktop shortcut\" checkbox, on by default."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Mint now always appears when you search for it in the Start menu. Reinstalling or updating over an existing copy used to skip the Start menu shortcut, so it could go missing for good; every install and update now creates or repairs it, tied to Mint's app identity for the taskbar and notifications.",
+          "Mint Setup no longer installs into a folder left behind by an old, deleted install."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.5",
     "date": "2026-12-04",
     "summary": "Spotify through YouTube Music, with Mint's own sound, and a new look for Home mixes. Installed copies update themselves.",
