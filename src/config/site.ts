@@ -78,9 +78,13 @@ export const SITE_CONFIG = {
   screenshots: {} as SiteScreenshots,
 } as const;
 
-export const NAV_LINKS = [
+/** A page of this site (`to`) or another Mint site that opens in a new tab (`href`). */
+export type NavLink = { label: string; to: string; href?: never } | { label: string; href: string; to?: never };
+
+export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Overview', to: '/' },
   { label: 'Features', to: '/features' },
   { label: 'Changelog', to: '/changelog' },
   { label: 'Support', to: '/support' },
-] as const;
+  { label: 'Stems', href: SITE_CONFIG.links.stems },
+];

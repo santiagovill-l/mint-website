@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { PhList, PhX } from '@phosphor-icons/vue';
+import { PhArrowUpRight, PhList, PhX } from '@phosphor-icons/vue';
 import MintMark from './MintMark.vue';
 import { NAV_LINKS } from '@/config/site';
 import { useTheme } from '@/composables/useTheme';
@@ -82,19 +82,31 @@ watch(
         </RouterLink>
 
         <div class="hidden items-center gap-1 md:flex">
-          <RouterLink
-            v-for="link in NAV_LINKS"
-            :key="link.to"
-            :to="link.to"
-            class="rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors"
-            :class="
-              route.path === link.to
-                ? 'clear-glass-inner text-fg'
-                : 'text-muted hover:text-fg'
-            "
-          >
-            {{ link.label }}
-          </RouterLink>
+          <template v-for="link in NAV_LINKS" :key="link.label">
+            <a
+              v-if="link.href"
+              :href="link.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-medium text-muted transition-colors hover:text-fg"
+            >
+              {{ link.label }}
+              <PhArrowUpRight :size="12" weight="bold" aria-hidden="true" />
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <RouterLink
+              v-else-if="link.to"
+              :to="link.to"
+              class="rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors"
+              :class="
+                route.path === link.to
+                  ? 'clear-glass-inner text-fg'
+                  : 'text-muted hover:text-fg'
+              "
+            >
+              {{ link.label }}
+            </RouterLink>
+          </template>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -126,19 +138,31 @@ watch(
       class="clear-glass mx-auto mt-2 max-w-[780px] rounded-2xl p-3 md:hidden"
     >
       <div class="flex flex-col gap-1">
-        <RouterLink
-          v-for="link in NAV_LINKS"
-          :key="link.to"
-          :to="link.to"
-          class="rounded-xl px-3 py-2 text-sm font-medium transition-colors"
-          :class="
-            route.path === link.to
-              ? 'clear-glass-inner text-fg'
-              : 'text-muted hover:text-fg'
-          "
-        >
-          {{ link.label }}
-        </RouterLink>
+        <template v-for="link in NAV_LINKS" :key="link.label">
+          <a
+            v-if="link.href"
+            :href="link.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-fg"
+          >
+            {{ link.label }}
+            <PhArrowUpRight :size="13" weight="bold" aria-hidden="true" />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+          <RouterLink
+            v-else-if="link.to"
+            :to="link.to"
+            class="rounded-xl px-3 py-2 text-sm font-medium transition-colors"
+            :class="
+              route.path === link.to
+                ? 'clear-glass-inner text-fg'
+                : 'text-muted hover:text-fg'
+            "
+          >
+            {{ link.label }}
+          </RouterLink>
+        </template>
       </div>
     </div>
   </header>
