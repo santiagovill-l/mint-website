@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.2.7",
+    "date": "2026-12-04",
+    "summary": "A fix for signing in to Spotify inside Mint. Installed copies update themselves.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Signing in to Spotify from Settings → Connections now works: once you are signed in, Mint closes the Spotify window and shows your session on the Spotify row and in the player settings. Before, the window stayed open on Spotify's web player and nothing changed in Mint.",
+          "You can sign out of that Spotify session from the player settings.",
+          "Standard playback mode now says it plays through Spotify's player when Spotify is not connected."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.6",
     "date": "2026-12-04",
     "summary": "A better Windows installer: choose where Mint goes, and find it in Start. Installed copies update themselves.",
