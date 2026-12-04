@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
-const SITE_URL = 'https://mint-audio.vercel.app';
+const SITE_URL = 'https://getmint.studio';
 const release = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/data/release.json'), 'utf8'));
 const changelog = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/data/changelog.json'), 'utf8'));
 const VERSION = release.version;

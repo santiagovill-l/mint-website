@@ -29,7 +29,7 @@ const FILES = release.downloads;
 export const SITE_CONFIG = {
   name: 'Mint',
   tagline: 'Music, composed.',
-  siteUrl: 'https://mint-audio.vercel.app',
+  siteUrl: 'https://getmint.studio',
   version: VERSION,
   releaseDate: RELEASE_DATE,
   platformLabel: 'Windows 10 & 11 (64-bit)',
