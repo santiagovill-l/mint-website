@@ -11,6 +11,20 @@ interface ReleaseEntry {
 
 const releases: ReleaseEntry[] = [
   {
+    version: '0.2.3',
+    date: '2026-12-04',
+    summary: 'A quick sign-in fix. Installed copies of 0.2.2 update to it on their own.',
+    changes: [
+      {
+        group: 'Improved',
+        items: [
+          'When Mint emails a confirmation code, the sign-in screen now asks for it, and can send a new one.',
+          'Signing in with an address that is not confirmed yet asks for the code instead of reporting a wrong password.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.2.2',
     date: '2026-12-03',
     summary: 'A new installer, Listen Together and a big round of audio work. Installed copies update to it on their own.',
