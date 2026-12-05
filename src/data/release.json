@@ -1,22 +1,22 @@
 {
-  "version": "0.2.14",
+  "version": "0.2.15",
   "date": "2026-12-05",
   "downloads": {
     "windows": {
       "size": "58 MB",
-      "sha256": "d788f8294afe6bdec59b7ff22b59fd011c677264d18d40805876aefd830e824a"
+      "sha256": "af763bebfc88fe92e37491222727944da68c052d2198d2b5e0cbb87e88e8592b"
     },
     "macos": {
       "size": "71 MB",
-      "sha256": "e7a2f7431414ca805a2128fa88e260f70106c042b48ecc3016f543fc384e30e1"
+      "sha256": "c146d1a7f8769382b7e405841cc1ae3c6f1f4fd07f47a3a426bb8cb4ef6bb939"
     },
     "linux-appimage": {
       "size": "146 MB",
-      "sha256": "5a77d40436645914877982ba2b1ff1abd114212c8b248f390195126317072c62"
+      "sha256": "e660cc8562c734ca549bc2bb9114ddc902b6ea8cebe405545b70b5ad0158e52e"
     },
     "linux-deb": {
       "size": "75 MB",
-      "sha256": "77f208b96461ddf09a74dbf1543cf4cebbce0b6a5fbe8e36636cb4f990e5cb4c"
+      "sha256": "a60e7942b43fec301a68734dda0f93a290d67c1ab2816513ff0f3f9d4b07d46c"
     }
   }
 }

@@ -1,5 +1,33 @@
 [
   {
+    "version": "0.2.15",
+    "date": "2026-12-05",
+    "summary": "Discord shows what you play from the moment Mint opens, and friends can join your Listen Together room straight from your Discord profile.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Listen along from Discord. While you are in a Listen Together room, your Discord activity shows a \"Listen along\" button. A friend who presses it opens Mint and joins your room. Discord does not show you your own button.",
+          "Discord connects on its own. Your activity appears whenever Discord is open, with no setup. Turn it off in Settings → Discord.",
+          "Simpler Discord settings.",
+          "A live preview of your activity.",
+          "Choose the text order from a list, or write your own.",
+          "Choose what shows under your name in the member list: Mint, the artist or the song.",
+          "Show time left or time elapsed, or hide the time.",
+          "Turn the cover art and the artist photo on or off.",
+          "Keep your activity visible while paused.",
+          "A connection status with a Reconnect button, and steps to follow when your activity does not show."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Discord settings that did nothing are gone. The \"Client name\" picker only offered Mint, and \"Show presence while browsing\" did nothing."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.14",
     "date": "2026-12-05",
     "summary": "Spotify keeps working after a long break, and artist pages open faster.",
