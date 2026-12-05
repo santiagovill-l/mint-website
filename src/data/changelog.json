@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.2.14",
+    "date": "2026-12-05",
+    "summary": "Spotify keeps working after a long break, and artist pages open faster.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Spotify after a long idle. After Mint sat paused for a while, Spotify could stop playing or take a long time to start again. Mint now replaces Spotify's player when it has been idle too long, preparing it in the background. If a track still does not start, Mint retries once with a fresh player. A resume that Spotify ignores reloads the track where it stopped.",
+          "Spotify catalog after a long idle. Mint renews Spotify's web access before it expires, so the first search or artist page after a break no longer waits for it.",
+          "Faster artist pages, especially Spotify and YouTube Music.",
+          "An artist you have opened recently opens instantly and refreshes in the background.",
+          "A Spotify artist opened from a link or card loads in one request instead of two.",
+          "YouTube Music no longer holds the page for its extra song search.",
+          "The page appears as soon as its platform answers; the Apple Music banner follows."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.13",
     "date": "2026-12-04",
     "summary": "Working artist profile actions and a solid filled play button.",
