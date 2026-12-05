@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.2.13",
+    "date": "2026-12-04",
+    "summary": "Working artist profile actions and a solid filled play button.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Working More (···) menu on artist profiles. Shuffle the artist's top songs, play them next, add them to the queue, refresh the artist profile, or copy the artist's name right from the header."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "The artist header play button now uses a solid filled triangle, optically centred inside the circle."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.12",
     "date": "2026-12-04",
     "summary": "A cover studio for new playlists.",
@@ -8,6 +27,72 @@
         "group": "New",
         "items": [
           "Cover Studio for playlists. When you create a playlist, design its cover right in the sheet: pick a typographic style (Bold, Swiss, CRT or Minimal), choose a colour, or set your own background and text colours. The cover shows the playlist's title as you type. You can still use a photo instead."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.11",
+    "date": "2026-12-04",
+    "summary": "A clearer import, artists with their real photo, and a new welcome song.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "A clearer Import to Mint. Spotify, Apple Music, YouTube Music and SoundCloud are listed with their state: pick the connected ones, connect the rest, or bring Spotify with your data file in two steps. What to bring is a row of chips, with short texts.",
+          "A new welcome song in the first-run setup: BABY GANGSTA (Live at NPR's Tiny Desk) by CA7RIEL & Paco Amoroso, instrumental."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Artists now show their own photo instead of an album cover. Every artist uses Apple Music's photo first, then their own platform's, and the photo no longer changes between visits.",
+          "The library sort menu shows above the cards, with a solid background and labels on one line.",
+          "Sections of the import window no longer get cut off."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.10",
+    "date": "2026-12-04",
+    "summary": "Spotify artists, albums and Home recommendations without connecting, and Spotify Embed playback from the tray.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Spotify artist pages without Connect. Signed in to Spotify inside Mint (or playing through Spotify Embed or YouTube Music), artist pages now show Spotify's top songs, albums, singles, appearances and related artists.",
+          "Spotify albums open without Connect. An album from an artist page or from search now lists its tracks and plays them.",
+          "Spotify recommendations on Home. Home and Radio now draw on Spotify without Connect, as search already did."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Spotify Embed now plays with Mint hidden in the tray: play, pause and next from the mini player or the floating island no longer play silence."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.9",
+    "date": "2026-12-04",
+    "summary": "Spotify without connecting: search, whole tracks, volume and seeking. Installed copies update themselves.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Search Spotify without Connect. Signed in to Spotify inside Mint (or playing through Spotify Embed or YouTube Music), Spotify songs now appear in Mint's search and play from there. Albums, playlists and your saved library still need Connect; until then, bring your library with Import.",
+          "Spotify Embed is the default playback mode. It works for every account, with no Spotify developer allowlist. A Standard choice you made yourself is kept.",
+          "The Spotify mark lights up in the sidebar when you are signed in to Spotify inside Mint, instead of asking you to sign in again."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Mint's volume slider now controls Spotify Embed playback; you no longer have to set the volume in Windows.",
+          "Seeking now works in Spotify Embed playback when you are signed in to Spotify.",
+          "Settings → Connections explains how to play Spotify when you are signed in only inside Mint."
         ]
       }
     ]
