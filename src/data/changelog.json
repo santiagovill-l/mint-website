@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.2.16",
+    "date": "2026-12-05",
+    "summary": "Spotify no longer jumps back to the previous song, and an artist's Top Songs and Albums open under their banner.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Artist banner on Top Songs and Albums. Both pages open under the same full-width image as the artist page, with the section name large over it and the artist and count beneath. When the artist has no banner, Mint uses their photo or the cover of their latest release."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Spotify skipping back. Changing songs on Spotify could bounce between the new song and the previous one without end. Mint now starts each song once.",
+          "Back button overlap. Top Songs and Albums had a second back button that sat on top of the navigation buttons and covered the title.",
+          "Window buttons over vivid covers. The capsule around the window buttons no longer turns pink or flickers over bright artwork in the Calico and Nova layouts.",
+          "Calico player in small windows. The compact player keeps its full height and narrows its margins in a small window, so the volume and mini player buttons stay visible.",
+          "Avatars without a photo. They now show a black initial on a white circle in both light and dark themes."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.15",
     "date": "2026-12-05",
     "summary": "Discord shows what you play from the moment Mint opens, and friends can join your Listen Together room straight from your Discord profile.",
