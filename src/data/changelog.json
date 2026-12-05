@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.2.12",
+    "date": "2026-12-04",
+    "summary": "A cover studio for new playlists.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Cover Studio for playlists. When you create a playlist, design its cover right in the sheet: pick a typographic style (Bold, Swiss, CRT or Minimal), choose a colour, or set your own background and text colours. The cover shows the playlist's title as you type. You can still use a photo instead."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.8",
     "date": "2026-12-04",
     "summary": "Artist pages that fit any window. Installed copies update themselves.",
