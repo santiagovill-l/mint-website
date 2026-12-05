@@ -37,6 +37,12 @@ const router = createRouter({
       component: () => import('@/pages/PrivacyPage.vue'),
     },
     {
+      // A Discord "Listen along" button: hands the room code to the app.
+      path: '/listen/:code',
+      name: 'listen-join',
+      component: () => import('@/pages/ListenJoinPage.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },
