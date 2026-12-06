@@ -8,6 +8,8 @@ export interface RouteSeoMeta {
   path: string;
   title: string;
   description: string;
+  ogImage: string;
+  ogImageAlt: string;
   changefreq: 'weekly' | 'monthly';
   priority: string;
   noscriptSummary: string;
@@ -77,6 +79,8 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     title: 'Mint — Native Desktop Music Player for Windows',
     description:
       'Native Windows music player for local bit-perfect audio, Spotify, Apple Music, YouTube Music, and SoundCloud—with real-time karaoke lyrics and zero ads.',
+    ogImage: '/og-mint.png',
+    ogImageAlt: 'Mint — Every platform, played natively. High-fidelity desktop music player with 32-bit DSP and karaoke lyrics.',
     changefreq: 'weekly',
     priority: '1.0',
     noscriptSummary:
@@ -88,6 +92,8 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     title: 'Features, Native Playback & ManagedBass Audio — Mint',
     description:
       'Native platform playback (no YouTube proxy), ManagedBass 32-bit float DSP, real-time syllable-synced karaoke lyrics, Dynamic Floating Island, and 4 layouts.',
+    ogImage: '/og-features.png',
+    ogImageAlt: 'Mint Features — 32-bit float ManagedBass DSP, WASAPI exclusive output, and syllable-synced Solarium karaoke lyrics.',
     changefreq: 'monthly',
     priority: '0.9',
     noscriptSummary:
@@ -99,6 +105,8 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     title: 'Download Mint for Windows, macOS and Linux',
     description:
       'Download Mint for Windows, macOS and Linux with the bundled .NET 10 ManagedBass audio engine and signed automatic updates. Verify the SHA-256 checksums and system requirements.',
+    ogImage: '/og-download.png',
+    ogImageAlt: 'Download Mint for Windows 10 & 11, macOS Apple Silicon, and Linux — free forever with zero ads.',
     changefreq: 'weekly',
     priority: '0.9',
     noscriptSummary:
@@ -110,6 +118,8 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     title: 'Changelog & Release Notes — Mint',
     description:
       'Release history for Mint covering Mint Nova layout, Dynamic Floating Island, transparent miniplayers, ManagedBass DSP, and Windows DPAPI security hardening.',
+    ogImage: '/og-changelog.png',
+    ogImageAlt: 'Mint Changelog & Release Notes — latest updates across Tauri shell, ManagedBass DSP, and lyrics.',
     changefreq: 'weekly',
     priority: '0.7',
     noscriptSummary:
@@ -121,6 +131,8 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     title: 'Support & FAQ — Mint',
     description:
       'Answers about native Spotify and Apple Music playback, bit-perfect WASAPI output, real-time karaoke lyrics sources, and Windows DPAPI privacy in Mint.',
+    ogImage: '/og-support.png',
+    ogImageAlt: 'Mint Support & FAQ — native playback, bit-perfect WASAPI output, and 5-tier synchronized lyrics.',
     changefreq: 'monthly',
     priority: '0.7',
     noscriptSummary:
@@ -132,6 +144,8 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     title: 'Privacy & Local-First Security — Mint',
     description:
       'How Mint protects your library and credentials: local-first storage, Windows DPAPI token sealing (MINT-02), and constant-time loopback IPC authentication (MINT-01).',
+    ogImage: '/og-privacy.png',
+    ogImageAlt: 'Mint Privacy & Security — local-first desktop architecture with Windows DPAPI and constant-time loopback IPC.',
     changefreq: 'monthly',
     priority: '0.5',
     noscriptSummary:

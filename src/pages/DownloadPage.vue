@@ -14,6 +14,11 @@ import {
 } from '@phosphor-icons/vue';
 import { SITE_CONFIG, type SiteDownload } from '@/config/site';
 import { useDetectedPlatform } from '@/composables/useDetectedPlatform';
+import {
+  trackChecksumCopied,
+  trackDownloadStarted,
+  trackOutboundLink,
+} from '@/utils/posthog';
 
 const icons: Record<SiteDownload['id'], Component> = {
   windows: PhWindowsLogo,
@@ -31,6 +36,7 @@ async function copyChecksum(item: SiteDownload): Promise<void> {
   try {
     await navigator.clipboard.writeText(item.sha256);
     copiedId.value = item.id;
+    trackChecksumCopied(item);
     window.setTimeout(() => {
       if (copiedId.value === item.id) copiedId.value = null;
     }, 2000);
@@ -104,6 +110,7 @@ const requirements = [
           <a
             :href="SITE_CONFIG.links.downloadFile(primary.fileName)"
             class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-medium text-btn-primary-fg transition-opacity hover:opacity-90"
+            @click="trackDownloadStarted({ item: primary, source: 'download_primary', detectedPlatform: platform })"
           >
             <PhDownloadSimple :size="16" weight="bold" />
             <span>Download for {{ primary.platform }}</span>
@@ -113,6 +120,7 @@ const requirements = [
             target="_blank"
             rel="noopener"
             class="clear-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-medium text-fg"
+            @click="trackOutboundLink('github_releases', 'download_primary', SITE_CONFIG.links.githubReleases)"
           >
             <span>All Releases</span>
             <PhArrowUpRight :size="15" />
@@ -162,6 +170,7 @@ const requirements = [
           <a
             :href="SITE_CONFIG.links.downloadFile(item.fileName)"
             class="clear-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium text-fg"
+            @click="trackDownloadStarted({ item, source: 'download_other', detectedPlatform: platform })"
           >
             <PhDownloadSimple :size="14" weight="bold" />
             <span>Download</span>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { PhArrowRight, PhCaretDown } from '@phosphor-icons/vue';
+import { trackFaqToggled } from '@/utils/posthog';
 
 interface HomeFaq {
   id: string;
@@ -18,7 +19,7 @@ const faqs: HomeFaq[] = [
     id: 'subscriptions',
     question: 'Do I need a Spotify or Apple Music subscription?',
     answer:
-      'Local music works 100% offline with no account. Spotify and Apple Music connect to your existing subscription.',
+      'Local music works offline with no streaming subscription required (a free Mint account is required to sign in). Spotify and Apple Music connect to your existing subscription.',
   },
   {
     id: 'no-youtube-redirect',
@@ -37,7 +38,9 @@ const faqs: HomeFaq[] = [
 const openId = ref<string | null>(faqs[0]!.id);
 
 function toggle(id: string): void {
-  openId.value = openId.value === id ? null : id;
+  const expanded = openId.value !== id;
+  openId.value = expanded ? id : null;
+  trackFaqToggled(id, 'home', expanded);
 }
 </script>
 

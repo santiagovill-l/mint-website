@@ -5,6 +5,7 @@ import { PhArrowUpRight, PhList, PhX } from '@phosphor-icons/vue';
 import MintMark from './MintMark.vue';
 import { NAV_LINKS } from '@/config/site';
 import { useTheme } from '@/composables/useTheme';
+import { trackCtaClicked, trackOutboundLink } from '@/utils/posthog';
 
 useTheme();
 const route = useRoute();
@@ -89,6 +90,7 @@ watch(
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-[13px] font-medium text-muted transition-colors hover:text-fg"
+              @click="trackOutboundLink(link.label.toLowerCase(), 'header_nav', link.href)"
             >
               {{ link.label }}
               <PhArrowUpRight :size="12" weight="bold" aria-hidden="true" />
@@ -113,6 +115,7 @@ watch(
           <RouterLink
             to="/download"
             class="inline-flex h-8 items-center rounded-full bg-btn-primary-bg px-4 text-[12px] font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
+            @click="trackCtaClicked('header_download', 'header', '/download')"
           >
             Download
           </RouterLink>
@@ -145,6 +148,7 @@ watch(
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-fg"
+            @click="trackOutboundLink(link.label.toLowerCase(), 'header_mobile_nav', link.href)"
           >
             {{ link.label }}
             <PhArrowUpRight :size="13" weight="bold" aria-hidden="true" />

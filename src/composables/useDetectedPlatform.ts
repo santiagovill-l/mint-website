@@ -1,5 +1,6 @@
 import { computed, onMounted, ref } from 'vue';
 import { SITE_CONFIG, type SiteDownload } from '@/config/site';
+import { registerPlatformContext } from '@/utils/posthog';
 
 /**
  * What the visitor is browsing from:
@@ -45,12 +46,16 @@ export function useDetectedPlatform() {
 
   onMounted(() => {
     platform.value = detect();
+    registerPlatformContext(platform.value, false);
     const uaData = (navigator as Navigator & { userAgentData?: UADataLike }).userAgentData;
     if (platform.value === 'macos' && uaData?.getHighEntropyValues) {
       uaData
         .getHighEntropyValues(['architecture'])
         .then((values) => {
           intelMac.value = values.architecture === 'x86';
+          if (intelMac.value) {
+            registerPlatformContext(platform.value, true);
+          }
         })
         .catch(() => {
           // Hint refused: keep offering the Apple Silicon build.

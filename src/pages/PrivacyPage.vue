@@ -6,15 +6,15 @@ const sections = [
   },
   {
     title: '2. Credential & Session Protection',
-    body: 'Authentication tokens for optional cloud sync and connected music services are sealed using Windows DPAPI inside the native .NET backend. Refresh tokens are never stored in browser localStorage.',
+    body: 'Authentication tokens for your Mint account and connected music services are sealed using Windows DPAPI inside the native .NET backend. Refresh tokens are never stored in browser localStorage.',
   },
   {
     title: '3. Loopback IPC Isolation',
     body: 'Communication between the desktop interface and the local audio sidecar runs strictly on loopback (127.0.0.1) and requires a per-session secret token validated in constant time on both WebSocket and HTTP endpoints.',
   },
   {
-    title: '4. Optional Cloud Sync & Profile Studio',
-    body: 'Signing in to Mint is optional. If you enable Profile Studio or cross-device sync, only your profile metadata, pinned playlists, and sync outbox entries are stored in Supabase under Row-Level Security (RLS) policies scoped to your account.',
+    title: '4. Mint Account, Cloud Sync & Profile Studio',
+    body: 'Signing in with a Mint account is required to use Mint. Only your account identity, profile metadata, pinned playlists, and sync outbox entries are stored in Supabase under Row-Level Security (RLS) policies scoped to your account. Your local audio files are never uploaded.',
   },
   {
     title: '5. Third-Party Services',
@@ -33,7 +33,7 @@ const sections = [
       <p class="mt-4 text-base leading-relaxed text-muted">
         No ad tracking, no hidden telemetry, and local-first storage backed by Windows DPAPI.
       </p>
-      <p class="mt-3 font-mono text-xs text-subtle">Last updated: November 2026</p>
+      <p class="mt-3 font-mono text-xs text-subtle">Last updated: December 2026</p>
     </header>
 
     <div class="clear-glass mt-12 space-y-8 rounded-[24px] p-6 sm:p-8">

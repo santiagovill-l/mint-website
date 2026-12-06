@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { PhArrowUpRight, PhCaretDown } from '@phosphor-icons/vue';
 import { SITE_CONFIG } from '@/config/site';
+import { trackFaqToggled, trackOutboundLink } from '@/utils/posthog';
 
 interface FaqItem {
   id: string;
@@ -57,7 +58,9 @@ const faqs: FaqItem[] = [
 const openId = ref<string | null>(faqs[0]?.id ?? null);
 
 function toggle(id: string): void {
-  openId.value = openId.value === id ? null : id;
+  const expanded = openId.value !== id;
+  openId.value = expanded ? id : null;
+  trackFaqToggled(id, 'support', expanded);
 }
 </script>
 
@@ -116,6 +119,7 @@ function toggle(id: string): void {
         target="_blank"
         rel="noopener noreferrer"
         class="clear-glass group flex items-start justify-between rounded-[22px] p-6 transition-transform duration-200 hover:-translate-y-0.5"
+        @click="trackOutboundLink('github_issues', 'support_page', SITE_CONFIG.links.githubIssues)"
       >
         <div>
           <h2 class="text-base font-semibold text-fg">Report a Bug</h2>
@@ -131,6 +135,7 @@ function toggle(id: string): void {
         target="_blank"
         rel="noopener noreferrer"
         class="clear-glass group flex items-start justify-between rounded-[22px] p-6 transition-transform duration-200 hover:-translate-y-0.5"
+        @click="trackOutboundLink('discord', 'support_page', SITE_CONFIG.links.discord)"
       >
         <div>
           <h2 class="text-base font-semibold text-fg">Join Discord</h2>

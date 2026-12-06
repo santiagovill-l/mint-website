@@ -14,9 +14,10 @@ import SolariumPreviewSection from '@/components/SolariumPreviewSection.vue';
 import HomeFaqSection from '@/components/HomeFaqSection.vue';
 import { SITE_CONFIG } from '@/config/site';
 import { useDetectedPlatform } from '@/composables/useDetectedPlatform';
+import { trackCtaClicked, trackDownloadStarted } from '@/utils/posthog';
 
 /** The hero offers the visitor's own build; phones and unknown systems go to the download page. */
-const { primary, primaryName, matched } = useDetectedPlatform();
+const { platform, primary, primaryName, matched } = useDetectedPlatform();
 
 const privacyGuarantees = [
   'Native playback for every service',
@@ -50,6 +51,7 @@ const privacyGuarantees = [
           v-if="matched"
           :href="SITE_CONFIG.links.downloadFile(primary.fileName)"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
+          @click="trackDownloadStarted({ item: primary, source: 'home_hero', detectedPlatform: platform })"
         >
           <PhDownloadSimple :size="16" weight="bold" />
           <span>Download for {{ primaryName }}</span>
@@ -58,6 +60,7 @@ const privacyGuarantees = [
           v-else
           to="/download"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
+          @click="trackCtaClicked('download_mint', 'home_hero', '/download')"
         >
           <PhDownloadSimple :size="16" weight="bold" />
           <span>Download Mint</span>
@@ -66,6 +69,7 @@ const privacyGuarantees = [
         <RouterLink
           to="/features"
           class="clear-glass-pill inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-fg"
+          @click="trackCtaClicked('explore_features', 'home_hero', '/features')"
         >
           <span>Explore Features</span>
           <PhArrowRight :size="14" />
@@ -155,6 +159,7 @@ const privacyGuarantees = [
               <RouterLink
                 to="/download"
                 class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
+                @click="trackCtaClicked('download_closing', 'home_closing', '/download')"
               >
                 <PhDownloadSimple :size="16" weight="bold" />
                 <span>Download Mint {{ SITE_CONFIG.version }}</span>
@@ -163,6 +168,7 @@ const privacyGuarantees = [
               <RouterLink
                 to="/changelog"
                 class="clear-glass-pill inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-fg"
+                @click="trackCtaClicked('changelog_closing', 'home_closing', '/changelog')"
               >
                 Changelog
               </RouterLink>

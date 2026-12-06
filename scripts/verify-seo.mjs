@@ -8,15 +8,15 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 
 const routeFiles = [
-  'index.html',
-  'features/index.html',
-  'download/index.html',
-  'changelog/index.html',
-  'support/index.html',
-  'privacy/index.html',
+  { file: 'index.html', ogImage: '/og-mint.png' },
+  { file: 'features/index.html', ogImage: '/og-features.png' },
+  { file: 'download/index.html', ogImage: '/og-download.png' },
+  { file: 'changelog/index.html', ogImage: '/og-changelog.png' },
+  { file: 'support/index.html', ogImage: '/og-support.png' },
+  { file: 'privacy/index.html', ogImage: '/og-privacy.png' },
 ];
 
-for (const rel of routeFiles) {
+for (const { file: rel, ogImage } of routeFiles) {
   const fullPath = path.join(distDir, rel);
   assert.ok(fs.existsSync(fullPath), `Missing prerendered HTML: ${rel}`);
   const html = fs.readFileSync(fullPath, 'utf8');
@@ -24,7 +24,8 @@ for (const rel of routeFiles) {
   assert.ok(!html.includes('fonts.googleapis.com'), `${rel} must not link external Google Fonts`);
   assert.ok(html.includes('data-theme="dark"'), `${rel} must default to dark theme`);
   assert.ok(html.includes('/fonts/HostGrotesk.woff2'), `${rel} must preload HostGrotesk.woff2`);
-  assert.ok(html.includes('/og-mint.png'), `${rel} must reference /og-mint.png`);
+  assert.ok(html.includes(ogImage), `${rel} must reference ${ogImage}`);
+  assert.ok(html.includes('property="og:image:alt"'), `${rel} must include og:image:alt`);
   assert.ok(html.includes('<noscript>'), `${rel} must provide noscript semantic fallback`);
 
   const titleMatch = html.match(/<title>(.*?)<\/title>/s);
@@ -63,6 +64,11 @@ assert.ok(!robots.includes('Disallow: /assets'), 'robots.txt must not block /ass
 
 for (const asset of [
   'og-mint.png',
+  'og-features.png',
+  'og-download.png',
+  'og-changelog.png',
+  'og-support.png',
+  'og-privacy.png',
   'fonts/HostGrotesk.woff2',
   'fonts/InterVariable.woff2',
   'brand/mint-app.svg',

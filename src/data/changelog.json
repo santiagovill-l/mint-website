@@ -1,5 +1,34 @@
 [
   {
+    "version": "0.2.17",
+    "date": "2026-12-06",
+    "summary": "Mint now fits small windows, with a mini player and tabs in place of the sidebar, and Apple Music playlists from search and Home open again.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Compact mode for small windows. Below 960px wide, every layout hides the sidebar and shows a mini player above a Home, New, Radio, Library and Search tab bar. Pages use tighter margins, smaller titles and smaller cards. The window can now shrink to 420 × 480.",
+          "Sidebar and queue over the page. In compact mode the sidebar and the queue open over the page without moving it. A click on the page closes them.",
+          "Mini player opens the album. In compact mode, the artwork or title opens the album of the playing song, or its artist when there is no album.",
+          "Suggested songs in your playlists. Each Mint playlist suggests songs from its own artists and related ones. You can preview them, add them with +, page through them and refresh. Smart playlists don't show suggestions.",
+          "Copy to Mint. Any Spotify, Apple Music or YouTube Music playlist can be copied into an editable Mint playlist.",
+          "Favorites in Your Mint Playlists. Home's playlist row starts with Favorites and uses each playlist's own cover."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Apple Music playlists. Playlists from search and Home opened empty with the title \"Playlist\". They now load their songs, title and cover.",
+          "One artist in search. The search box shows the artist once, instead of once per service.",
+          "Top Picks cards. A card no longer loses its top edge when it lifts on hover.",
+          "Genres and Podcasts. These pages now say when nothing is saved, instead of showing a blank page.",
+          "Volume tooltip. The volume tooltip stays on screen.",
+          "Small touches. The avatar initial uses Mint's typeface in italic, and the window background is slightly darker."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.16",
     "date": "2026-12-05",
     "summary": "Spotify no longer jumps back to the previous song, and an artist's Top Songs and Albums open under their banner.",

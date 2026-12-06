@@ -7,6 +7,7 @@ import {
 } from '@phosphor-icons/vue';
 import MintMark from './MintMark.vue';
 import { SITE_CONFIG } from '@/config/site';
+import { trackOutboundLink } from '@/utils/posthog';
 
 const socials = [
   { label: 'TikTok (@getmint.studio)', href: SITE_CONFIG.links.tiktok, icon: PhTiktokLogo },
@@ -57,6 +58,7 @@ const socials = [
               target="_blank"
               rel="noopener noreferrer"
               class="transition-colors hover:text-fg"
+              @click="trackOutboundLink('stems', 'footer', SITE_CONFIG.links.stems)"
             >
               Stems
             </a>
@@ -78,6 +80,7 @@ const socials = [
               target="_blank"
               rel="noopener noreferrer"
               class="transition-colors hover:text-fg"
+              @click="trackOutboundLink('github_releases', 'footer', SITE_CONFIG.links.githubReleases)"
             >
               GitHub Releases
             </a>
@@ -88,6 +91,7 @@ const socials = [
               target="_blank"
               rel="noopener noreferrer"
               class="transition-colors hover:text-fg"
+              @click="trackOutboundLink('discord', 'footer', SITE_CONFIG.links.discord)"
             >
               Discord Community
             </a>
@@ -107,6 +111,7 @@ const socials = [
               target="_blank"
               rel="noopener noreferrer"
               class="transition-colors hover:text-fg"
+              @click="trackOutboundLink('github_issues', 'footer', SITE_CONFIG.links.githubIssues)"
             >
               Report an Issue
             </a>
@@ -129,6 +134,7 @@ const socials = [
           :aria-label="social.label"
           :title="social.label"
           class="clear-glass-inner inline-flex h-8 w-8 items-center justify-center rounded-full text-muted transition-all hover:scale-105 hover:text-fg"
+          @click="trackOutboundLink(social.label, 'footer_social', social.href)"
         >
           <component :is="social.icon" :size="15" weight="fill" />
         </a>

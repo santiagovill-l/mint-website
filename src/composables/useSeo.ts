@@ -25,13 +25,18 @@ export function applyRouteSeo(path: string): void {
   if (typeof document === 'undefined') return;
   const meta = getRouteSeo(path);
   const canonicalUrl = `${SITE_CONFIG.siteUrl}${meta.path === '/' ? '/' : meta.path}`;
+  const ogImageUrl = `${SITE_CONFIG.siteUrl}${meta.ogImage}`;
 
   document.title = meta.title;
   upsertMeta('name', 'description', meta.description);
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);
   upsertMeta('property', 'og:url', canonicalUrl);
+  upsertMeta('property', 'og:image', ogImageUrl);
+  upsertMeta('property', 'og:image:alt', meta.ogImageAlt);
   upsertMeta('name', 'twitter:title', meta.title);
   upsertMeta('name', 'twitter:description', meta.description);
+  upsertMeta('name', 'twitter:image', ogImageUrl);
+  upsertMeta('name', 'twitter:image:alt', meta.ogImageAlt);
   upsertCanonical(canonicalUrl);
 }
