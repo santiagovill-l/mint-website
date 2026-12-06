@@ -60,5 +60,27 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/download/windows",
+      "destination": "https://github.com/santiagovill-l/mint-releases/releases/download/v0.2.17/Mint_0.2.17_x64-setup.exe",
+      "permanent": false
+    },
+    {
+      "source": "/download/mac",
+      "destination": "https://github.com/santiagovill-l/mint-releases/releases/download/v0.2.17/Mint_0.2.17_aarch64.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/download/linux",
+      "destination": "https://github.com/santiagovill-l/mint-releases/releases/download/v0.2.17/Mint_0.2.17_amd64.AppImage",
+      "permanent": false
+    },
+    {
+      "source": "/download/deb",
+      "destination": "https://github.com/santiagovill-l/mint-releases/releases/download/v0.2.17/Mint_0.2.17_amd64.deb",
+      "permanent": false
+    }
   ]
 }

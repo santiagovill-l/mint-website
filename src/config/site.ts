@@ -16,6 +16,14 @@ export interface SiteDownload {
   preview?: boolean;
 }
 
+/** getmint.studio/download/<slug> for each download; vercel.json redirects them (scripts/sync-release.mjs). */
+const DOWNLOAD_SLUGS: Record<SiteDownload['id'], string> = {
+  windows: 'windows',
+  macos: 'mac',
+  'linux-appimage': 'linux',
+  'linux-deb': 'deb',
+};
+
 const RELEASES = 'https://github.com/santiagovill-l/mint-releases/releases';
 /** Written by `scripts/sync-release.mjs` from the latest public release. */
 const VERSION = release.version;
@@ -75,7 +83,8 @@ export const SITE_CONFIG = {
   ] as readonly SiteDownload[],
   links: {
     downloadDirect: `${RELEASES}/latest`,
-    downloadFile: (fileName: string) => `${RELEASES}/download/v${VERSION}/${fileName}`,
+    /** getmint.studio/download/<slug>: vercel.json redirects it to this version's file on GitHub. */
+    downloadFile: (id: SiteDownload['id']) => `/download/${DOWNLOAD_SLUGS[id]}`,
     githubReleases: RELEASES,
     githubRepo: 'https://github.com/santiagovill-l/mint-releases',
     githubIssues: 'https://github.com/santiagovill-l/mint-releases/issues',

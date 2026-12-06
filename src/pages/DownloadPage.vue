@@ -108,7 +108,7 @@ const requirements = [
 
         <div class="flex flex-wrap items-center gap-3">
           <a
-            :href="SITE_CONFIG.links.downloadFile(primary.fileName)"
+            :href="SITE_CONFIG.links.downloadFile(primary.id)"
             class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-medium text-btn-primary-fg transition-opacity hover:opacity-90"
             @click="trackDownloadStarted({ item: primary, source: 'download_primary', detectedPlatform: platform })"
           >
@@ -168,7 +168,7 @@ const requirements = [
         </div>
         <div class="flex items-center gap-2">
           <a
-            :href="SITE_CONFIG.links.downloadFile(item.fileName)"
+            :href="SITE_CONFIG.links.downloadFile(item.id)"
             class="clear-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-medium text-fg"
             @click="trackDownloadStarted({ item, source: 'download_other', detectedPlatform: platform })"
           >

@@ -49,7 +49,7 @@ const privacyGuarantees = [
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         <a
           v-if="matched"
-          :href="SITE_CONFIG.links.downloadFile(primary.fileName)"
+          :href="SITE_CONFIG.links.downloadFile(primary.id)"
           class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
           @click="trackDownloadStarted({ item: primary, source: 'home_hero', detectedPlatform: platform })"
         >

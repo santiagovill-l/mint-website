@@ -2,7 +2,8 @@
 //
 // Reads the latest release of santiagovill-l/mint-releases and writes:
 // - src/data/release.json: version, date, and the size and SHA-256 of each download;
-// - src/data/changelog.json: a new entry from the release notes, if the version has none.
+// - src/data/changelog.json: a new entry from the release notes, if the version has none;
+// - vercel.json: the getmint.studio/download/<slug> redirects to this version's files.
 //
 // Run it with `pnpm sync:release`. The "Sync Mint release" workflow runs it on a
 // schedule and commits what changed, so Vercel deploys the new version.
@@ -17,6 +18,7 @@ const REPO = 'santiagovill-l/mint-releases';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const releasePath = path.join(rootDir, 'src/data/release.json');
 const changelogPath = path.join(rootDir, 'src/data/changelog.json');
+const vercelPath = path.join(rootDir, 'vercel.json');
 
 /** Site download id → file name of that build, for a version. */
 const DOWNLOADS = {
@@ -140,7 +142,20 @@ const current = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
 const releaseChanged = writeJson(releasePath, { version, date: current.version === version ? current.date : date, downloads });
 const changelogChanged = !hasEntry && writeJson(changelogPath, changelog);
 
-const changed = releaseChanged || changelogChanged;
+// getmint.studio/download/<slug> → this version's file on GitHub.
+// Temporary (307) redirects: the destination moves with every release.
+// Keep the slugs in step with DOWNLOAD_SLUGS in src/config/site.ts.
+const SLUGS = { windows: 'windows', macos: 'mac', 'linux-appimage': 'linux', 'linux-deb': 'deb' };
+const fileUrl = (id) => `https://github.com/${REPO}/releases/download/v${version}/${DOWNLOADS[id](version)}`;
+const vercel = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
+vercel.redirects = Object.entries(SLUGS).map(([id, slug]) => ({
+  source: `/download/${slug}`,
+  destination: fileUrl(id),
+  permanent: false,
+}));
+const vercelChanged = writeJson(vercelPath, vercel);
+
+const changed = releaseChanged || changelogChanged || vercelChanged;
 console.log(changed ? `Site updated to Mint ${version}.` : `Site already shows Mint ${version}.`);
 if (process.env.GITHUB_OUTPUT) {
   fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\nversion=${version}\n`);
