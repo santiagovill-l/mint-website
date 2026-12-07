@@ -1,5 +1,30 @@
 [
   {
+    "version": "0.2.19",
+    "date": "2026-12-07",
+    "summary": "Lighter on your CPU and memory while playing or paused, background vocals that follow their own timing, and a progress bar that stays in place after resuming Apple Music.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Lower CPU while playing. The ambient backdrop now runs at 30 fps by default (profiles still on the old 60 fps default move to 30 once; a rate you chose yourself is kept), and the interface no longer wakes on every refresh of high-refresh-rate displays. Playback costs about 13% less CPU.",
+          "Almost no CPU while paused. The ambient backdrop freezes shortly after the music stops, and Apple Music's audio engine sleeps after a few seconds of silence. A paused Mint now uses well under 1% of a CPU core.",
+          "Less memory when idle. The background process that plays Apple Music and the Spotify player closes after 5 minutes without use, freeing about 230 MB. It starts again the next time you press play, and Apple Music picks up where it left off.",
+          "Faster backend start. Mint.Backend now ships precompiled, so it is ready a little sooner each time Mint opens.",
+          "Update channel menu. Settings → Updates now uses Mint's own dropdown instead of the Windows one."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Background vocals in lyrics. Lines with background vocals in parentheses keep their word-by-word timing, and the background vocals light up on their own timing instead of all at once. The stray space before a comma after them is gone.",
+          "Progress bar after resuming Apple Music. The bar no longer jumps ahead by the time the song was paused, and it stays in step with the audio afterwards.",
+          "Crash from the taskbar. Fixed a rare crash in the Windows taskbar integration."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.18",
     "date": "2026-12-07",
     "summary": "More reliable cold starts after updates, larger lyrics by default, and a refreshed Favorites playlist cover on Home.",
