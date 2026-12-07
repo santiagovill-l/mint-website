@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.2.18",
+    "date": "2026-12-07",
+    "summary": "More reliable cold starts after updates, larger lyrics by default, and a refreshed Favorites playlist cover on Home.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Large lyrics by default. The lyrics panel now defaults to the Large size (26px) for new profiles while preserving existing user preferences.",
+          "Refreshed Favorites cover. The Favorites card in Your Mint Playlists now uses a clean white background with a solid red heart."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Sidecar startup reliability. Mint.Backend now waits up to 60 seconds on cold start and retries once if it never reports ready, preventing startup failures right after installing or updating."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.17",
     "date": "2026-12-06",
     "summary": "Mint now fits small windows, with a mini player and tabs in place of the sidebar, and Apple Music playlists from search and Home open again.",
