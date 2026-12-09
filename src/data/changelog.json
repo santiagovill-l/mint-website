@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.2.22",
+    "date": "2026-12-09",
+    "summary": "Apple Music songs and albums saved in your library play again, and the Mavericks layout is fast again.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Right-click anywhere. Empty areas of Mint now open a Mint menu instead of the browser's.",
+          "A friendlier start. The first-run setup was redone, and empty Home and Library pages show how to start listening.",
+          "Readable usernames. New profiles get the username you chose at sign-up instead of a generated u-… handle.",
+          "Concerts has its own page while live events are on the way."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Apple Music library songs. Songs added to your library from your Apple Music subscription no longer stay loading: Mint asked Apple for their license with the wrong song id.",
+          "Apple Music library albums and mixtapes. Playing one no longer says it has no tracks to play.",
+          "Clear Apple Music errors. When Apple refuses a song (too many devices, region, subscription, expired sign-in), Mint says why instead of loading forever.",
+          "Mavericks layout. It no longer slows the whole app down while music plays, and the player shows the new song as soon as it changes.",
+          "Discord. Your presence reads \"Listening to Mint\" again."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.19",
     "date": "2026-12-07",
     "summary": "Lighter on your CPU and memory while playing or paused, background vocals that follow their own timing, and a progress bar that stays in place after resuming Apple Music.",
