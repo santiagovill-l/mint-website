@@ -26,6 +26,54 @@
     ]
   },
   {
+    "version": "0.2.21",
+    "date": "2026-12-09",
+    "summary": "Lyrics no longer show a remix's words on the original song, and the volume slider keeps working while even volume is on.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Right-click in more places. Songs in a service's playlist and in a playlist's suggested songs now open Mint's song menu.",
+          "Even volume for every Apple Music song. Songs that come without Apple's loudness measurement are now measured while they play, instead of playing several decibels louder than the rest."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Lyrics for the right version. A song that is not a remix, live recording or edit no longer gets the lyrics of one (for example, Pitbull's \"Give Me Everything\" showing the Bingo Players remix). Remixes still get their own lyrics, and a wrong version already saved is not shown again.",
+          "Volume slider with even volume on. Turning the volume down on Spotify no longer gets undone by the normaliser, which read a lower volume as a quieter song and boosted it back up.",
+          "No stray song after switching. A local or YouTube Music song that was still opening when you started a Spotify or Apple Music song no longer starts playing on top of it."
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.20",
+    "date": "2026-12-09",
+    "summary": "Every song now plays at the same level, whether it comes from Spotify, Apple Music, YouTube Music or your library, and a right-click on an album's songs opens Mint's menu again.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Even volume. Settings → Audio and the volume menu now offer Off, Quiet, Normal and Loud (−19, −14 and −11 LUFS) instead of a bare loudness slider; the exact target is still there under Fine tune. Choosing a level also turns Audio Laboratories on, which it needs.",
+          "Spotify follows the level too. Spotify does not even out loudness in its web players, so its songs played several decibels louder than everything else. Mint now measures each Spotify song while it plays and settles on the right level within the first seconds.",
+          "YouTube Music at the right level from the first second, using the loudness YouTube reports for each song.",
+          "Services in the sidebar. Settings → Appearance can show every service in the sidebar, only the connected ones, or none.",
+          "Lyric translations and pronunciation. Apple Music is available as a lyrics source, and lyrics can show a translation in your language and a Latin-script reading under each line (both off by default, in Settings → Lyrics)."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Apple Music loudness. Apple Music songs are now evened out: the loudness Apple publishes for each song was being ignored.",
+          "Turning even volume on applies at once. Switching it on or changing the level now affects the song that is playing, not only the next one.",
+          "Spotify Embed volume. The volume no longer jumps to full when Spotify's player reloads between songs.",
+          "Right-click on album songs. It opens Mint's song menu instead of the browser's (Back, Refresh, Print)."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.19",
     "date": "2026-12-07",
     "summary": "Lighter on your CPU and memory while playing or paused, background vocals that follow their own timing, and a progress bar that stays in place after resuming Apple Music.",
