@@ -1,5 +1,34 @@
 [
   {
+    "version": "0.2.24",
+    "date": "2026-12-10",
+    "summary": "TIDAL arrives in Mint: sign in, bring your TIDAL library over, and play full tracks in the same queue as everything else.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "TIDAL (experimental, Windows). Settings → Connections signs you in to TIDAL. Mint then imports your saved tracks, albums, artists and playlists, and TIDAL tracks play in full alongside your other sources, with pause, seek, volume and the queue working as usual. The first sign-in asks for your TIDAL account twice, once for your library and once for playback, because TIDAL keeps them separate. Full tracks need a TIDAL subscription; without one, TIDAL plays 30-second previews and Mint tells you.",
+          "Sign in again or import again. Manage under TIDAL can repeat either step whenever you want, and signing out also clears TIDAL's player session.",
+          "YouTube Music starts at the right level. Tracks begin at YouTube Music's own loudness value instead of flat, so volume normalization no longer jumps a second after a track starts."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Switching tracks between services. Skipping during a fade-out stops the old track at once instead of letting both play over each other.",
+          "Apple Music after a local track. A local or YouTube Music track that was still starting no longer keeps playing under the Apple Music one.",
+          "Spotify's volume. In the embed player, Mint's volume adjustment was applied twice and made some tracks too quiet."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "Your TIDAL sessions stay on this device. Mint signs in with TIDAL's own page and never sees your password. Your library session is encrypted with the system's credential protection, and TIDAL's player runs in Mint's separate audio process, away from the main window."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.22",
     "date": "2026-12-09",
     "summary": "Apple Music songs and albums saved in your library play again, and the Mavericks layout is fast again.",
