@@ -1,5 +1,39 @@
 [
   {
+    "version": "0.2.27",
+    "date": "2026-12-11",
+    "summary": "Mint gets a Spotlight search you can open from anywhere, Home mixes and artist sections open as full pages, and playlists with a typographic cover turn into an edge-to-edge poster.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Spotlight search. Press Ctrl+K (or Ctrl+L; Cmd on macOS) anywhere to open a floating search in the middle of the window, with songs, artists, albums, playlists and your own Mint playlists.",
+          "Home mixes open as their own page. Click a mix on Home to see all its songs, play or shuffle it, play it next, add it to the queue or save it as a Mint playlist.",
+          "Full pages for artist sections. An artist's top songs and each section of releases open as a full page, coloured from the artist's photo and listing everything at once.",
+          "Poster playlists. A playlist made with a typographic cover now shows it full-bleed behind the header, with the playlist's own colours.",
+          "Saved tones in the new-playlist panel. Colours you use for a cover are remembered for the next playlist.",
+          "Track lists with column headers. Albums and playlists show title, album and duration columns.",
+          "Real previews for layouts and glass styles in Settings and onboarding."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Hearts are easier to read. The favourite button is white until you like a song, then red, in lists and in the context menu.",
+          "LCD glass player. The explicit mark now sits beside the track details, and the badge row only appears for bit-perfect playback.",
+          "Queue time pill uses the same clear glass as the top navigation.",
+          "New-playlist panel and mini player drawer are translated into Spanish."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "No security changes in this release."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.24",
     "date": "2026-12-10",
     "summary": "TIDAL arrives in Mint: sign in, bring your TIDAL library over, and play full tracks in the same queue as everything else.",
