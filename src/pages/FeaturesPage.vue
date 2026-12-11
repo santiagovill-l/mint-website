@@ -20,6 +20,7 @@ import {
   PhSoundcloudLogo,
   PhSparkle,
   PhSpotifyLogo,
+  PhTidalLogo,
   PhUserCircle,
   PhVinylRecord,
   PhWaveform,
@@ -219,6 +220,7 @@ const providersList = [
   { name: 'Local FLAC / WAV', icon: PhVinylRecord },
   { name: 'Spotify', icon: PhSpotifyLogo },
   { name: 'Apple Music', icon: PhAppleLogo },
+  { name: 'TIDAL', icon: PhTidalLogo },
   { name: 'YouTube Music', icon: PhYoutubeLogo },
   { name: 'SoundCloud', icon: PhSoundcloudLogo },
 ];
@@ -364,7 +366,7 @@ const specs = [
   { label: 'Lyrics Pipeline', value: 'ID3v2 SYLT → Apple Music → YRC/QRC → AMLL → LRCLIB (%AppData%\\Mint\\lyrics)' },
   { label: 'Security (MINT-01 / 02)', value: 'Constant-time X-Mint-Bridge-Token loopback auth · Windows DPAPI token sealing (zero localStorage secrets)' },
   { label: 'Desktop Shell', value: 'Tauri 2 (Rust) · WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux · minisign-verified updates' },
-  { label: 'Integrations', value: 'Local TagLibSharp · Spotify PKCE · Apple MusicKit · YouTube Music InnerTube · SoundCloud · Discord RPC' },
+  { label: 'Integrations', value: 'Local TagLibSharp · Spotify PKCE · Apple MusicKit · TIDAL API v2 · YouTube Music InnerTube · SoundCloud · Discord RPC' },
 ];
 </script>
 
@@ -649,7 +651,7 @@ const specs = [
       <div class="mb-7 max-w-[640px]">
         <p class="font-mono text-xs text-accent-text">03 · Library &amp; Social</p>
         <h2 class="hero-text-shadow mt-2 text-2xl font-semibold tracking-[-0.03em] text-fg sm:text-3xl">
-          Five sources, one coherent music library.
+          Six sources, one coherent music library.
         </h2>
         <p class="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
           Stop juggling tabs and separate desktop apps. Mint unifies your queue, playlists, artists,
@@ -658,7 +660,7 @@ const specs = [
       </div>
 
       <div class="grid gap-5 md:grid-cols-12">
-        <!-- Card 1: One Queue, Five Sources -->
+        <!-- Card 1: One Queue, Six Sources -->
         <article class="clear-glass flex flex-col justify-between rounded-[24px] p-6 md:col-span-7">
           <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-fg/80">
@@ -669,9 +671,9 @@ const specs = [
               Mix local FLACs and streaming tracks in the same playlist.
             </h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              Queue a local 24-bit album right after a Spotify playlist and a SoundCloud bootleg.
-              Each track plays directly through its official native provider—never proxied through
-              YouTube Music.
+              Queue a local 24-bit album right after a Spotify playlist, a TIDAL favorite, and a
+              SoundCloud bootleg. Each track plays directly through its official native
+              provider—never proxied through YouTube Music.
             </p>
           </div>
 

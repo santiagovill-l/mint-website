@@ -13,13 +13,19 @@ const faqs: HomeFaq[] = [
   {
     id: 'free',
     question: 'Is Mint free and ad-free?',
-    answer: 'Yes. Mint is completely free for Windows, with zero ads and no paid tiers.',
+    answer: 'Yes. Mint is completely free for Windows, macOS, and Linux, with zero ads and no paid tiers.',
+  },
+  {
+    id: 'platforms',
+    question: 'Where is Mint available? Are mobile versions coming?',
+    answer:
+      'Mint is available on desktop for Windows 10 & 11 (x64), macOS 12+ (Apple Silicon), and Linux (x86_64 AppImage and .deb). Mobile apps for iOS and Android are already in development.',
   },
   {
     id: 'subscriptions',
-    question: 'Do I need a Spotify or Apple Music subscription?',
+    question: 'Do I need a Spotify, Apple Music, or TIDAL subscription?',
     answer:
-      'Local music works offline with no streaming subscription required (a free Mint account is required to sign in). Spotify and Apple Music connect to your existing subscription.',
+      'Local music works offline with no streaming subscription required (a free Mint account is required to sign in). Spotify, Apple Music, and TIDAL connect to your existing subscription.',
   },
   {
     id: 'no-youtube-redirect',
@@ -31,7 +37,7 @@ const faqs: HomeFaq[] = [
     id: 'privacy-local',
     question: 'What happens to my credentials and local music?',
     answer:
-      'Your music and library stay on your PC. Account tokens are encrypted locally on Windows and never shared.',
+      'Your music and library stay on your device. Account tokens are encrypted locally via Windows DPAPI, macOS Keychain, or Linux Secret Service and never shared.',
   },
 ];
 

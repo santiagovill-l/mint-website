@@ -2,11 +2,11 @@
 const sections = [
   {
     title: '1. Local-First by Design',
-    body: 'Mint is a desktop application. Your local music files, library index, BPM analysis cache, and resolved lyrics stay on your Windows machine under %AppData%\\Mint. Mint never uploads your local audio files.',
+    body: 'Mint is a desktop application. Your local music files, library index, BPM analysis cache, and resolved lyrics stay on your device. Mint never uploads your local audio files.',
   },
   {
     title: '2. Credential & Session Protection',
-    body: 'Authentication tokens for your Mint account and connected music services are sealed using Windows DPAPI inside the native .NET backend. Refresh tokens are never stored in browser localStorage.',
+    body: 'Authentication tokens for your Mint account and connected music services are sealed locally using Windows DPAPI, macOS Keychain, or Linux Secret Service inside the native backend. Refresh tokens are never stored in browser localStorage.',
   },
   {
     title: '3. Loopback IPC Isolation',
@@ -18,7 +18,7 @@ const sections = [
   },
   {
     title: '5. Third-Party Services',
-    body: 'When you connect Spotify, Apple Music, YouTube Music, SoundCloud, LRCLIB, or Discord Rich Presence, requests to those services are subject to their respective privacy policies. Mint requests only the scopes required for playback, metadata, and library access.',
+    body: 'When you connect Spotify, Apple Music, TIDAL, YouTube Music, SoundCloud, LRCLIB, or Discord Rich Presence, requests to those services are subject to their respective privacy policies. Mint requests only the scopes required for playback, metadata, and library access.',
   },
 ];
 </script>
@@ -31,7 +31,7 @@ const sections = [
         Your library stays yours.
       </h1>
       <p class="mt-4 text-base leading-relaxed text-muted">
-        No ad tracking, no hidden telemetry, and local-first storage backed by Windows DPAPI.
+        No ad tracking, no hidden telemetry, and local-first storage backed by OS-native credential encryption.
       </p>
       <p class="mt-3 font-mono text-xs text-subtle">Last updated: December 2026</p>
     </header>

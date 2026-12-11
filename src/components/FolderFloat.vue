@@ -82,13 +82,13 @@ const itemPositions = computed(() => {
   const n = props.items.length;
   const bottomCount = n <= 3 ? n : Math.ceil(n / 2);
   const topCount = n - bottomCount;
-  const balancedTilts = [-4.5, 0, 4.5, -3.2, 3.2];
+  const balancedTilts = n >= 6 ? [-4.5, 0, 4.5, -3.5, 0, 3.5] : [-4.5, 0, 4.5, -3.2, 3.2];
 
   return props.items.map((_, i) => {
     const isTop = i >= bottomCount;
     const rowCount = isTop ? topCount : bottomCount;
     const col = isTop ? i - bottomCount : i;
-    const stepX = isTop ? 152 : 140;
+    const stepX = isTop ? (rowCount >= 3 ? 136 : 152) : 140;
     const x = Math.round((col - (rowCount - 1) / 2) * stepX);
     const y = isTop ? -(props.lift + 66) : -(props.lift + 14);
     const r = balancedTilts[i] ?? 0;
@@ -242,9 +242,9 @@ onBeforeUnmount(() => {
 .folder-float[data-open] .folder-float__items::before {
   content: "";
   position: absolute;
-  left: -210px;
+  left: -230px;
   top: -135px;
-  width: 420px;
+  width: 460px;
   height: 155px;
   pointer-events: auto;
 }

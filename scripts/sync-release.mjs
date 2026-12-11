@@ -148,11 +148,16 @@ const changelogChanged = !hasEntry && writeJson(changelogPath, changelog);
 const SLUGS = { windows: 'windows', macos: 'mac', 'linux-appimage': 'linux', 'linux-deb': 'deb' };
 const fileUrl = (id) => `https://github.com/${REPO}/releases/download/v${version}/${DOWNLOADS[id](version)}`;
 const vercel = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
-vercel.redirects = Object.entries(SLUGS).map(([id, slug]) => ({
-  source: `/download/${slug}`,
-  destination: fileUrl(id),
-  permanent: false,
-}));
+const managedSources = new Set(Object.values(SLUGS).map((slug) => `/download/${slug}`));
+const otherRedirects = (vercel.redirects ?? []).filter((r) => !managedSources.has(r.source));
+vercel.redirects = [
+  ...Object.entries(SLUGS).map(([id, slug]) => ({
+    source: `/download/${slug}`,
+    destination: fileUrl(id),
+    permanent: false,
+  })),
+  ...otherRedirects,
+];
 const vercelChanged = writeJson(vercelPath, vercel);
 
 const changed = releaseChanged || changelogChanged || vercelChanged;

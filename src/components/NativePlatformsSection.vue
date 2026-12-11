@@ -4,6 +4,7 @@ import {
   PhAppleLogo,
   PhSoundcloudLogo,
   PhSpotifyLogo,
+  PhTidalLogo,
   PhVinylRecord,
   PhYoutubeLogo,
 } from '@phosphor-icons/vue';
@@ -49,6 +50,16 @@ const platforms: PlatformSpotlight[] = [
     highlights: ['Native playback', 'Syllable lyrics', 'Full library sync'],
     accentColor: '#fc3c44',
     icon: PhAppleLogo,
+  },
+  {
+    id: 'tidal',
+    name: 'TIDAL',
+    tagline: 'Catalog & collection (Preview)',
+    description:
+      'Connect your TIDAL account via official OAuth to import your collection and playlists and play directly inside Mint.',
+    highlights: ['Official API v2', 'Collection & playlists', 'Experimental'],
+    accentColor: '#33ffee',
+    icon: PhTidalLogo,
   },
   {
     id: 'ytmusic',
@@ -106,7 +117,7 @@ function onSelectPlatform(item: FolderFloatItem): void {
     </div>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-center">
-      <!-- Smoked-Glass Folder Float (opens on hover to reveal the 5 platforms) -->
+      <!-- Smoked-Glass Folder Float (opens on hover to reveal the 6 platforms) -->
       <div
         class="relative flex h-[348px] items-end justify-center px-4 pb-10 pt-36 lg:col-span-6"
       >
@@ -114,7 +125,7 @@ function onSelectPlatform(item: FolderFloatItem): void {
           :items="folderItems"
           :selected-id="selectedId"
           label="One Queue"
-          sublabel="5 native apps"
+          sublabel="6 native apps"
           trigger="hover"
           :default-open="false"
           :close-on-select="false"

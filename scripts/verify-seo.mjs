@@ -60,9 +60,37 @@ assert.ok(sitemap.includes('/features') && sitemap.includes('/download'), 'sitem
 
 const robots = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robots.includes('Sitemap:'), 'robots.txt missing Sitemap directive');
+assert.ok(robots.includes('Disallow: /listen/'), 'robots.txt must disallow /listen/');
+assert.ok(robots.includes('Disallow: /ingest/'), 'robots.txt must disallow /ingest/');
 assert.ok(!robots.includes('Disallow: /assets'), 'robots.txt must not block /assets');
 
+const llmsTxt = fs.readFileSync(path.join(distDir, 'llms.txt'), 'utf8');
+assert.ok(llmsTxt.includes('https://getmint.studio/download'), 'llms.txt missing download URL');
+
+const homeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+assert.ok(homeHtml.includes('"@type":"Organization"'), 'index.html missing Organization JSON-LD');
+assert.ok(homeHtml.includes('"screenshot"'), 'index.html SoftwareApplication missing screenshot array');
+assert.ok(homeHtml.includes('"featureList"'), 'index.html SoftwareApplication missing featureList');
+assert.ok(homeHtml.includes('macOS 12+, Linux'), 'index.html SoftwareApplication missing macOS/Linux');
+assert.ok(homeHtml.includes('rel="manifest"'), 'index.html missing webmanifest link');
+
+const supportHtml = fs.readFileSync(path.join(distDir, 'support/index.html'), 'utf8');
+assert.ok(supportHtml.includes('"@type":"FAQPage"'), 'support/index.html missing FAQPage JSON-LD');
+assert.ok(supportHtml.includes('"@type":"BreadcrumbList"'), 'support/index.html missing BreadcrumbList JSON-LD');
+const supportFaqMatch = supportHtml.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"FAQPage".*?\})<\/script>/);
+assert.ok(supportFaqMatch, 'support/index.html missing parsable FAQPage schema');
+const parsedFaq = JSON.parse(supportFaqMatch[1]);
+assert.equal(parsedFaq.mainEntity.length, 7, 'support/index.html FAQPage should include all 7 visible FAQs');
+
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+assert.ok(
+  !vercelConfig.rewrites?.some((r) => r.source === '/(.*)'),
+  'vercel.json must not have a catch-all /(.*) rewrite that causes Soft 404s',
+);
+
 for (const asset of [
+  'site.webmanifest',
+  'llms.txt',
   'og-mint.png',
   'og-features.png',
   'og-download.png',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { PhArrowUpRight, PhCaretDown } from '@phosphor-icons/vue';
+import { PhArrowUpRight, PhCaretDown, PhDiscordLogo } from '@phosphor-icons/vue';
 import { SITE_CONFIG } from '@/config/site';
 import { trackFaqToggled, trackOutboundLink } from '@/utils/posthog';
 
@@ -15,13 +15,13 @@ const faqs: FaqItem[] = [
     id: 'native-playback',
     question: 'Does Mint convert Spotify or Apple Music tracks into YouTube Music streams?',
     answer:
-      'No. Every platform plays natively through its own official pipeline: Local files via .NET 10 + ManagedBass 32-bit float, Spotify via the official Web Playback SDK and Spotify Soloist with Widevine CDM, Apple Music via MusicKit JS and FairPlay, YouTube Music via native C# InnerTube, and SoundCloud via OAuth 2.0 direct streaming.',
+      'No. Every platform plays natively through its own official pipeline: Local files via .NET 10 + ManagedBass 32-bit float, Spotify via the official Web Playback SDK and Spotify Soloist with Widevine CDM, Apple Music via MusicKit JS and FairPlay, TIDAL via official API v2 (OAuth 2.0 + PKCE) and its web player inside Mint’s isolated DRM host, YouTube Music via native C# InnerTube, and SoundCloud via OAuth 2.0 direct streaming.',
   },
   {
     id: 'providers',
-    question: 'Do I need paid subscriptions for Spotify or Apple Music?',
+    question: 'Do I need paid subscriptions for Spotify, Apple Music, or TIDAL?',
     answer:
-      'Local library playback is completely free and works offline. Streaming integrations connect directly to your existing accounts — Spotify Web Playback requires Spotify Premium, and Apple Music playback requires an active Apple Music subscription.',
+      'Local library playback is completely free and works offline. Streaming integrations connect directly to your existing accounts — Spotify Web Playback requires Spotify Premium, Apple Music requires an active Apple Music subscription, and full-length TIDAL playback requires an active TIDAL subscription.',
   },
   {
     id: 'bit-perfect',
@@ -37,9 +37,9 @@ const faqs: FaqItem[] = [
   },
   {
     id: 'platforms',
-    question: 'Is macOS or Linux supported?',
+    question: 'Where is Mint available? Are mobile versions coming?',
     answer:
-      `Yes, as a preview. Mint ${SITE_CONFIG.version} ships for Windows 10/11 (x64), macOS 12+ on Apple Silicon, and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build. On macOS and Linux the system web view has no Widevine, so Spotify’s in-app player and full Apple Music playback are not available there yet; local files, YouTube Music and SoundCloud work everywhere.`,
+      `Mint ${SITE_CONFIG.version} is available on desktop for Windows 10 & 11 (x64), macOS 12+ (Apple Silicon), and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build; macOS and Linux ship as previews where local files, YouTube Music, and SoundCloud work natively (while Spotify’s in-app player, full Apple Music playback, and TIDAL await Widevine support). Mobile apps for iOS and Android are already in development.`,
   },
   {
     id: 'updates',
@@ -131,16 +131,22 @@ function toggle(id: string): void {
       </a>
 
       <a
-        :href="SITE_CONFIG.links.discord"
+        :href="SITE_CONFIG.links.discordInvite"
         target="_blank"
         rel="noopener noreferrer"
         class="clear-glass group flex items-start justify-between rounded-[22px] p-6 transition-transform duration-200 hover:-translate-y-0.5"
-        @click="trackOutboundLink('discord', 'support_page', SITE_CONFIG.links.discord)"
+        @click="trackOutboundLink('discord', 'support_page', SITE_CONFIG.links.discordInvite)"
       >
         <div>
-          <h2 class="text-base font-semibold text-fg">Join Discord</h2>
+          <h2 class="inline-flex items-center gap-2 text-base font-semibold text-fg">
+            <PhDiscordLogo :size="18" weight="fill" class="text-fg" />
+            <span>Join Discord</span>
+          </h2>
           <p class="mt-1.5 text-sm leading-relaxed text-muted">
             Chat with other listeners, share DSP presets, and preview upcoming builds.
+          </p>
+          <p class="mt-2 font-mono text-xs text-subtle transition-colors group-hover:text-fg">
+            discord.gg/FauVMksD
           </p>
         </div>
         <PhArrowUpRight :size="18" class="shrink-0 text-muted transition-colors group-hover:text-fg" />

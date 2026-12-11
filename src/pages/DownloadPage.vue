@@ -241,9 +241,9 @@ const requirements = [
           or install the .deb package.
         </p>
         <p>
-          On macOS and Linux the system web view has no Widevine, so Spotify’s in-app player and full
-          Apple Music playback are not available there yet. Local files, YouTube Music and SoundCloud work
-          everywhere.
+          On macOS and Linux the system web view has no Widevine, so Spotify’s in-app player, full
+          Apple Music playback, and TIDAL are not available there yet. Local files, YouTube Music
+          and SoundCloud work everywhere.
         </p>
         <p>
           Looking for what changed?

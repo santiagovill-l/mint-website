@@ -22,11 +22,10 @@ async function toDataUrl(relPath, mime) {
 const assets = {
   hostGrotesk: await toDataUrl('fonts/HostGrotesk.woff2', 'font/woff2'),
   interVar: await toDataUrl('fonts/InterVariable.woff2', 'font/woff2'),
-  mintIcon: await toDataUrl('brand/mint-app.svg', 'image/svg+xml'),
+  mintIcon: await toDataUrl('brand/mint-app-128.png', 'image/png'),
   calico: await toDataUrl('mockups/mint-calico-dark.webp', 'image/webp'),
   solarium: await toDataUrl('mockups/mint-solarium.webp', 'image/webp'),
   audioEq: await toDataUrl('mockups/mint-audio-eq-dark.webp', 'image/webp'),
-  artNotAllowed: await toDataUrl('mockups/art/not-allowed.jpg', 'image/jpeg'),
 };
 
 function escapeHtml(text) {
@@ -37,6 +36,23 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
+function shortSummary(text, max = 92) {
+  const clean = String(text || '').trim();
+  if (clean.length <= max) return clean;
+  const sliced = clean.slice(0, max - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const base = (lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced).replace(/[,;:\s]+$/, '');
+  return `${base}…`;
+}
+
+/**
+ * Apple Human Interface Guidelines & Apple.com Editorial Design Tokens:
+ * - Pure black (#000000) primary canvas; #1c1c1e secondary grouped surface; #2c2c2e tertiary.
+ * - Optical label hierarchy: #f5f5f7 primary, #86868b secondary, rgba(255,255,255,0.42) tertiary.
+ * - Size-specific tracking: display -0.04em / leading 1.04; title -0.028em; body -0.012em.
+ * - Translucent materials with bright 1px inset top specular edge and soft architectural depth.
+ * - Zero decorative rainbow blobs or neon clutter; only measured album/product light where earned.
+ */
 const SHARED_CSS = `
   @font-face {
     font-family: "Host Grotesk";
@@ -51,6 +67,21 @@ const SHARED_CSS = `
     font-style: normal;
   }
 
+  :root {
+    --bg: #000000;
+    --surface-1: #141416;
+    --surface-2: #1c1c1e;
+    --surface-3: #2c2c2e;
+    --label: #f5f5f7;
+    --label-secondary: #86868b;
+    --label-tertiary: rgba(245, 245, 247, 0.44);
+    --hairline: rgba(255, 255, 255, 0.09);
+    --hairline-strong: rgba(255, 255, 255, 0.16);
+    --apple-red: #fa233b;
+    --apple-blue: #0a84ff;
+    --apple-green: #30d158;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -61,11 +92,12 @@ const SHARED_CSS = `
     width: 1200px;
     height: 630px;
     overflow: hidden;
-    background: #09090c;
-    color: #f5f5f7;
-    font-family: "Host Grotesk", "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--label);
+    font-family: "Host Grotesk", "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    font-optical-sizing: auto;
   }
 
   .canvas {
@@ -73,197 +105,121 @@ const SHARED_CSS = `
     width: 1200px;
     height: 630px;
     overflow: hidden;
-    background: #09090c;
-    display: flex;
-    padding: 52px 58px;
+    background: var(--bg);
   }
 
-  /* Ambient WebGL2-style mesh gradients */
-  .ambient {
+  /* Subtle studio overhead vignette — tactile depth without colored blobs */
+  .studio-light {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 70%);
+  }
+
+  /* Apple squircle icon treatment */
+  .app-icon {
+    display: block;
+    border-radius: 22.5%;
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .eyebrow {
+    font-family: "Inter Variable", -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--label-secondary);
+  }
+
+  .display {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    color: var(--label);
+  }
+
+  .display-muted {
+    color: var(--label-secondary);
+  }
+
+  .subhead {
+    font-family: "Inter Variable", -apple-system, sans-serif;
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1.38;
+    letter-spacing: -0.015em;
+    color: var(--label-secondary);
+  }
+
+  /* Apple HIG Grouped Surface (Settings / What's New / macOS sheet) */
+  .hig-group {
+    background: rgba(28, 28, 30, 0.82);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border-radius: 22px;
+    border: 1px solid var(--hairline);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 28px 70px rgba(0, 0, 0, 0.65);
     overflow: hidden;
   }
 
-  .blob {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(110px);
-    opacity: 0.72;
-  }
-
-  /* Subtle grain overlay to prevent gradient banding */
-  .grain {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.045;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-  }
-
-  /* Outer subtle rim */
-  .canvas::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    pointer-events: none;
-  }
-
-  /* Liquid glass primitives matching Mint main.css */
-  .glass {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-      0 24px 64px rgba(0, 0, 0, 0.42);
-    backdrop-filter: saturate(185%) blur(24px);
-    -webkit-backdrop-filter: saturate(185%) blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-  }
-
-  .glass-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 15px;
-    border-radius: 999px;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.045));
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 8px 24px rgba(0, 0, 0, 0.24);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    font-family: "Inter Variable", sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    color: rgba(245, 245, 247, 0.88);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-
-  .brand-row {
+  .hig-row {
+    padding: 20px 26px;
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .hig-row + .hig-row {
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* Hardware/App Window Bezel (macOS / Apple Music keynote style) */
+  .bezel {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0d0d10;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 40px 100px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .bezel img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .brand-lockup {
+    display: inline-flex;
     align-items: center;
     gap: 14px;
   }
 
-  .app-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 13px;
-    box-shadow:
-      0 14px 30px rgba(0, 0, 0, 0.45),
-      0 0 0 1px rgba(255, 255, 255, 0.18);
-  }
-
-  .brand-name {
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: #ffffff;
-  }
-
-  .eyebrow-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    font-family: "Inter Variable", sans-serif;
-    font-size: 12.5px;
+  .brand-wordmark {
+    font-size: 24px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(245, 245, 247, 0.84);
+    letter-spacing: -0.03em;
+    color: var(--label);
   }
 
-  .dot-accent {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #fa233b;
-    box-shadow: 0 0 12px rgba(250, 35, 59, 0.85);
-  }
-
-  .dot-green {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #30d158;
-    box-shadow: 0 0 12px rgba(48, 209, 88, 0.85);
-  }
-
-  .headline {
-    font-size: 56px;
-    line-height: 1.04;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    color: #ffffff;
-  }
-
-  .headline-accent {
-    background: linear-gradient(125deg, #ffffff 15%, rgba(255, 255, 255, 0.72) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .subcopy {
-    font-family: "Inter Variable", sans-serif;
-    font-size: 19px;
-    line-height: 1.48;
+  .brand-sep {
+    color: rgba(245, 245, 247, 0.24);
     font-weight: 400;
-    color: rgba(245, 245, 247, 0.72);
-    letter-spacing: -0.01em;
+    font-size: 20px;
   }
 
-  .pills-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .footer-url {
-    font-family: "Inter Variable", sans-serif;
-    font-size: 14px;
+  .brand-section {
+    font-family: "Inter Variable", -apple-system, sans-serif;
+    font-size: 19px;
     font-weight: 500;
-    color: rgba(245, 245, 247, 0.48);
-    letter-spacing: 0.01em;
-  }
-
-  .left-col {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .right-col {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .window-frame {
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow:
-      0 34px 80px rgba(0, 0, 0, 0.68),
-      0 0 0 1px rgba(255, 255, 255, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    background: #0d0d11;
-  }
-
-  .window-frame img {
-    display: block;
-    width: 100%;
-    height: auto;
+    letter-spacing: -0.015em;
+    color: var(--label-secondary);
   }
 `;
 
@@ -281,347 +237,380 @@ function wrapPage(bodyHtml, extraCss = '') {
 }
 
 const CARDS = [
+  /* ------------------------------------------------------------------------
+   * 1. HOME — Apple.com Product Hero (Centered Typography + Rising Window)
+   * ------------------------------------------------------------------------ */
   {
     file: 'og-mint.png',
     html: wrapPage(
       `
-      <div class="canvas">
-        <div class="ambient">
-          <div class="blob" style="width:640px;height:640px;top:-220px;right:-80px;background:radial-gradient(circle,#d91b86 0%,rgba(217,27,134,0) 70%);"></div>
-          <div class="blob" style="width:580px;height:580px;bottom:-220px;left:180px;background:radial-gradient(circle,#3457ff 0%,rgba(52,87,255,0) 70%);opacity:0.65;"></div>
-          <div class="blob" style="width:420px;height:420px;top:60px;left:-140px;background:radial-gradient(circle,#fa233b 0%,rgba(250,35,59,0) 70%);opacity:0.42;"></div>
-        </div>
-        <div class="grain"></div>
+      <div class="canvas home-canvas">
+        <div class="studio-light"></div>
+        <div class="window-halo"></div>
 
-        <div class="left-col" style="width: 530px; padding-right: 28px;">
-          <div class="brand-row">
-            <img class="app-icon" src="${assets.mintIcon}" alt="Mint" />
-            <span class="brand-name">Mint</span>
-            <span class="eyebrow-pill" style="margin-left: 4px;"><span class="dot-accent"></span>${escapeHtml(VERSION)}</span>
+        <header class="home-header">
+          <div class="brand-lockup">
+            <img class="app-icon" src="${assets.mintIcon}" width="44" height="44" alt="Mint" />
+            <span class="brand-wordmark">Mint</span>
           </div>
+          <h1 class="display home-headline">
+            Every platform, <span class="display-muted">played natively.</span>
+          </h1>
+          <p class="subhead home-sub">
+            Local FLAC, Spotify, Apple Music, TIDAL, YouTube Music, and SoundCloud.
+          </p>
+        </header>
 
-          <div style="display:flex;flex-direction:column;gap:18px;margin-top:8px;">
-            <h1 class="headline">Every platform,<br /><span class="headline-accent">played natively.</span></h1>
-            <p class="subcopy">Local bit-perfect audio, Spotify, Apple Music, YouTube Music &amp; SoundCloud in one universal queue.</p>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:16px;">
-            <div class="pills-row">
-              <span class="glass-pill">32-bit DSP</span>
-              <span class="glass-pill">Karaoke Lyrics</span>
-              <span class="glass-pill">Free &amp; Ad-Free</span>
-            </div>
-            <div class="footer-url">getmint.studio · Windows 10 &amp; 11 · macOS &amp; Linux Preview</div>
-          </div>
-        </div>
-
-        <div class="right-col" style="flex:1;">
-          <div class="mockup-stage">
-            <div class="window-frame main-window">
-              <img src="${assets.calico}" alt="Mint Desktop" />
-            </div>
-            <div class="glass floating-island">
-              <img class="island-art" src="${assets.artNotAllowed}" alt="" />
-              <div class="island-meta">
-                <div class="island-title">Not Allowed</div>
-                <div class="island-sub">TV Girl · 24-bit / 192 kHz WASAPI</div>
-              </div>
-              <div class="island-bars">
-                <span style="height:10px"></span>
-                <span style="height:18px"></span>
-                <span style="height:13px"></span>
-                <span style="height:16px"></span>
-              </div>
-            </div>
+        <div class="home-stage">
+          <div class="bezel home-window">
+            <img src="${assets.calico}" alt="Mint Desktop" />
           </div>
         </div>
       </div>
       `,
       `
-      .mockup-stage {
-        position: relative;
-        width: 590px;
-        height: 440px;
-        margin-right: -46px;
-      }
-      .main-window {
-        position: absolute;
-        top: 12px;
-        left: 16px;
-        width: 620px;
-        transform: perspective(1200px) rotateY(-5deg) rotateX(1.5deg);
-      }
-      .floating-island {
-        position: absolute;
-        left: -14px;
-        bottom: 18px;
-        display: flex;
-        align-items: center;
-        gap: 13px;
-        padding: 11px 16px 11px 12px;
-        border-radius: 18px;
-        background: linear-gradient(155deg, rgba(24, 24, 30, 0.86), rgba(14, 14, 19, 0.78));
-      }
-      .island-art {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        object-fit: cover;
-        box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-      }
-      .island-meta {
+      .home-canvas {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        align-items: center;
+        padding-top: 46px;
       }
-      .island-title {
-        font-size: 15px;
-        font-weight: 600;
-        color: #ffffff;
-        letter-spacing: -0.02em;
+      .window-halo {
+        position: absolute;
+        left: 50%;
+        bottom: -140px;
+        transform: translateX(-50%);
+        width: 900px;
+        height: 440px;
+        border-radius: 999px;
+        background: radial-gradient(ellipse at center, rgba(217, 27, 134, 0.22) 0%, rgba(52, 87, 255, 0.14) 45%, rgba(0, 0, 0, 0) 74%);
+        filter: blur(50px);
+        pointer-events: none;
       }
-      .island-sub {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 12.5px;
-        color: rgba(245, 245, 247, 0.68);
-      }
-      .island-bars {
+      .home-header {
+        position: relative;
+        z-index: 2;
         display: flex;
-        align-items: flex-end;
-        gap: 3px;
-        margin-left: 10px;
-        height: 18px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
       }
-      .island-bars span {
-        width: 3px;
-        border-radius: 99px;
-        background: #fa233b;
+      .home-headline {
+        font-size: 56px;
+        margin-top: 2px;
+      }
+      .home-sub {
+        font-size: 20px;
+        max-width: 760px;
+      }
+      .home-stage {
+        position: relative;
+        z-index: 2;
+        margin-top: 32px;
+        width: 820px;
+      }
+      .home-window {
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+        box-shadow:
+          0 -10px 60px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(255, 255, 255, 0.14),
+          inset 0 1px 0 rgba(255, 255, 255, 0.26);
       }
       `,
     ),
   },
 
+  /* ------------------------------------------------------------------------
+   * 2. FEATURES — Apple Two-Tone Editorial Split + Clean Layered Windows
+   * ------------------------------------------------------------------------ */
   {
     file: 'og-features.png',
     html: wrapPage(
       `
-      <div class="canvas">
-        <div class="ambient">
-          <div class="blob" style="width:620px;height:620px;top:-180px;right:-60px;background:radial-gradient(circle,#7b2ff7 0%,rgba(123,47,247,0) 70%);"></div>
-          <div class="blob" style="width:520px;height:520px;bottom:-180px;right:200px;background:radial-gradient(circle,#fa233b 0%,rgba(250,35,59,0) 70%);opacity:0.55;"></div>
-          <div class="blob" style="width:440px;height:440px;top:120px;left:-140px;background:radial-gradient(circle,#2d4cff 0%,rgba(45,76,255,0) 70%);opacity:0.45;"></div>
+      <div class="canvas feat-canvas">
+        <div class="studio-light"></div>
+        <div class="feat-halo"></div>
+
+        <div class="feat-left">
+          <div class="brand-lockup">
+            <img class="app-icon" src="${assets.mintIcon}" width="44" height="44" alt="Mint" />
+            <span class="brand-wordmark">Mint</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-section">Features</span>
+          </div>
+
+          <div class="feat-copy">
+            <h1 class="display feat-headline">
+              32-bit float DSP.<br /><span class="display-muted">Syllable-synced lyrics.</span>
+            </h1>
+            <p class="subhead feat-sub">
+              ManagedBass audio engine, bit-perfect WASAPI output, AutoMix, and Solarium mode.
+            </p>
+          </div>
+
+          <div class="feat-meta">
+            <span>WASAPI Exclusive</span>
+            <span class="dot">·</span>
+            <span>BS.1770 Loudness</span>
+            <span class="dot">·</span>
+            <span>4 Desktop Layouts</span>
+          </div>
         </div>
-        <div class="grain"></div>
 
-        <div class="left-col" style="width: 520px; padding-right: 26px;">
-          <div class="brand-row">
-            <img class="app-icon" src="${assets.mintIcon}" alt="Mint" />
-            <span class="brand-name">Mint</span>
-            <span class="eyebrow-pill" style="margin-left: 4px;"><span class="dot-accent"></span>Features</span>
+        <div class="feat-right">
+          <div class="bezel feat-back">
+            <img src="${assets.solarium}" alt="Mint Solarium" />
           </div>
-
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <h1 class="headline" style="font-size:52px;">32-bit float DSP.<br /><span class="headline-accent">Syllable-synced lyrics.</span></h1>
-            <p class="subcopy">ManagedBass audio engine, bit-perfect WASAPI output, AutoMix BPM analysis, and 4 native desktop shells.</p>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:16px;">
-            <div class="pills-row">
-              <span class="glass-pill">ManagedBass EQ</span>
-              <span class="glass-pill">WASAPI Exclusive</span>
-              <span class="glass-pill">Solarium Lyrics</span>
-            </div>
-            <div class="footer-url">getmint.studio/features</div>
-          </div>
-        </div>
-
-        <div class="right-col" style="flex:1;">
-          <div class="layered-stage">
-            <div class="window-frame back-shot">
-              <img src="${assets.solarium}" alt="Mint Solarium Lyrics" />
-            </div>
-            <div class="window-frame front-shot">
-              <img src="${assets.audioEq}" alt="Mint 10-band EQ" />
-            </div>
+          <div class="bezel feat-front">
+            <img src="${assets.audioEq}" alt="Mint Equalizer" />
           </div>
         </div>
       </div>
       `,
       `
-      .layered-stage {
+      .feat-canvas {
+        display: flex;
+        align-items: stretch;
+        padding: 56px 64px;
+      }
+      .feat-halo {
+        position: absolute;
+        right: -60px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 660px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(217, 27, 134, 0.16) 0%, rgba(52, 87, 255, 0.1) 46%, rgba(0, 0, 0, 0) 72%);
+        filter: blur(60px);
+        pointer-events: none;
+      }
+      .feat-left {
         position: relative;
-        width: 580px;
-        height: 470px;
-        margin-right: -36px;
+        z-index: 2;
+        width: 500px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
       }
-      .back-shot {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 470px;
-        opacity: 0.96;
+      .feat-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
       }
-      .front-shot {
+      .feat-headline {
+        font-size: 54px;
+      }
+      .feat-sub {
+        font-size: 19.5px;
+        max-width: 440px;
+      }
+      .feat-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 14.5px;
+        font-weight: 500;
+        color: var(--label-tertiary);
+        letter-spacing: -0.01em;
+      }
+      .feat-meta .dot {
+        opacity: 0.45;
+      }
+      .feat-right {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        margin-left: 24px;
+      }
+      .feat-back {
         position: absolute;
-        bottom: 4px;
-        left: 0;
+        top: 6px;
+        right: -36px;
         width: 470px;
+        opacity: 0.92;
+      }
+      .feat-front {
+        position: absolute;
+        bottom: 6px;
+        left: 8px;
+        width: 480px;
         box-shadow:
-          0 38px 90px rgba(0, 0, 0, 0.78),
-          0 0 0 1px rgba(255, 255, 255, 0.22);
+          0 44px 100px rgba(0, 0, 0, 0.92),
+          0 0 0 1px rgba(255, 255, 255, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.28);
       }
       `,
     ),
   },
 
+  /* ------------------------------------------------------------------------
+   * 3. DOWNLOAD — Iconic Apple Centered App-Icon Keynote Card
+   * ------------------------------------------------------------------------ */
   {
     file: 'og-download.png',
     html: wrapPage(
       `
-      <div class="canvas" style="flex-direction:column;justify-content:space-between;">
-        <div class="ambient">
-          <div class="blob" style="width:680px;height:680px;top:-280px;left:260px;background:radial-gradient(circle,#d91b86 0%,rgba(217,27,134,0) 70%);opacity:0.6;"></div>
-          <div class="blob" style="width:580px;height:580px;bottom:-260px;right:-80px;background:radial-gradient(circle,#3457ff 0%,rgba(52,87,255,0) 70%);opacity:0.62;"></div>
-          <div class="blob" style="width:460px;height:460px;bottom:-180px;left:-100px;background:radial-gradient(circle,#fa233b 0%,rgba(250,35,59,0) 70%);opacity:0.4;"></div>
-        </div>
-        <div class="grain"></div>
+      <div class="canvas dl-canvas">
+        <div class="studio-light"></div>
+        <div class="dl-glow"></div>
 
-        <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;">
-          <div class="brand-row">
-            <img class="app-icon" src="${assets.mintIcon}" alt="Mint" />
-            <span class="brand-name">Mint</span>
-            <span class="eyebrow-pill" style="margin-left:4px;"><span class="dot-green"></span>Download · ${escapeHtml(VERSION)}</span>
-          </div>
-          <span class="glass-pill">Free forever · Zero ads</span>
-        </div>
+        <div class="dl-center">
+          <img class="app-icon dl-icon" src="${assets.mintIcon}" width="108" height="108" alt="Mint" />
 
-        <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;max-width:860px;">
-          <h1 class="headline" style="font-size:60px;">High-fidelity music,<br /><span class="headline-accent">ready for desktop.</span></h1>
-          <p class="subcopy" style="font-size:20px;">Self-contained installer with the .NET 10 ManagedBass audio engine and signed automatic updates.</p>
-        </div>
+          <h1 class="display dl-headline">
+            Get Mint. <span class="display-muted">Free forever.</span>
+          </h1>
 
-        <div style="position:relative;z-index:2;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;">
-          <div class="glass os-card os-primary">
-            <div class="os-top">
-              <span class="os-name">Windows</span>
-              <span class="os-badge primary-badge">Recommended</span>
+          <p class="subhead dl-sub">
+            Self-contained desktop installer with the .NET 10 ManagedBass audio engine and signed updates.
+          </p>
+
+          <div class="hig-group dl-platforms">
+            <div class="dl-plat dl-plat-primary">
+              <div class="dl-plat-name">Windows</div>
+              <div class="dl-plat-meta">10 &amp; 11 · x64 · ${escapeHtml(release.downloads.windows.size)}</div>
             </div>
-            <div class="os-req">Windows 10 &amp; 11 · x64</div>
-            <div class="os-file">${escapeHtml(release.downloads.windows.size)} · SHA-256 verified</div>
+            <div class="dl-plat">
+              <div class="dl-plat-name">macOS</div>
+              <div class="dl-plat-meta">Apple Silicon · Preview</div>
+            </div>
+            <div class="dl-plat">
+              <div class="dl-plat-name">Linux</div>
+              <div class="dl-plat-meta">AppImage &amp; .deb · Preview</div>
+            </div>
           </div>
 
-          <div class="glass os-card">
-            <div class="os-top">
-              <span class="os-name">macOS</span>
-              <span class="os-badge">Preview</span>
-            </div>
-            <div class="os-req">macOS 12+ · Apple Silicon</div>
-            <div class="os-file">${escapeHtml(release.downloads.macos.size)} · .dmg installer</div>
-          </div>
-
-          <div class="glass os-card">
-            <div class="os-top">
-              <span class="os-name">Linux</span>
-              <span class="os-badge">Preview</span>
-            </div>
-            <div class="os-req">x86_64 · AppImage &amp; .deb</div>
-            <div class="os-file">${escapeHtml(release.downloads['linux-deb'].size)} · glibc 2.35+</div>
-          </div>
+          <div class="dl-foot">Mint ${escapeHtml(VERSION)} · Zero ads · SHA-256 verified</div>
         </div>
-
-        <div class="footer-url" style="position:relative;z-index:2;">getmint.studio/download</div>
       </div>
       `,
       `
-      .os-card {
-        border-radius: 20px;
-        padding: 20px 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .os-primary {
-        background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(250, 35, 59, 0.08));
-        border-color: rgba(255, 255, 255, 0.24);
-      }
-      .os-top {
+      .dl-canvas {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
+        justify-content: center;
+        padding: 48px 72px;
       }
-      .os-name {
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        color: #ffffff;
+      .dl-glow {
+        position: absolute;
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 420px;
+        height: 220px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(0, 0, 0, 0) 70%);
+        filter: blur(36px);
+        pointer-events: none;
       }
-      .os-badge {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 11.5px;
+      .dl-center {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+      }
+      .dl-icon {
+        margin-bottom: 26px;
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.85),
+          0 0 0 1px rgba(255, 255, 255, 0.16);
+      }
+      .dl-headline {
+        font-size: 62px;
+      }
+      .dl-sub {
+        margin-top: 16px;
+        font-size: 20px;
+        max-width: 720px;
+      }
+      .dl-platforms {
+        margin-top: 38px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 820px;
+      }
+      .dl-plat {
+        padding: 20px 24px;
+        text-align: left;
+      }
+      .dl-plat + .dl-plat {
+        border-left: 1px solid var(--hairline);
+      }
+      .dl-plat-primary {
+        background: rgba(255, 255, 255, 0.045);
+      }
+      .dl-plat-name {
+        font-size: 19px;
         font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.1);
-        color: rgba(245, 245, 247, 0.82);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        letter-spacing: -0.02em;
+        color: var(--label);
       }
-      .primary-badge {
-        background: rgba(250, 35, 59, 0.22);
-        color: #ff9aa6;
-        border-color: rgba(250, 35, 59, 0.42);
+      .dl-plat-meta {
+        margin-top: 4px;
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 13.5px;
+        color: var(--label-secondary);
       }
-      .os-req {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 14.5px;
-        color: rgba(245, 245, 247, 0.74);
-      }
-      .os-file {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 13px;
-        color: rgba(245, 245, 247, 0.48);
-        margin-top: 2px;
+      .dl-foot {
+        margin-top: 26px;
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--label-tertiary);
+        letter-spacing: -0.005em;
       }
       `,
     ),
   },
 
+  /* ------------------------------------------------------------------------
+   * 4. CHANGELOG — Apple "What's New" Grouped Sheet
+   * ------------------------------------------------------------------------ */
   {
     file: 'og-changelog.png',
     html: wrapPage(
       `
-      <div class="canvas">
-        <div class="ambient">
-          <div class="blob" style="width:600px;height:600px;top:-200px;right:-100px;background:radial-gradient(circle,#3457ff 0%,rgba(52,87,255,0) 70%);opacity:0.65;"></div>
-          <div class="blob" style="width:540px;height:540px;bottom:-220px;left:140px;background:radial-gradient(circle,#d91b86 0%,rgba(217,27,134,0) 70%);opacity:0.55;"></div>
-        </div>
-        <div class="grain"></div>
+      <div class="canvas cl-canvas">
+        <div class="studio-light"></div>
 
-        <div class="left-col" style="width: 500px; padding-right: 32px;">
-          <div class="brand-row">
-            <img class="app-icon" src="${assets.mintIcon}" alt="Mint" />
-            <span class="brand-name">Mint</span>
-            <span class="eyebrow-pill" style="margin-left: 4px;"><span class="dot-accent"></span>Changelog</span>
+        <div class="cl-left">
+          <div class="brand-lockup">
+            <img class="app-icon" src="${assets.mintIcon}" width="44" height="44" alt="Mint" />
+            <span class="brand-wordmark">Mint</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-section">Changelog</span>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <h1 class="headline" style="font-size:54px;">Release notes<br /><span class="headline-accent">&amp; updates.</span></h1>
-            <p class="subcopy">Every milestone across Mint's Tauri shell, ManagedBass DSP engine, karaoke lyrics, and security.</p>
+          <div class="cl-copy">
+            <h1 class="display cl-headline">
+              What’s new<br /><span class="display-muted">in Mint.</span>
+            </h1>
+            <p class="subhead cl-sub">
+              Release notes across playback, TIDAL, ManagedBass DSP, and lyrics.
+            </p>
           </div>
 
-          <div class="footer-url">getmint.studio/changelog · Latest ${escapeHtml(VERSION)}</div>
+          <div class="eyebrow">Latest release · ${escapeHtml(VERSION)}</div>
         </div>
 
-        <div class="right-col" style="flex:1;">
-          <div class="release-stack">
+        <div class="cl-right">
+          <div class="hig-group cl-sheet">
             ${LATEST_RELEASES.map(
               (entry, idx) => `
-              <div class="glass release-row ${idx === 0 ? 'release-latest' : ''}">
-                <div class="release-head">
-                  <span class="release-ver">v${escapeHtml(entry.version)}</span>
-                  <span class="release-date">${escapeHtml(entry.date)}</span>
+              <div class="hig-row cl-row ${idx === 0 ? 'cl-row-latest' : ''}">
+                <div class="cl-row-body">
+                  <div class="cl-row-top">
+                    <span class="cl-ver">v${escapeHtml(entry.version)}</span>
+                    ${idx === 0 ? '<span class="cl-latest-tag">Latest</span>' : ''}
+                    <span class="cl-date">${escapeHtml(entry.date)}</span>
+                  </div>
+                  <div class="cl-desc">${escapeHtml(shortSummary(entry.title || entry.summary, 86))}</div>
                 </div>
-                <div class="release-title">${escapeHtml(entry.title || entry.summary || 'Mint Desktop Release')}</div>
               </div>
             `,
             ).join('')}
@@ -630,211 +619,360 @@ const CARDS = [
       </div>
       `,
       `
-      .release-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        width: 100%;
-      }
-      .release-row {
-        border-radius: 20px;
-        padding: 20px 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .release-latest {
-        background: linear-gradient(155deg, rgba(255, 255, 255, 0.15), rgba(250, 35, 59, 0.08));
-        border-color: rgba(255, 255, 255, 0.24);
-      }
-      .release-head {
+      .cl-canvas {
         display: flex;
         align-items: center;
+        gap: 52px;
+        padding: 56px 64px;
+      }
+      .cl-left {
+        position: relative;
+        z-index: 2;
+        width: 440px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
         justify-content: space-between;
       }
-      .release-ver {
+      .cl-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .cl-headline {
+        font-size: 60px;
+      }
+      .cl-sub {
+        font-size: 19.5px;
+      }
+      .cl-right {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+      }
+      .cl-sheet {
+        width: 100%;
+      }
+      .cl-row {
+        padding: 24px 28px;
+      }
+      .cl-row-latest {
+        background: rgba(255, 255, 255, 0.035);
+      }
+      .cl-row-body {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .cl-row-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .cl-ver {
         font-size: 19px;
-        font-weight: 700;
-        color: #ffffff;
+        font-weight: 600;
         letter-spacing: -0.02em;
+        color: var(--label);
       }
-      .release-date {
-        font-family: "Inter Variable", sans-serif;
+      .cl-latest-tag {
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--apple-blue);
+        background: rgba(10, 132, 255, 0.14);
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+      .cl-date {
+        margin-left: auto;
+        font-family: "Inter Variable", -apple-system, sans-serif;
         font-size: 13.5px;
-        color: rgba(245, 245, 247, 0.56);
+        color: var(--label-tertiary);
+        font-variant-numeric: tabular-nums;
       }
-      .release-title {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 15.5px;
-        line-height: 1.4;
-        color: rgba(245, 245, 247, 0.8);
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+      .cl-desc {
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 15px;
+        line-height: 1.44;
+        color: var(--label-secondary);
       }
       `,
     ),
   },
 
+  /* ------------------------------------------------------------------------
+   * 5. SUPPORT — Apple Support Editorial Grouped Sheet
+   * ------------------------------------------------------------------------ */
   {
     file: 'og-support.png',
     html: wrapPage(
       `
-      <div class="canvas">
-        <div class="ambient">
-          <div class="blob" style="width:580px;height:580px;top:-200px;right:-80px;background:radial-gradient(circle,#7b2ff7 0%,rgba(123,47,247,0) 70%);opacity:0.6;"></div>
-          <div class="blob" style="width:520px;height:520px;bottom:-220px;left:180px;background:radial-gradient(circle,#fa233b 0%,rgba(250,35,59,0) 70%);opacity:0.48;"></div>
-        </div>
-        <div class="grain"></div>
+      <div class="canvas sup-canvas">
+        <div class="studio-light"></div>
 
-        <div class="left-col" style="width: 500px; padding-right: 32px;">
-          <div class="brand-row">
-            <img class="app-icon" src="${assets.mintIcon}" alt="Mint" />
-            <span class="brand-name">Mint</span>
-            <span class="eyebrow-pill" style="margin-left: 4px;"><span class="dot-accent"></span>Support &amp; FAQ</span>
+        <div class="sup-left">
+          <div class="brand-lockup">
+            <img class="app-icon" src="${assets.mintIcon}" width="44" height="44" alt="Mint" />
+            <span class="brand-wordmark">Mint</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-section">Support</span>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <h1 class="headline" style="font-size:54px;">Native playback,<br /><span class="headline-accent">explained.</span></h1>
-            <p class="subcopy">Everything about official provider SDKs, bit-perfect WASAPI output, lyrics timing, and local storage.</p>
+          <div class="sup-copy">
+            <h1 class="display sup-headline">
+              Native playback,<br /><span class="display-muted">explained.</span>
+            </h1>
+            <p class="subhead sup-sub">
+              Straight answers on official SDKs, TIDAL, WASAPI output, and lyrics.
+            </p>
           </div>
 
-          <div class="footer-url">getmint.studio/support</div>
+          <div class="eyebrow">Documentation &amp; FAQ</div>
         </div>
 
-        <div class="right-col" style="flex:1;">
-          <div class="faq-stack">
-            <div class="glass faq-card">
-              <div class="faq-q">Zero YouTube proxy</div>
-              <div class="faq-a">Every platform plays via its own official SDK or protocol.</div>
+        <div class="sup-right">
+          <div class="hig-group">
+            <div class="hig-row sup-row">
+              <div class="sup-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <div class="sup-text">
+                <div class="sup-q">Zero YouTube proxy</div>
+                <div class="sup-a">Every platform plays through its own official SDK or protocol.</div>
+              </div>
             </div>
-            <div class="glass faq-card">
-              <div class="faq-q">Bit-perfect WASAPI</div>
-              <div class="faq-a">Up to 24-bit / 192 kHz exclusive output with 32-bit float DSP.</div>
+            <div class="hig-row sup-row">
+              <div class="sup-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12v0M8 8v8M12 5v14M16 9v6M20 12v0"/></svg>
+              </div>
+              <div class="sup-text">
+                <div class="sup-q">Bit-perfect WASAPI</div>
+                <div class="sup-a">32-bit float ManagedBass DSP with exclusive DAC output.</div>
+              </div>
             </div>
-            <div class="glass faq-card">
-              <div class="faq-q">5-tier synchronized lyrics</div>
-              <div class="faq-a">Embedded ID3v2 SYLT, TTML, YRC/QRC, AMLL &amp; LRCLIB cascade.</div>
+            <div class="hig-row sup-row">
+              <div class="sup-icon-box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12M4 12h16M4 17h9"/></svg>
+              </div>
+              <div class="sup-text">
+                <div class="sup-q">5-tier synchronized lyrics</div>
+                <div class="sup-a">ID3v2 SYLT, Apple Music TTML, YRC/QRC, AMLL, and LRCLIB.</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
       `,
       `
-      .faq-stack {
+      .sup-canvas {
+        display: flex;
+        align-items: center;
+        gap: 52px;
+        padding: 56px 64px;
+      }
+      .sup-left {
+        position: relative;
+        z-index: 2;
+        width: 440px;
+        height: 100%;
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        width: 100%;
+        justify-content: space-between;
       }
-      .faq-card {
-        border-radius: 20px;
-        padding: 20px 24px;
+      .sup-copy {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 18px;
       }
-      .faq-q {
-        font-size: 20px;
-        font-weight: 700;
-        color: #ffffff;
+      .sup-headline {
+        font-size: 58px;
+      }
+      .sup-sub {
+        font-size: 19.5px;
+      }
+      .sup-right {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+      }
+      .sup-row {
+        padding: 24px 26px;
+        justify-content: flex-start;
+        gap: 18px;
+      }
+      .sup-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--label);
+        flex-shrink: 0;
+      }
+      .sup-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .sup-q {
+        font-size: 18.5px;
+        font-weight: 600;
         letter-spacing: -0.02em;
+        color: var(--label);
       }
-      .faq-a {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 15.5px;
-        line-height: 1.42;
-        color: rgba(245, 245, 247, 0.72);
+      .sup-a {
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 14.5px;
+        line-height: 1.4;
+        color: var(--label-secondary);
       }
       `,
     ),
   },
 
+  /* ------------------------------------------------------------------------
+   * 6. PRIVACY — Apple Privacy Centered Manifesto Card (apple.com/privacy)
+   * ------------------------------------------------------------------------ */
   {
     file: 'og-privacy.png',
     html: wrapPage(
       `
-      <div class="canvas">
-        <div class="ambient">
-          <div class="blob" style="width:580px;height:580px;top:-200px;right:-80px;background:radial-gradient(circle,#30d158 0%,rgba(48,209,88,0) 70%);opacity:0.42;"></div>
-          <div class="blob" style="width:560px;height:560px;bottom:-220px;left:180px;background:radial-gradient(circle,#3457ff 0%,rgba(52,87,255,0) 70%);opacity:0.56;"></div>
-        </div>
-        <div class="grain"></div>
+      <div class="canvas priv-canvas">
+        <div class="studio-light"></div>
+        <div class="priv-glow"></div>
 
-        <div class="left-col" style="width: 500px; padding-right: 32px;">
-          <div class="brand-row">
-            <img class="app-icon" src="${assets.mintIcon}" alt="Mint" />
-            <span class="brand-name">Mint</span>
-            <span class="eyebrow-pill" style="margin-left: 4px;"><span class="dot-green"></span>Privacy</span>
+        <div class="priv-center">
+          <div class="priv-badge">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="3" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <h1 class="headline" style="font-size:54px;">Local-first<br /><span class="headline-accent">by design.</span></h1>
-            <p class="subcopy">Your library, lyrics cache, and session tokens stay sealed on your machine. Zero ads, zero data brokers.</p>
+          <h1 class="display priv-headline">
+            Privacy. <span class="display-muted">Built in.</span>
+          </h1>
+
+          <p class="subhead priv-sub">
+            Your library, lyrics cache, and credentials stay sealed on your device.
+          </p>
+
+          <div class="hig-group priv-strip">
+            <div class="priv-cell">
+              <div class="priv-k">Credentials</div>
+              <div class="priv-v">DPAPI &amp; Keychain</div>
+            </div>
+            <div class="priv-cell">
+              <div class="priv-k">Local IPC</div>
+              <div class="priv-v">127.0.0.1 Auth</div>
+            </div>
+            <div class="priv-cell">
+              <div class="priv-k">Updates</div>
+              <div class="priv-v">Minisign Verified</div>
+            </div>
+            <div class="priv-cell">
+              <div class="priv-k">Business Model</div>
+              <div class="priv-v">Zero Ads</div>
+            </div>
           </div>
 
-          <div class="footer-url">getmint.studio/privacy</div>
-        </div>
-
-        <div class="right-col" style="flex:1;">
-          <div class="sec-grid">
-            <div class="glass sec-card">
-              <div class="sec-tag">MINT-02</div>
-              <div class="sec-title">Windows DPAPI</div>
-              <div class="sec-desc">Refresh tokens sealed at rest; zero localStorage secrets.</div>
-            </div>
-            <div class="glass sec-card">
-              <div class="sec-tag">MINT-01</div>
-              <div class="sec-title">Loopback IPC Auth</div>
-              <div class="sec-desc">Constant-time token verification on 127.0.0.1.</div>
-            </div>
-            <div class="glass sec-card">
-              <div class="sec-tag">INTEGRITY</div>
-              <div class="sec-title">Signed Updates</div>
-              <div class="sec-desc">minisign verification &amp; public SHA-256 checksums.</div>
-            </div>
-            <div class="glass sec-card">
-              <div class="sec-tag">STORAGE</div>
-              <div class="sec-title">On-Device Index</div>
-              <div class="sec-desc">SQLite BPM &amp; lyrics cache live locally in AppData.</div>
-            </div>
+          <div class="priv-foot">
+            <img class="app-icon" src="${assets.mintIcon}" width="22" height="22" alt="Mint" />
+            <span>Mint Privacy</span>
           </div>
         </div>
       </div>
       `,
       `
-      .sec-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-        width: 100%;
+      .priv-canvas {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 72px;
       }
-      .sec-card {
-        border-radius: 20px;
-        padding: 20px 22px;
+      .priv-glow {
+        position: absolute;
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 380px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(48, 209, 88, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+        filter: blur(42px);
+        pointer-events: none;
+      }
+      .priv-center {
+        position: relative;
+        z-index: 2;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        align-items: center;
+        text-align: center;
+        width: 100%;
       }
-      .sec-tag {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 11.5px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: #30d158;
+      .priv-badge {
+        width: 88px;
+        height: 88px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.24),
+          0 20px 50px rgba(0, 0, 0, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--label);
+        margin-bottom: 26px;
       }
-      .sec-title {
-        font-size: 20px;
-        font-weight: 700;
-        color: #ffffff;
+      .priv-headline {
+        font-size: 64px;
+      }
+      .priv-sub {
+        margin-top: 14px;
+        font-size: 20.5px;
+        max-width: 680px;
+      }
+      .priv-strip {
+        margin-top: 40px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        width: 880px;
+      }
+      .priv-cell {
+        padding: 18px 22px;
+        text-align: left;
+      }
+      .priv-cell + .priv-cell {
+        border-left: 1px solid var(--hairline);
+      }
+      .priv-k {
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--label-tertiary);
+      }
+      .priv-v {
+        margin-top: 5px;
+        font-size: 16.5px;
+        font-weight: 600;
         letter-spacing: -0.02em;
+        color: var(--label);
       }
-      .sec-desc {
-        font-family: "Inter Variable", sans-serif;
-        font-size: 14px;
-        line-height: 1.42;
-        color: rgba(245, 245, 247, 0.7);
+      .priv-foot {
+        margin-top: 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-family: "Inter Variable", -apple-system, sans-serif;
+        font-size: 14.5px;
+        font-weight: 500;
+        color: var(--label-secondary);
       }
       `,
     ),
@@ -921,7 +1059,19 @@ try {
     mobile: false,
   });
 
-  for (const card of CARDS) {
+  const onlyArg = process.argv.find((arg) => arg.startsWith('--only='));
+  const onlyFiles = onlyArg
+    ? new Set(
+        onlyArg
+          .slice('--only='.length)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      )
+    : null;
+  const targetCards = onlyFiles ? CARDS.filter((card) => onlyFiles.has(card.file)) : CARDS;
+
+  for (const card of targetCards) {
     const htmlFile = path.join(tempRoot, card.file.replace(/\.png$/, '.html'));
     await writeFile(htmlFile, card.html, 'utf8');
     const fileUrl = 'file:///' + htmlFile.replace(/\\/g, '/');
@@ -929,7 +1079,6 @@ try {
     await send('Page.navigate', { url: fileUrl });
     await delay(450);
 
-    // Wait for fonts and images to finish loading
     await send('Runtime.evaluate', {
       expression: `(async () => {
         await document.fonts.ready;

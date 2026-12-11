@@ -81,7 +81,7 @@ export const MINT_TRACKS: MintTrack[] = [
     bpm: 90,
     durationMs: 307000,
     defaultPositionMs: 134000,
-    provider: 'Apple Music',
+    provider: 'TIDAL',
     artworkUrl: '/mockups/art/blonde.jpg',
     keyHsl: [152, 42, 42],
   },

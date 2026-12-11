@@ -31,7 +31,7 @@ const socials = [
           <span>Mint</span>
         </RouterLink>
         <p class="mt-3 max-w-[220px] text-xs leading-relaxed text-muted">
-          A quiet, high-fidelity desktop music player for Windows.
+          A quiet, high-fidelity desktop music player for Windows, macOS, and Linux.
         </p>
       </div>
 

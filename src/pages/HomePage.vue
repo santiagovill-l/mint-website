@@ -22,8 +22,8 @@ const { platform, primary, primaryName, matched } = useDetectedPlatform();
 const privacyGuarantees = [
   'Native playback for every service',
   'Free forever, with zero ads',
-  'Credentials encrypted locally on Windows',
-  'Your music and cache stay on your PC',
+  'Credentials encrypted locally on your device',
+  'Your music and cache stay on your device',
 ];
 </script>
 
@@ -32,7 +32,7 @@ const privacyGuarantees = [
     <!-- Hero (Dark-only, WebGL2 Mint ambient backdrop, CLEAR borderless glass) -->
     <section class="mx-auto max-w-[1040px] px-5 pb-12 pt-16 text-center sm:px-6 sm:pt-22">
       <p class="mb-4 font-mono text-[11.5px] font-medium tracking-[0.14em] text-fg/65 uppercase">
-        Mint · High-Fidelity Music for Windows
+        Mint · High-Fidelity Music Player
       </p>
 
       <h1
@@ -42,8 +42,8 @@ const privacyGuarantees = [
       </h1>
 
       <p class="mx-auto mt-5 max-w-[560px] text-base leading-relaxed text-muted sm:text-[17px]">
-        Local files, Spotify, Apple Music, YouTube Music, and SoundCloud in one clean Windows
-        player.
+        Local files, Spotify, Apple Music, TIDAL, YouTube Music, and SoundCloud in one clean
+        desktop player.
       </p>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -150,7 +150,7 @@ const privacyGuarantees = [
                   Built for long listening sessions.
                 </p>
                 <p class="text-xs text-muted">
-                  Free for Windows 10 &amp; 11.
+                  Free for Windows, macOS &amp; Linux.
                 </p>
               </div>
             </div>

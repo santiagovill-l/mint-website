@@ -24,7 +24,7 @@ const softwareApplicationSchema = {
   applicationCategory: 'MultimediaApplication',
   softwareVersion: SITE_CONFIG.version,
   description:
-    'Native Windows desktop music player uniting Local bit-perfect audio (ManagedBass), Spotify (Web Playback SDK + Widevine), Apple Music (MusicKit JS + FairPlay), YouTube Music (InnerTube), and SoundCloud in one universal queue with real-time word-synced lyrics.',
+    'Native desktop music player for Windows, macOS, and Linux uniting Local bit-perfect audio (ManagedBass), Spotify (Web Playback SDK + Widevine), Apple Music (MusicKit JS + FairPlay), TIDAL (API v2 + PKCE), YouTube Music (InnerTube), and SoundCloud in one universal queue with real-time word-synced lyrics.',
   url: `${SITE_CONFIG.siteUrl}/`,
   downloadUrl: `${SITE_CONFIG.siteUrl}/download`,
   offers: {
@@ -39,7 +39,8 @@ const websiteSchema = {
   '@type': 'WebSite',
   name: 'Mint',
   url: `${SITE_CONFIG.siteUrl}/`,
-  description: 'Official website for Mint, the native high-fidelity Windows desktop music player.',
+  description:
+    'Official website for Mint, the native high-fidelity desktop music player for Windows, macOS, and Linux.',
 };
 
 const faqSchema = {
@@ -51,7 +52,7 @@ const faqSchema = {
       name: 'Does Mint convert Spotify or Apple Music tracks into YouTube Music streams?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'No. Every platform plays natively using its own official protocol or SDK: Local files via .NET 10 ManagedBass 32-bit float, Spotify via Web Playback SDK with Widevine CDM, Apple Music via MusicKit JS and FairPlay, YouTube Music via native C# InnerTube, and SoundCloud via OAuth 2.0 direct streaming.',
+        text: 'No. Every platform plays natively using its own official protocol or SDK: Local files via .NET 10 ManagedBass 32-bit float, Spotify via Web Playback SDK with Widevine CDM, Apple Music via MusicKit JS and FairPlay, TIDAL via official API v2 (OAuth 2.0 + PKCE), YouTube Music via native C# InnerTube, and SoundCloud via OAuth 2.0 direct streaming.',
       },
     },
     {
@@ -76,15 +77,15 @@ const faqSchema = {
 export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
   '/': {
     path: '/',
-    title: 'Mint — Native Desktop Music Player for Windows',
+    title: 'Mint — Native Desktop Music Player',
     description:
-      'Native Windows music player for local bit-perfect audio, Spotify, Apple Music, YouTube Music, and SoundCloud—with real-time karaoke lyrics and zero ads.',
+      'Native desktop music player for Windows, macOS & Linux—Local FLAC, Spotify, Apple Music, TIDAL, YouTube Music, SoundCloud & karaoke lyrics.',
     ogImage: '/og-mint.png',
-    ogImageAlt: 'Mint — Every platform, played natively. High-fidelity desktop music player with 32-bit DSP and karaoke lyrics.',
+    ogImageAlt: 'Mint — Every platform, played natively. High-fidelity desktop music player with 32-bit DSP, TIDAL, and karaoke lyrics.',
     changefreq: 'weekly',
     priority: '1.0',
     noscriptSummary:
-      'Mint is a native Windows 10/11 desktop music player powered by .NET 10 and ManagedBass 32-bit float audio, combining Local FLAC/ALAC, Spotify, Apple Music, YouTube Music, and SoundCloud into one queue with syllable-synced lyrics.',
+      'Mint is a native desktop music player for Windows, macOS, and Linux powered by .NET 10 and ManagedBass 32-bit float audio, combining Local FLAC/ALAC, Spotify, Apple Music, TIDAL, YouTube Music, and SoundCloud into one queue with syllable-synced lyrics.',
     schemas: [softwareApplicationSchema, websiteSchema],
   },
   '/features': {
@@ -102,9 +103,9 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
   },
   '/download': {
     path: '/download',
-    title: 'Download Mint for Windows, macOS and Linux',
+    title: 'Download Mint for Windows, macOS & Linux',
     description:
-      'Download Mint for Windows, macOS and Linux with the bundled .NET 10 ManagedBass audio engine and signed automatic updates. Verify the SHA-256 checksums and system requirements.',
+      'Download Mint for Windows, macOS, and Linux with the bundled .NET 10 ManagedBass audio engine and signed automatic updates. Verify SHA-256 checksums.',
     ogImage: '/og-download.png',
     ogImageAlt: 'Download Mint for Windows 10 & 11, macOS Apple Silicon, and Linux — free forever with zero ads.',
     changefreq: 'weekly',
@@ -117,7 +118,7 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     path: '/changelog',
     title: 'Changelog & Release Notes — Mint',
     description:
-      'Release history for Mint covering Mint Nova layout, Dynamic Floating Island, transparent miniplayers, ManagedBass DSP, and Windows DPAPI security hardening.',
+      'Release history for Mint covering Tauri shell, Listen Together, Mint Nova layout, Dynamic Floating Island, ManagedBass DSP, and DPAPI security hardening.',
     ogImage: '/og-changelog.png',
     ogImageAlt: 'Mint Changelog & Release Notes — latest updates across Tauri shell, ManagedBass DSP, and lyrics.',
     changefreq: 'weekly',
@@ -130,7 +131,7 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     path: '/support',
     title: 'Support & FAQ — Mint',
     description:
-      'Answers about native Spotify and Apple Music playback, bit-perfect WASAPI output, real-time karaoke lyrics sources, and Windows DPAPI privacy in Mint.',
+      'Answers about native Spotify, Apple Music, and TIDAL playback, bit-perfect WASAPI output, real-time karaoke lyrics sources, macOS/Linux previews, and DPAPI privacy.',
     ogImage: '/og-support.png',
     ogImageAlt: 'Mint Support & FAQ — native playback, bit-perfect WASAPI output, and 5-tier synchronized lyrics.',
     changefreq: 'monthly',
