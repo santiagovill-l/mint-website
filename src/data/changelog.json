@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.2.29",
+    "date": "2026-12-15",
+    "summary": "A hotfix for signing out: Spotify and TIDAL now really end their session when you sign out in Settings.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "No new features in this release."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Signing out of Spotify works again. \"Sign out Embed\" in Settings → Connections left Spotify's session in place, so Mint stayed signed in and kept playing full tracks. It now clears the session and the Embed goes back to previews.",
+          "Signing out of TIDAL clears its web session the same way."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "Sign-out removes the session cookies for real. Before this fix, the Spotify and TIDAL session cookies stayed in Mint's browser profile after you signed out."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.27",
     "date": "2026-12-11",
     "summary": "Mint gets a Spotlight search you can open from anywhere, Home mixes and artist sections open as full pages, and playlists with a typographic cover turn into an edge-to-edge poster.",
