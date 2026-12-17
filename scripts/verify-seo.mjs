@@ -61,6 +61,7 @@ assert.ok(sitemap.includes('/features') && sitemap.includes('/download'), 'sitem
 const robots = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robots.includes('Sitemap:'), 'robots.txt missing Sitemap directive');
 assert.ok(robots.includes('Disallow: /listen/'), 'robots.txt must disallow /listen/');
+assert.ok(/^Disallow: \/open$/m.test(robots), 'robots.txt must disallow /open');
 assert.ok(robots.includes('Disallow: /ingest/'), 'robots.txt must disallow /ingest/');
 assert.ok(!robots.includes('Disallow: /assets'), 'robots.txt must not block /assets');
 

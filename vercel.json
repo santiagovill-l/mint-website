@@ -18,6 +18,14 @@
     {
       "source": "/listen/:code",
       "destination": "/index.html"
+    },
+    {
+      "source": "/open",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/open/:path*",
+      "destination": "/index.html"
     }
   ],
   "headers": [

@@ -43,6 +43,13 @@ const router = createRouter({
       component: () => import('@/pages/ListenJoinPage.vue'),
     },
     {
+      // A song, album, artist or playlist shared from Mint: hands it to the app.
+      path: '/open/:link(.*)*',
+      alias: '/open',
+      name: 'open-link',
+      component: () => import('@/pages/OpenLinkPage.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },
