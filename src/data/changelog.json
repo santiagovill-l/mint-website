@@ -1,5 +1,37 @@
 [
   {
+    "version": "0.2.30",
+    "date": "2026-12-17",
+    "summary": "Share what you're listening to: song, album, artist and playlist links that open in Mint, shared playlists anyone can open, a live sound-wave meter for every source, and more reliable YouTube Music playback.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Share links. Copy a link to a song, album, artist or playlist from its menu. It opens the same page in Mint, and someone without Mint gets the download and the song on its own service. Pasting a link into any search box opens it.",
+          "Shared playlists. Share one of your Mint playlists with a link. When you edit the playlist, the link shows the change; stop sharing and the link stops working. Whoever opens it can play it or save a copy, and Mint finds each song on their connected services.",
+          "Live sound-wave meter for Spotify, Apple Music and TIDAL. The artist page wave, the miniplayer and the playing song's bars now move with the real spectrum of what's playing, not a simulated pulse.",
+          "Links in Discord. With \"Links to Mint\" on, the song, artist and cover in your Discord status can be clicked, and a \"Listen on Mint\" button appears.",
+          "Spotify links without an account. A pasted Spotify link opens even if you haven't signed in to Spotify."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "YouTube Music stops less often. Some songs played the first few seconds and then failed. Mint now detects that before playback, asks again with a fresh session and stops retrying when YouTube is limiting requests.",
+          "Spotify playlist imports finish. When Spotify limits requests, the import waits and tries again instead of leaving songs without a match. Songs that an earlier import already matched aren't looked up again.",
+          "Artist page layout and song rows are cleaner, with the actions unfolding on hover."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "Shared playlists are only readable with their link. Nobody can list them, and only the owner can change or delete one. A local file's path never leaves your computer: those songs are shared by title and artist.",
+          "Spectrum data from the protected-audio window is checked. The shell only passes on fields it expects, with bounded sizes."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.29",
     "date": "2026-12-15",
     "summary": "A hotfix for signing out: Spotify and TIDAL now really end their session when you sign out in Settings.",
