@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { PhArrowSquareOut, PhCheck, PhCopy, PhDisc, PhMagnifyingGlass, PhMicrophoneStage, PhMusicNote, PhPlaylist } from '@phosphor-icons/vue';
 import { mintLinkToOpenPath, serviceLinkToOpenPath } from '@/utils/links';
+import { isSharedPlaylistId, readSharedPlaylist, type SharedPlaylist } from '@/utils/sharedPlaylist';
 
 /**
  * Where a link shared from Mint lands: getmint.studio/open/<kind>/<provider>/<id>.
@@ -19,13 +20,15 @@ import { mintLinkToOpenPath, serviceLinkToOpenPath } from '@/utils/links';
  * link after /open/, or pasted into the box this page shows. It becomes the
  * Mint link for the same item (utils/links.ts).
  */
-type Kind = 'song' | 'album' | 'artist' | 'provider-playlist' | 'search';
+type Kind = 'song' | 'album' | 'artist' | 'provider-playlist' | 'shared-playlist' | 'search';
 
 const KINDS: Record<Kind, { label: string; segments: number }> = {
   song: { label: 'Song', segments: 2 },
   album: { label: 'Album', segments: 2 },
   artist: { label: 'Artist', segments: 2 },
   'provider-playlist': { label: 'Playlist', segments: 2 },
+  // A Mint playlist someone shared: its link id (utils/sharedPlaylist.ts).
+  'shared-playlist': { label: 'Mint playlist', segments: 1 },
   search: { label: 'Search', segments: 0 },
 };
 
@@ -85,17 +88,61 @@ const title = computed(() => {
   // From a service link the artist's name is not known yet, only its id.
   if (link.kind === 'artist') return link.id === link.query.get('id') ? '' : link.id;
   if (link.kind === 'search') return link.query.get('q') ?? '';
+  if (link.kind === 'shared-playlist') return shared.value?.name ?? '';
   return link.query.get('t') ?? '';
 });
 
-const subtitle = computed(() => parsed.value?.query.get('a') ?? '');
+/* ---- A shared Mint playlist: its copy is read and listed here. ---------- */
+
+/** The link id of a shared Mint playlist; its one segment. */
+const sharedId = computed(() => (parsed.value?.kind === 'shared-playlist' ? parsed.value.provider : null));
+const shared = ref<SharedPlaylist | null>(null);
+const sharedState = ref<'idle' | 'loading' | 'ready' | 'gone' | 'failed'>('idle');
+
+async function loadShared(id: string | null): Promise<void> {
+  shared.value = null;
+  if (!id) {
+    sharedState.value = 'idle';
+    return;
+  }
+  if (!isSharedPlaylistId(id)) {
+    sharedState.value = 'gone';
+    return;
+  }
+  sharedState.value = 'loading';
+  try {
+    const found = await readSharedPlaylist(id);
+    if (sharedId.value !== id) return;
+    shared.value = found;
+    sharedState.value = found ? 'ready' : 'gone';
+  } catch {
+    if (sharedId.value === id) sharedState.value = 'failed';
+  }
+}
+
+watch(sharedId, (id) => void loadShared(id), { immediate: true });
+
+function duration(ms: number | null): string {
+  if (!ms) return '';
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+const subtitle = computed(() => {
+  if (parsed.value?.kind !== 'shared-playlist') return parsed.value?.query.get('a') ?? '';
+  const list = shared.value;
+  if (!list) return '';
+  const count = `${list.tracks.length} ${list.tracks.length === 1 ? 'song' : 'songs'}`;
+  return list.owner ? `By @${list.owner} · ${count}` : count;
+});
 const providerName = computed(() => (parsed.value ? PROVIDERS[parsed.value.provider] ?? null : null));
 
 const icon = computed(() => {
   switch (parsed.value?.kind) {
     case 'album': return PhDisc;
     case 'artist': return PhMicrophoneStage;
-    case 'provider-playlist': return PhPlaylist;
+    case 'provider-playlist':
+    case 'shared-playlist': return PhPlaylist;
     case 'search': return PhMagnifyingGlass;
     default: return PhMusicNote;
   }
@@ -104,7 +151,7 @@ const icon = computed(() => {
 /** The same item on its own service, for someone without Mint. */
 const serviceUrl = computed<string | null>(() => {
   const link = parsed.value;
-  if (!link || link.kind === 'search') return null;
+  if (!link || link.kind === 'search' || link.kind === 'shared-playlist') return null;
   // An artist is addressed by name in Mint; its service id rides in `id`.
   const id = link.kind === 'artist' ? link.query.get('id') ?? '' : link.id;
   if (!PLAIN_ID.test(id)) return null;
@@ -203,7 +250,14 @@ watch(() => route.fullPath, load);
   <div class="mx-auto flex min-h-[70vh] max-w-[560px] flex-col justify-center px-5 py-20 sm:px-6">
     <div v-if="raw" class="clear-glass rounded-[24px] px-6 py-8 text-center sm:px-10 sm:py-10">
       <template v-if="parsed">
-        <component :is="icon" :size="32" class="mx-auto text-fg" aria-hidden="true" />
+        <img
+          v-if="shared?.artworkUrl"
+          :src="shared.artworkUrl"
+          alt=""
+          class="mx-auto size-36 rounded-xl object-cover shadow-lg"
+          referrerpolicy="no-referrer"
+        />
+        <component :is="icon" v-else :size="32" class="mx-auto text-fg" aria-hidden="true" />
         <p class="mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-subtle">
           {{ kindLabel }}<template v-if="providerName"> · {{ providerName }}</template>
         </p>
@@ -211,8 +265,16 @@ watch(() => route.fullPath, load);
           {{ title || 'Shared from Mint' }}
         </h1>
         <p v-if="subtitle" class="mt-2 text-base text-muted">{{ subtitle }}</p>
+        <p v-if="shared?.description" class="mt-2 text-sm text-subtle">{{ shared.description }}</p>
+        <p v-if="sharedState === 'loading'" class="mt-2 text-sm text-subtle" role="status">Loading the playlist…</p>
+        <p v-else-if="sharedState === 'gone'" class="mt-2 text-sm text-muted" role="status">
+          This playlist isn't shared anymore, or the link is wrong.
+        </p>
+        <p v-else-if="sharedState === 'failed'" class="mt-2 text-sm text-muted" role="status">
+          The playlist couldn't be loaded. Check your connection and reload the page.
+        </p>
 
-        <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <div v-if="sharedState !== 'gone'" class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <button
             type="button"
             class="rounded-full bg-btn-primary-bg px-6 py-2.5 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
@@ -228,7 +290,7 @@ watch(() => route.fullPath, load);
           </RouterLink>
         </div>
 
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        <div v-if="sharedState !== 'gone'" class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <button
             type="button"
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
@@ -249,9 +311,35 @@ watch(() => route.fullPath, load);
         </a>
         </div>
 
-        <p v-if="tried" class="mt-6 text-xs leading-relaxed text-subtle">
+        <p v-if="tried && sharedState !== 'gone'" class="mt-6 text-xs leading-relaxed text-subtle">
           Nothing happened? Install Mint, then open this link again.
         </p>
+
+        <ol v-if="shared?.tracks.length" class="mt-8 border-t border-border pt-4 text-left">
+          <li
+            v-for="(track, index) in shared.tracks"
+            :key="index"
+            class="flex items-center gap-3 rounded-lg px-2 py-1.5"
+          >
+            <span class="w-6 shrink-0 text-right text-xs tabular-nums text-subtle">{{ index + 1 }}</span>
+            <img
+              v-if="track.artworkUrl"
+              :src="track.artworkUrl"
+              alt=""
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              class="size-9 shrink-0 rounded-md object-cover"
+            />
+            <span v-else class="grid size-9 shrink-0 place-items-center rounded-md bg-border text-subtle">
+              <PhMusicNote :size="14" aria-hidden="true" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-medium text-fg">{{ track.title }}</span>
+              <span v-if="track.artist" class="block truncate text-xs text-muted">{{ track.artist }}</span>
+            </span>
+            <span class="shrink-0 text-xs tabular-nums text-subtle">{{ duration(track.durationMs) }}</span>
+          </li>
+        </ol>
       </template>
 
       <template v-else>
