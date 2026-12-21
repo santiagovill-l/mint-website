@@ -24,6 +24,8 @@ export interface SharedTrack {
 
 export interface SharedPlaylist {
   name: string;
+  /** For a Mint playlist: the service it was converted from, if any. */
+  sourceProvider?: string | null;
   description: string | null;
   owner: string | null;
   artworkUrl: string | null;
@@ -51,19 +53,18 @@ function image(value: unknown): string | null {
   }
 }
 
-/** Reads the playlist; null when the link opens nothing (anymore). */
-export async function readSharedPlaylist(id: string): Promise<SharedPlaylist | null> {
-  if (!UUID.test(id)) return null;
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_shared_playlist`, {
+async function rpc(name: string, id: string): Promise<Record<string, unknown> | null> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_id: id }),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const raw = (await response.json()) as Record<string, unknown> | null;
-  const name = raw ? text(raw.name, 200) : null;
-  if (!raw || !name) return null;
-  const tracks = (Array.isArray(raw.items) ? raw.items : [])
+  return (await response.json()) as Record<string, unknown> | null;
+}
+
+function tracksOf(raw: Record<string, unknown>): SharedTrack[] {
+  return (Array.isArray(raw.items) ? raw.items : [])
     .map((value): SharedTrack | null => {
       if (!value || typeof value !== 'object') return null;
       const entry = value as Record<string, unknown>;
@@ -78,11 +79,69 @@ export async function readSharedPlaylist(id: string): Promise<SharedPlaylist | n
       };
     })
     .filter((track): track is SharedTrack => track !== null);
+}
+
+/** Reads the playlist; null when the link opens nothing (anymore). */
+export async function readSharedPlaylist(id: string): Promise<SharedPlaylist | null> {
+  if (!UUID.test(id)) return null;
+  const raw = await rpc('get_shared_playlist', id);
+  const name = raw ? text(raw.name, 200) : null;
+  if (!raw || !name) return null;
+  const tracks = tracksOf(raw);
   return {
     name,
     description: text(raw.description, 1000),
     owner: text(raw.owner, 64),
     artworkUrl: image(raw.artworkUrl) ?? tracks.find((track) => track.artworkUrl)?.artworkUrl ?? null,
+    tracks,
+  };
+}
+
+/* ---- A Mint playlist from someone's account ------------------------------
+ * getmint.studio/open/mint-playlist/<id>: a playlist its owner made public or
+ * shareable by link. Unlike a shared copy it is read live from the owner's
+ * account (`get_public_playlist`), so it always shows the playlist as it is.
+ * A private or deleted playlist reads as null. The app's side is
+ * web/src/playlists/mintPlaylists.ts.
+ */
+
+const ARTWORK_BUCKET = 'playlist-artwork';
+/** A cover path in the bucket: <owner uuid>/<name>.<ext>. */
+const ARTWORK_PATH = /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,200}$/i;
+
+/** A short-lived link to the playlist's own cover; null when there is none. */
+async function signedCover(path: string | null): Promise<string | null> {
+  if (!path || !ARTWORK_PATH.test(path)) return null;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${ARTWORK_BUCKET}/${path}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 3600 }),
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { signedURL?: string; signedUrl?: string };
+    const relative = body.signedURL ?? body.signedUrl;
+    return relative ? image(relative.startsWith('http') ? relative : `${SUPABASE_URL}/storage/v1${relative}`) : null;
+  } catch {
+    // Without its cover the playlist shows its first track's artwork.
+    return null;
+  }
+}
+
+/** Reads a public or link Mint playlist; null when it is private or gone. */
+export async function readMintPlaylist(id: string): Promise<SharedPlaylist | null> {
+  if (!UUID.test(id)) return null;
+  const raw = await rpc('get_public_playlist', id);
+  const name = raw ? text(raw.title, 200) : null;
+  if (!raw || !name) return null;
+  const tracks = tracksOf(raw);
+  const cover = await signedCover(text(raw.artworkPath, 300));
+  return {
+    name,
+    sourceProvider: text(raw.externalProvider, 32),
+    description: text(raw.description, 1000),
+    owner: text(raw.owner, 64),
+    artworkUrl: cover ?? tracks.find((track) => track.artworkUrl)?.artworkUrl ?? null,
     tracks,
   };
 }

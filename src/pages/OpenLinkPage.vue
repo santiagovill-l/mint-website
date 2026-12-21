@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { PhArrowSquareOut, PhCheck, PhCopy, PhDisc, PhMagnifyingGlass, PhMicrophoneStage, PhMusicNote, PhPlaylist } from '@phosphor-icons/vue';
 import { mintLinkToOpenPath, serviceLinkToOpenPath } from '@/utils/links';
-import { isSharedPlaylistId, readSharedPlaylist, type SharedPlaylist } from '@/utils/sharedPlaylist';
+import { isSharedPlaylistId, readMintPlaylist, readSharedPlaylist, type SharedPlaylist } from '@/utils/sharedPlaylist';
 
 /**
  * Where a link shared from Mint lands: getmint.studio/open/<kind>/<provider>/<id>.
@@ -20,7 +20,7 @@ import { isSharedPlaylistId, readSharedPlaylist, type SharedPlaylist } from '@/u
  * link after /open/, or pasted into the box this page shows. It becomes the
  * Mint link for the same item (utils/links.ts).
  */
-type Kind = 'song' | 'album' | 'artist' | 'provider-playlist' | 'shared-playlist' | 'search';
+type Kind = 'song' | 'album' | 'artist' | 'provider-playlist' | 'shared-playlist' | 'mint-playlist' | 'search';
 
 const KINDS: Record<Kind, { label: string; segments: number }> = {
   song: { label: 'Song', segments: 2 },
@@ -29,6 +29,8 @@ const KINDS: Record<Kind, { label: string; segments: number }> = {
   'provider-playlist': { label: 'Playlist', segments: 2 },
   // A Mint playlist someone shared: its link id (utils/sharedPlaylist.ts).
   'shared-playlist': { label: 'Mint playlist', segments: 1 },
+  // A public or link playlist in someone's Mint account: its id there.
+  'mint-playlist': { label: 'Mint playlist', segments: 1 },
   search: { label: 'Search', segments: 0 },
 };
 
@@ -88,35 +90,41 @@ const title = computed(() => {
   // From a service link the artist's name is not known yet, only its id.
   if (link.kind === 'artist') return link.id === link.query.get('id') ? '' : link.id;
   if (link.kind === 'search') return link.query.get('q') ?? '';
-  if (link.kind === 'shared-playlist') return shared.value?.name ?? '';
+  if (isMintList(link.kind)) return shared.value?.name ?? '';
   return link.query.get('t') ?? '';
 });
 
 /* ---- A shared Mint playlist: its copy is read and listed here. ---------- */
 
-/** The link id of a shared Mint playlist; its one segment. */
-const sharedId = computed(() => (parsed.value?.kind === 'shared-playlist' ? parsed.value.provider : null));
+/** Both kinds of Mint playlist link are read and listed on this page. */
+function isMintList(kind: Kind | undefined): kind is 'shared-playlist' | 'mint-playlist' {
+  return kind === 'shared-playlist' || kind === 'mint-playlist';
+}
+
+/** The id of a Mint playlist link (its one segment), with which reader to use. */
+const sharedId = computed(() => (parsed.value && isMintList(parsed.value.kind) ? `${parsed.value.kind}:${parsed.value.provider}` : null));
 const shared = ref<SharedPlaylist | null>(null);
 const sharedState = ref<'idle' | 'loading' | 'ready' | 'gone' | 'failed'>('idle');
 
-async function loadShared(id: string | null): Promise<void> {
+async function loadShared(key: string | null): Promise<void> {
   shared.value = null;
-  if (!id) {
+  if (!key) {
     sharedState.value = 'idle';
     return;
   }
+  const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
   if (!isSharedPlaylistId(id)) {
     sharedState.value = 'gone';
     return;
   }
   sharedState.value = 'loading';
   try {
-    const found = await readSharedPlaylist(id);
-    if (sharedId.value !== id) return;
+    const found = kind === 'mint-playlist' ? await readMintPlaylist(id) : await readSharedPlaylist(id);
+    if (sharedId.value !== key) return;
     shared.value = found;
     sharedState.value = found ? 'ready' : 'gone';
   } catch {
-    if (sharedId.value === id) sharedState.value = 'failed';
+    if (sharedId.value === key) sharedState.value = 'failed';
   }
 }
 
@@ -129,11 +137,13 @@ function duration(ms: number | null): string {
 }
 
 const subtitle = computed(() => {
-  if (parsed.value?.kind !== 'shared-playlist') return parsed.value?.query.get('a') ?? '';
+  if (!isMintList(parsed.value?.kind)) return parsed.value?.query.get('a') ?? '';
   const list = shared.value;
   if (!list) return '';
   const count = `${list.tracks.length} ${list.tracks.length === 1 ? 'song' : 'songs'}`;
-  return list.owner ? `By @${list.owner} · ${count}` : count;
+  const from = list.sourceProvider ? PROVIDERS[list.sourceProvider] : null;
+  const parts = [list.owner ? `By @${list.owner}` : null, count, from ? `From ${from}` : null];
+  return parts.filter(Boolean).join(' · ');
 });
 const providerName = computed(() => (parsed.value ? PROVIDERS[parsed.value.provider] ?? null : null));
 
@@ -142,7 +152,8 @@ const icon = computed(() => {
     case 'album': return PhDisc;
     case 'artist': return PhMicrophoneStage;
     case 'provider-playlist':
-    case 'shared-playlist': return PhPlaylist;
+    case 'shared-playlist':
+    case 'mint-playlist': return PhPlaylist;
     case 'search': return PhMagnifyingGlass;
     default: return PhMusicNote;
   }
@@ -151,7 +162,7 @@ const icon = computed(() => {
 /** The same item on its own service, for someone without Mint. */
 const serviceUrl = computed<string | null>(() => {
   const link = parsed.value;
-  if (!link || link.kind === 'search' || link.kind === 'shared-playlist') return null;
+  if (!link || link.kind === 'search' || isMintList(link.kind)) return null;
   // An artist is addressed by name in Mint; its service id rides in `id`.
   const id = link.kind === 'artist' ? link.query.get('id') ?? '' : link.id;
   if (!PLAIN_ID.test(id)) return null;
@@ -268,7 +279,7 @@ watch(() => route.fullPath, load);
         <p v-if="shared?.description" class="mt-2 text-sm text-subtle">{{ shared.description }}</p>
         <p v-if="sharedState === 'loading'" class="mt-2 text-sm text-subtle" role="status">Loading the playlist…</p>
         <p v-else-if="sharedState === 'gone'" class="mt-2 text-sm text-muted" role="status">
-          This playlist isn't shared anymore, or the link is wrong.
+          This playlist is private or isn't shared anymore, or the link is wrong.
         </p>
         <p v-else-if="sharedState === 'failed'" class="mt-2 text-sm text-muted" role="status">
           The playlist couldn't be loaded. Check your connection and reload the page.
