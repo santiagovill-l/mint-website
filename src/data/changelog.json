@@ -1,5 +1,40 @@
 [
   {
+    "version": "0.2.31",
+    "date": "2026-12-21",
+    "summary": "Your playlists now live in your Mint account: they follow you to every computer, and each one can be private, shared by link or public in Mint search. Playlists from Spotify and other services can become Mint playlists, Spotify playlists open even without the Web API connection, and you can send a problem report straight from Settings.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Playlists in your account. Mint playlists are saved to your Mint account and appear on every computer you sign in to. When the same playlist is edited on two computers, the newest edit wins, and deleting it on one removes it everywhere.",
+          "Privacy per playlist. Each playlist is Private (only you), Link (anyone with the link can open it) or Public (anyone can also find it in Mint search). A public playlist stays public even if your profile is private.",
+          "Public playlists in search. Mint search now finds public playlists from other listeners. Open one to play it or save a copy to your playlists.",
+          "Turn a service playlist into a Mint playlist. Save a Spotify, Apple Music or other service playlist as a Mint playlist. Doing it again refreshes the same Mint playlist instead of making a copy.",
+          "Redesigned Playlists page. Most listened, recently updated, filters for Mint and smart playlists, and a card to create one.",
+          "Report a problem. Settings → Diagnostics shows the playback log and can send it to Mint's developers with a note on what happened. You can also just copy it.",
+          "Updates per system. From this version on, Windows, macOS and Linux can each get updates on their own schedule."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Spotify playlists open without the Web API connection. Signed in only to the player, or not at all, Mint reads the playlist like Spotify's web player does, with every song, its album and cover. Spotify's own editorial playlists, which the Web API no longer serves to apps, open too.",
+          "Long playlists with podcast episodes no longer stop loading partway through.",
+          "Shelves on Home and artist pages scroll with buttons."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "Playlist covers are only readable when the playlist is shared. The check for a public or link playlist runs on the server and reveals nothing else.",
+          "Problem reports are write-only. Only the developers can read them; no one, the sender included, can list, change or delete a report, and the server limits their size and how many can be sent per hour.",
+          "Tighter database permissions on the shared artist catalog and profile functions."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.30",
     "date": "2026-12-17",
     "summary": "Share what you're listening to: song, album, artist and playlist links that open in Mint, shared playlists anyone can open, a live sound-wave meter for every source, and more reliable YouTube Music playback.",
