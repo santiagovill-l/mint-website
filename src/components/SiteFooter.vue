@@ -7,6 +7,7 @@ import {
 } from '@phosphor-icons/vue';
 import MintMark from './MintMark.vue';
 import { SITE_CONFIG } from '@/config/site';
+import { reducedMotion, setReducedMotion } from '@/utils/motionPreference';
 import { trackOutboundLink } from '@/utils/posthog';
 
 const socials = [
@@ -123,7 +124,16 @@ const socials = [
     <div
       class="clear-divider mt-10 flex flex-col items-start justify-between gap-4 border-t pt-6 text-xs text-subtle sm:flex-row sm:items-center"
     >
-      <p>© {{ new Date().getFullYear() }} Mint. All rights reserved.</p>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p>© {{ new Date().getFullYear() }} Mint. All rights reserved.</p>
+        <button
+          type="button"
+          class="underline-offset-2 transition-colors hover:text-fg hover:underline"
+          @click="setReducedMotion(!reducedMotion)"
+        >
+          {{ reducedMotion ? 'Turn animations on' : 'Reduce animations' }}
+        </button>
+      </div>
       <div class="flex items-center gap-2">
         <a
           v-for="social in socials"

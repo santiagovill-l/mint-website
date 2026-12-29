@@ -10,7 +10,9 @@ export interface AmbientInitResult {
 
 const SCENE_RES = 256;
 const BLUR_RES = 128;
-const OUTPUT_RES = 512;
+/** The canvas is stretched over the whole window: at 512 a still frame looks coarse. */
+const OUTPUT_RES = 1024;
+const SOFTWARE_OUTPUT_RES = 512;
 const ANIMATION_FRAMERATE = 60;
 const ROTATION_DIRECTION = 0.001;
 const TRANSITION_MS = 650;
@@ -300,8 +302,8 @@ void main() {
   vec2 bloomUV1 = rotateUV(scaleUV(v_uv, zoom * 1.08, center), rot * 1.9, center);
   vec2 bloomUV2 = rotateUV(scaleUV(v_uv, zoom * 1.16, center), -rot * 1.5, center);
 
-  vec3 s1 = texture(u_source, bloomUV1).rgb;
-  vec3 s2 = texture(u_source, bloomUV2).rgb;
+  vec3 s1 = sampleBicubic(u_source, bloomUV1, u_sourceSize);
+  vec3 s2 = sampleBicubic(u_source, bloomUV2, u_sourceSize);
 
   vec3 bloom1 = max(vec3(0.0), s1 - 0.32);
   vec3 rawBloom2 = max(vec3(0.0), s2 - 0.32);
@@ -411,6 +413,7 @@ export class AmbientWebGLRenderer {
   private hasArtwork = false;
   private floatFboSupported = false;
   private gpuTier: AmbientGpuTier = 'hardware';
+  private outputRes = OUTPUT_RES;
 
   // Scene program uniforms
   private uCurrArtLoc: WebGLUniformLocation | null = null;
@@ -509,6 +512,11 @@ export class AmbientWebGLRenderer {
     this.gl = context;
 
     this.gpuTier = this.detectGpuTier(context);
+    if (this.gpuTier === 'software') {
+      this.outputRes = SOFTWARE_OUTPUT_RES;
+      this.canvas.width = this.outputRes;
+      this.canvas.height = this.outputRes;
+    }
     const hasFloatExt = Boolean(
       context.getExtension('EXT_color_buffer_float') ||
         context.getExtension('EXT_color_buffer_half_float'),
@@ -1169,7 +1177,7 @@ export class AmbientWebGLRenderer {
 
     // Pass 5: C2 Cubic B-Spline upscale + breathing zoom + counter-rotating bloom + IGN dither (512x512)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, OUTPUT_RES, OUTPUT_RES);
+    gl.viewport(0, 0, this.outputRes, this.outputRes);
     gl.useProgram(this.finalProgram);
     gl.bindTexture(gl.TEXTURE_2D, this.fboBlurA.tex);
     gl.uniform1f(this.uFinalBreathingLoc, this.breathingScale);

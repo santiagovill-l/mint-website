@@ -52,9 +52,7 @@ const currentRoute = useRoute();
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-unfold {
-    animation: none;
-  }
+:root[data-motion='reduced'] .page-unfold {
+  animation: none;
 }
 </style>

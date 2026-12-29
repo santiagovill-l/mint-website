@@ -21,6 +21,7 @@ import {
   PhX,
 } from '@phosphor-icons/vue';
 import { MINT_TRACKS, useAmbientArt, type MintTrack } from '@/composables/useAmbientArt';
+import { reducedMotion } from '@/utils/motionPreference';
 import { useSyncedLyrics } from '@/composables/useSyncedLyrics';
 
 /**
@@ -46,15 +47,10 @@ const { setActiveTrack } = useAmbientArt();
 const currentTrack = computed<MintTrack>(() => props.track);
 const { lines: syncedLyrics } = useSyncedLyrics(currentTrack);
 
-const prefersReducedMotion =
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 const animatedVideoRef = ref<HTMLVideoElement | null>(null);
 const videoReady = ref(false);
 const activeAnimatedArtworkUrl = computed(() =>
-  prefersReducedMotion ? null : (currentTrack.value.animatedArtworkUrl ?? null),
+  reducedMotion.value ? null : (currentTrack.value.animatedArtworkUrl ?? null),
 );
 
 function syncAnimatedVideoPlayback(): void {

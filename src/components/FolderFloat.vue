@@ -463,17 +463,15 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .folder-float__front,
-  .folder-float__paper,
-  .folder-float__item {
-    transition: opacity 200ms ease;
-  }
-  .folder-float[data-open] .folder-float__front {
-    transform: perspective(600px) rotateX(calc(var(--ff-rest) * -1));
-  }
-  .folder-float[data-open] .folder-float__drift {
-    animation: none;
-  }
+:root[data-motion='reduced'] .folder-float__front,
+:root[data-motion='reduced'] .folder-float__paper,
+:root[data-motion='reduced'] .folder-float__item {
+  transition: opacity 200ms ease;
+}
+:root[data-motion='reduced'] .folder-float[data-open] .folder-float__front {
+  transform: perspective(600px) rotateX(calc(var(--ff-rest) * -1));
+}
+:root[data-motion='reduced'] .folder-float[data-open] .folder-float__drift {
+  animation: none;
 }
 </style>

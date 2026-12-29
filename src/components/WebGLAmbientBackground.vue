@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { isWebGL2Available } from '@/utils/webgl';
 import { getBrowserPerfProfile, setDetectedGpuTier } from '@/utils/perf';
 import { useAmbientArt } from '@/composables/useAmbientArt';
+import { reducedMotion } from '@/utils/motionPreference';
 import { AmbientWebGLRenderer } from '@/utils/ambientWebGLRenderer';
 import type { WorkerInboundMessage, WorkerOutboundMessage } from '@/workers/ambientWebGL.worker';
 
@@ -10,7 +11,7 @@ import type { WorkerInboundMessage, WorkerOutboundMessage } from '@/workers/ambi
  * Multi-pass WebGL2 ambient shader for the Mint website:
  * - OffscreenCanvas + dedicated Web Worker (60fps off main thread) with main-thread fallback
  * - Continuous MIRRORED_REPEAT wrapping + full-bleed base layer
- * - 256x256 scene -> 128x128 2-pass separable Gaussian blur -> 512x512 C2 Cubic B-Spline upscale
+ * - 256x256 scene -> 128x128 2-pass separable Gaussian blur -> 1024x1024 (512x512 without a GPU) C2 Cubic B-Spline upscale
  * - Post-blur counter-rotating bloom + RGBA16F intermediate FBOs (RGBA8 fallback)
  * - Animated triangular IGN dither + BPM-synced motion
  */
@@ -24,8 +25,6 @@ const webGlReady = ref(isWebGL2Available());
 
 let worker: Worker | null = null;
 let mainRenderer: AmbientWebGLRenderer | null = null;
-let reducedMotion = false;
-let motionQuery: MediaQueryList | null = null;
 let loadSeq = 0;
 let disposed = false;
 
@@ -110,7 +109,7 @@ function initMainThreadFallback(): void {
   renderer.setKeyHsl(activeKeyHsl.value);
   renderer.setBpm(activeBpm.value);
   renderer.setMotionStyle(activeMotionStyle.value, true);
-  renderer.setReducedMotion(reducedMotion);
+  renderer.setReducedMotion(reducedMotion.value);
   renderer.setPaused(document.hidden);
   renderer.start();
 
@@ -174,7 +173,7 @@ function initWorkerRenderer(): boolean {
       keyHsl: [activeKeyHsl.value[0], activeKeyHsl.value[1], activeKeyHsl.value[2]],
       motionStyle: activeMotionStyle.value,
       bpm: activeBpm.value,
-      reducedMotion,
+      reducedMotion: reducedMotion.value,
       targetFps: 60,
     },
     [offscreen],
@@ -192,14 +191,13 @@ function onVisibility(): void {
   }
 }
 
-function onMotionChange(e: MediaQueryListEvent): void {
-  reducedMotion = e.matches;
+watch(reducedMotion, (reduced) => {
   if (worker) {
-    postToWorker({ type: 'reducedMotion', reduced: reducedMotion });
+    postToWorker({ type: 'reducedMotion', reduced });
   } else if (mainRenderer) {
-    mainRenderer.setReducedMotion(reducedMotion);
+    mainRenderer.setReducedMotion(reduced);
   }
-}
+});
 
 watch(activeArtworkUrl, (src) => {
   if (worker) {
@@ -234,9 +232,6 @@ watch(activeMotionStyle, (style) => {
 });
 
 onMounted(() => {
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  reducedMotion = motionQuery.matches;
-  motionQuery.addEventListener('change', onMotionChange);
   document.addEventListener('visibilitychange', onVisibility);
 
   if (!webGlReady.value) return;
@@ -250,8 +245,6 @@ onBeforeUnmount(() => {
   disposed = true;
   loadSeq += 1;
   document.removeEventListener('visibilitychange', onVisibility);
-  motionQuery?.removeEventListener('change', onMotionChange);
-  motionQuery = null;
   teardownWorker();
   teardownMainRenderer();
 });

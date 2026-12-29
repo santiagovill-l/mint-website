@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reducedMotion } from '@/utils/motionPreference';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { PhMusicNotes } from '@phosphor-icons/vue';
 import GlassSelect from '@/components/GlassSelect.vue';
@@ -164,8 +165,6 @@ const rootRef = ref<HTMLElement | null>(null);
 let engine: WebsiteLyricEngine | null = null;
 let rafId = 0;
 let lastTs = 0;
-let reducedMotion = false;
-let motionQuery: MediaQueryList | null = null;
 
 function disposeEngine(): void {
   if (rafId !== 0) {
@@ -185,11 +184,11 @@ function mountEngine(): void {
   if (!host || lines.value.length === 0) return;
 
   engine = new WebsiteLyricEngine({
-    style: reducedMotion ? 'reduced' : animationStyle.value,
+    style: reducedMotion.value ? 'reduced' : animationStyle.value,
     timingMode: timingMode.value,
     alignPosition: surfaceMode.value === 'immersive' ? 0.44 : 0.34,
     hideCompleted: hideCompleted.value,
-    reducedMotion,
+    reducedMotion: reducedMotion.value,
     onSeek: (ms) => {
       seekTo(ms);
       following.value = true;
@@ -239,25 +238,17 @@ watch(isPlaying, (playing) => {
   engine?.syncTime(positionMs.value, playing, true);
 });
 
-function onMotionChange(ev: MediaQueryListEvent): void {
-  reducedMotion = ev.matches;
+watch(reducedMotion, () => {
   void nextTick(mountEngine);
-}
+});
 
 onMounted(() => {
   acquirePlaybackClock();
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMotion = motionQuery.matches;
-    motionQuery.addEventListener('change', onMotionChange);
-  }
   void nextTick(mountEngine);
 });
 
 onBeforeUnmount(() => {
   releasePlaybackClock();
-  motionQuery?.removeEventListener('change', onMotionChange);
-  motionQuery = null;
   disposeEngine();
 });
 </script>

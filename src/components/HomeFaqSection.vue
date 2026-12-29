@@ -118,9 +118,7 @@ function toggle(id: string): void {
   opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .faq-collapse {
-    transition: none;
-  }
+:root[data-motion='reduced'] .faq-collapse {
+  transition: none;
 }
 </style>

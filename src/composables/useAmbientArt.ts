@@ -1,4 +1,5 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { reducedMotion } from '@/utils/motionPreference';
 
 export type WebGLMotionStyle = 'mint' | 'aurora' | 'orbit' | 'pulse' | 'prism';
 
@@ -118,12 +119,10 @@ const activeArtworkUrl = ref<string>(MINT_TRACKS[0]!.artworkUrl);
 const activeKeyHsl = ref<[number, number, number]>(MINT_TRACKS[0]!.keyHsl);
 const activeMotionStyle = ref<WebGLMotionStyle>('mint');
 
-const prefersReducedMotion =
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const isPlaying = ref<boolean>(!prefersReducedMotion);
+const isPlaying = ref<boolean>(!reducedMotion.value);
+watch(reducedMotion, (reduced) => {
+  isPlaying.value = !reduced;
+});
 const positionMs = ref<number>(MINT_TRACKS[0]!.defaultPositionMs);
 const isScrubbing = ref<boolean>(false);
 

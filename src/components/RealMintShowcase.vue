@@ -206,19 +206,17 @@ onMounted(() => {
   filter: blur(8px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .showcase-next-enter-active,
-  .showcase-next-leave-active,
-  .showcase-prev-enter-active,
-  .showcase-prev-leave-active {
-    transition: opacity 120ms linear;
-  }
-  .showcase-next-enter-from,
-  .showcase-next-leave-to,
-  .showcase-prev-enter-from,
-  .showcase-prev-leave-to {
-    transform: none;
-    filter: none;
-  }
+:root[data-motion='reduced'] .showcase-next-enter-active,
+:root[data-motion='reduced'] .showcase-next-leave-active,
+:root[data-motion='reduced'] .showcase-prev-enter-active,
+:root[data-motion='reduced'] .showcase-prev-leave-active {
+  transition: opacity 120ms linear;
+}
+:root[data-motion='reduced'] .showcase-next-enter-from,
+:root[data-motion='reduced'] .showcase-next-leave-to,
+:root[data-motion='reduced'] .showcase-prev-enter-from,
+:root[data-motion='reduced'] .showcase-prev-leave-to {
+  transform: none;
+  filter: none;
 }
 </style>

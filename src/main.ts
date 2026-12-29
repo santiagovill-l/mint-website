@@ -3,6 +3,7 @@ import App from './App.vue';
 import router from './router';
 import { initBrowserPerfProfile } from './utils/perf';
 import { capturePostHogException, initPostHog } from './utils/posthog';
+import './utils/motionPreference';
 import './styles/main.css';
 
 initBrowserPerfProfile();

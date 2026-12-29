@@ -606,9 +606,7 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .eq-mini-bar {
-    animation: none;
-  }
+:root[data-motion='reduced'] .eq-mini-bar {
+  animation: none;
 }
 </style>
