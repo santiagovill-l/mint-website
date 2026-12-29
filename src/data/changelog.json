@@ -1,5 +1,45 @@
 [
   {
+    "version": "0.2.37",
+    "date": "2026-12-29",
+    "summary": "Mint keeps its animations when Windows turns them off, Listen Together finds each song on your own platform, and the floating Island no longer covers the header buttons.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Animations setting. Mint now plays its animations and smooth scrolling even when Windows has them turned off, as performance-tuned setups like AtlasOS do. It is on by default; turn it off in Settings → Appearance to follow Windows again.",
+          "Listen Together across platforms. When the host plays a song from a service you do not use, Mint looks for the same song on yours and plays it from there. If that copy does not start, it tries the next service. The room tells you where you are listening from.",
+          "Listen Together adapts to the window. The room rearranges itself in every layout and at every size, with the queue open or closed.",
+          "Floating Island: playlists. The search in the desktop island has a row of your playlists, from Mint and from your services. One click plays one.",
+          "Floating Island: settings on its gear. Change its design, color, position and behavior without opening Mint.",
+          "Floating Island: new motion. Apple Dynamic Island stretches and springs like the original. Editorial Studio opens like a page, with a plain play button.",
+          "Floating Island: a real spectrum. At rest, the compact island shows five bars measured from the music itself, from bass to treble. The play button appears under the pointer.",
+          "Mint Nova: how its player shrinks. Settings → Player lets you leave the island inside the app as the artwork, as artwork and title, or always open. It also works for the Floating Island Player in Calico.",
+          "Settings for your player. Settings → Player shows only what applies to the player you use. The Mint Nova position slider is gone: the island stays in the header, where it makes room for the buttons beside it. The desktop Floating Island keeps its own page.",
+          "Search: buttons on every song. Favorite, add to queue and more options appear on the row under the pointer, as on artist pages.",
+          "A clean opening. Mint draws its logo while it gets ready and shows the app once the sidebar, the player, Home and its covers are in place."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Floating Island at the bottom. Choosing a bottom position now works with auto-hide too: the island hides downwards. Left and right positions no longer jump when it changes size.",
+          "Settings opens frosted. The app behind it is blurred from the first moment instead of showing through sharp.",
+          "Floating Island without flicker. Its window no longer resizes when the island opens or shrinks, the artwork and title travel to their new place, and panels open beside the capsule without touching it. Its timeline moves steadily. Changing its design or color turns one look into the other.",
+          "Floating Island color. \"Match system\" follows the light or dark mode of Windows.",
+          "Floating Island controls. Its artwork opens the immersive player, and settings that did nothing are gone.",
+          "Welcome screen. The video always plays, and the startup song is heard again on systems with Windows animations turned off.",
+          "Floating Island in Nova. It no longer overlaps the header buttons in smaller windows or with the queue open: it moves to the free space and hides controls in steps when there is not enough room.",
+          "Settings. Changing section is softer. Its pages have less text.",
+          "Shelves. The left and right arrows, and scrolling, move more smoothly."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
     "version": "0.2.36",
     "date": "2026-12-24",
     "summary": "Mint uses less memory over long sessions, changes output device while music plays, and gets a wider sound for speakers.",
