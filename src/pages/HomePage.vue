@@ -78,7 +78,7 @@ const privacyGuarantees = [
 
       <p class="mt-4 font-mono text-[11px] tabular-nums text-subtle">
         <template v-if="matched">
-          v{{ SITE_CONFIG.version }} · {{ primary.size }} ·
+          v{{ primary.version }} · {{ primary.size }} ·
           <RouterLink to="/download" class="underline-offset-2 transition-colors hover:text-fg hover:underline">
             Other platforms
           </RouterLink>
@@ -162,7 +162,7 @@ const privacyGuarantees = [
                 @click="trackCtaClicked('download_closing', 'home_closing', '/download')"
               >
                 <PhDownloadSimple :size="16" weight="bold" />
-                <span>Download Mint {{ SITE_CONFIG.version }}</span>
+                <span>Download Mint {{ primary.version }}</span>
               </RouterLink>
 
               <RouterLink

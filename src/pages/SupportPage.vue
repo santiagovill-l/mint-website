@@ -39,7 +39,7 @@ const faqs: FaqItem[] = [
     id: 'platforms',
     question: 'Where is Mint available? Are mobile versions coming?',
     answer:
-      `Mint ${SITE_CONFIG.version} is available on desktop for Windows 10 & 11 (x64), macOS 12+ (Apple Silicon), and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build; macOS and Linux ship as previews where local files, YouTube Music, and SoundCloud work natively (while Spotify’s in-app player, full Apple Music playback, and TIDAL await Widevine support). Mobile apps for iOS and Android are already in development.`,
+      `Mint is available on desktop for Windows 10 & 11 (x64), macOS 12+ (Apple Silicon), and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build; macOS and Linux ship as previews where local files, YouTube Music, and SoundCloud work natively (while Spotify’s in-app player, full Apple Music playback, and TIDAL await Widevine support). Mobile apps for iOS and Android are already in development.`,
   },
   {
     id: 'updates',

@@ -1,5 +1,127 @@
 [
   {
+    "version": "0.2.36",
+    "date": "2026-12-24",
+    "summary": "Mint uses less memory over long sessions, changes output device while music plays, and gets a wider sound for speakers.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Spatial sound for speakers. A new mode in Settings → Audio widens the stage for two speakers in front of you, with its own strength control. It is not for headphones: the binaural mode is still there for those.",
+          "Change the output device without stopping. The music moves to the device you choose while it plays. Mint also recognises that device the next time it starts, and uses the system default if it is unplugged.",
+          "Spotify and Apple Music on the chosen device. Choosing an output device now also routes streaming services through Mint. This is still experimental.",
+          "Redesigned Favorites. A new page with filters by platform, more ways to sort, search, and selection of several songs at once. Mint playlists get the multiple selection too.",
+          "Fuller artist pages. Up to 50 top songs per platform, most played first and without repeats.",
+          "Fuller mixes on Home, closer to 50 songs each, and a page of its own for recently played and for recommended songs and albums.",
+          "Animated artwork settings. Turn animated covers on or off and choose the video quality of artist banners, from 720p to 4K."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Memory that kept growing. Pages you had already closed could stay in memory, with their covers. They are now released.",
+          "Artist photos. Each artist shows the same photo everywhere, never an album cover in its place, and photos stay on your computer so they appear sooner. Discord uses the artist's photo too.",
+          "Artists with a comma or \"&\" in their name, such as \"Tyler, The Creator\", are no longer split in two.",
+          "YouTube Music songs fill in a missing artist, album or cover when they play.",
+          "Covers that fail to load are requested again instead of staying broken.",
+          "Lyrics. A line no longer stays lit once the next one has started.",
+          "Floating Island no longer jumps sideways when it changes size."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "version": "0.2.35",
+    "date": "2026-12-22",
+    "summary": "The sound-wave bars now follow the whole song at any volume, in Mint and in OBS.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Several Now Playing links. In Stems you can make up to eight more links, each with its own name and design. The link you already use in OBS stays the same."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "All four bars move at a low volume. With Spotify and Apple Music the bars were measured after the volume, so at a low volume only the two bass bars moved. The sound itself does not change.",
+          "The bars in OBS keep Mint's pace. They update about 30 times per second, like the ones in the player. OBS receives four levels directly from Mint on the same computer, never audio, and only while its switch is on."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "version": "0.2.34",
+    "date": "2026-12-22",
+    "summary": "The platform selector is back on artist profiles.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Platform selector on artist profiles. Version 0.2.33 removed it by mistake. An artist still has a single profile, and inside it you choose the platform again: All platforms, or only the songs and albums of one of them.",
+          "Search is unchanged. The sidebar search and the floating search keep showing one result per artist, with no service icon."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "version": "0.2.33",
+    "date": "2026-12-22",
+    "summary": "A quick fix for Windows: YouTube Music plays again, and every artist has a single profile.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Live bars in OBS. With the Sleeve card from Stems, the bars follow the real sound when Mint and OBS run on the same computer. Mint sends four levels, never audio, and only while OBS is connected."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "YouTube Music playback. YouTube was refusing the direct audio link of many songs, so they failed or took up to half a minute to give up. Mint now switches at once to the streaming audio that comes in the same answer.",
+          "One profile per artist. An artist page now brings together everything from your connected services, without a platform selector, and it opens even when the link that led to it carries an outdated id.",
+          "One artist in search. The sidebar search and the floating search show a single result for the artist, the closest match to what you typed, with no service icon.",
+          "Spotify moves on one song at a time. At the end of a song Mint could skip the next one, and a song after a resumed one could start halfway through. Both are fixed."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
+    "version": "0.2.32",
+    "date": "2026-12-22",
+    "summary": "A new Flow background for the whole app, and OBS overlays now live on the web in Stems, so Mint itself does less work while you stream.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Flow background. Settings → Ambient backdrop → Backdrop style → Flow melts the current cover into slow folds of color behind the app. It draws at about 20 frames per second and stops completely while the music is paused.",
+          "OBS overlays moved to Stems. Now Playing, Border, Background and Immersive are designed at stems.getmint.studio: sign in with your Mint account and copy the URL into OBS. In Mint, Settings → OBS is now a single switch that sends the current song to your account."
+        ]
+      },
+      {
+        "group": "Security",
+        "items": [
+          "One less open port. Mint no longer runs a local web server for OBS."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
     "version": "0.2.31",
     "date": "2026-12-21",
     "summary": "Your playlists now live in your Mint account: they follow you to every computer, and each one can be private, shared by link or public in Mint search. Playlists from Spotify and other services can become Mint playlists, Spotify playlists open even without the Web API connection, and you can send a problem report straight from Settings.",

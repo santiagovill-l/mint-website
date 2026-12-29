@@ -111,7 +111,7 @@ export const ROUTE_SEO: Record<string, RouteSeoMeta> = {
     changefreq: 'weekly',
     priority: '0.9',
     noscriptSummary:
-      `Download Mint v${SITE_CONFIG.version} for Windows 10/11 (x64), macOS on Apple Silicon and Linux x86_64. Self-contained installer with the ManagedBass audio engine and signed automatic updates.`,
+      `Download Mint for Windows 10/11 (x64), macOS on Apple Silicon and Linux x86_64. Self-contained installer with the ManagedBass audio engine and signed automatic updates.`,
     schemas: [softwareApplicationSchema],
   },
   '/changelog': {

@@ -45,6 +45,8 @@ async function copyChecksum(item: SiteDownload): Promise<void> {
   }
 }
 
+const appImageName = SITE_CONFIG.downloads.find((item) => item.id === 'linux-appimage')!.fileName;
+
 const requirements = [
   { label: 'Windows', value: 'Windows 10 (1903+) or Windows 11, x64. Installs per user, no administrator rights.' },
   { label: 'macOS', value: 'macOS 12 Monterey or later on Apple Silicon (M1 and newer). Preview build.' },
@@ -58,7 +60,7 @@ const requirements = [
 <template>
   <div class="mx-auto max-w-[1040px] px-5 py-20 sm:px-6 sm:py-24">
     <header class="max-w-[640px]">
-      <p class="font-mono text-xs text-muted">Download · v{{ SITE_CONFIG.version }}</p>
+      <p class="font-mono text-xs text-muted">Download · v{{ primary.version }}</p>
       <h1 class="hero-text-shadow mt-3 text-4xl font-semibold tracking-[-0.035em] text-fg sm:text-5xl">
         Get Mint.
       </h1>
@@ -99,10 +101,10 @@ const requirements = [
             >Preview</span>
           </div>
           <h2 class="mt-2 text-2xl font-semibold tracking-[-0.02em] text-fg">
-            Mint {{ SITE_CONFIG.version }} for {{ primary.platform }}
+            Mint {{ primary.version }} for {{ primary.platform }}
           </h2>
           <p class="mt-1 font-mono text-xs tabular-nums text-subtle">
-            {{ primary.fileName }} · {{ primary.size }} · {{ SITE_CONFIG.releaseDate }}
+            {{ primary.fileName }} · {{ primary.size }} · {{ primary.releaseDate }}
           </p>
         </div>
 
@@ -237,7 +239,7 @@ const requirements = [
         </p>
         <p>
           <span class="text-fg">Linux.</span> Mark the AppImage as executable
-          (<code class="font-mono text-xs text-fg">chmod +x Mint_{{ SITE_CONFIG.version }}_amd64.AppImage</code>)
+          (<code class="font-mono text-xs text-fg">chmod +x {{ appImageName }}</code>)
           or install the .deb package.
         </p>
         <p>

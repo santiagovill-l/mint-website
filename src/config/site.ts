@@ -10,6 +10,9 @@ export interface SiteDownload {
   id: 'windows' | 'macos' | 'linux-appimage' | 'linux-deb';
   platform: string;
   requirement: string;
+  /** Each platform ships on its own, so they can be on different versions. */
+  version: string;
+  releaseDate: string;
   fileName: string;
   size: string;
   sha256: string;
@@ -25,23 +28,25 @@ const DOWNLOAD_SLUGS: Record<SiteDownload['id'], string> = {
 };
 
 const RELEASES = 'https://github.com/santiagovill-l/mint-releases/releases';
-/** Written by `scripts/sync-release.mjs` from the latest public release. */
-const VERSION = release.version;
-const RELEASE_DATE = new Date(`${release.date}T12:00:00Z`).toLocaleDateString('en-US', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+/** Written by `scripts/sync-release.mjs` from the public releases. */
+const monthOf = (date: string): string =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const FILES = release.downloads;
+/** Version, date, file, size and checksum of one download. */
+const fileOf = (id: SiteDownload['id'], name: (version: string) => string) => {
+  const { version, date, size, sha256 } = FILES[id];
+  return { version, releaseDate: monthOf(date), fileName: name(version), size, sha256 };
+};
 
 export const SITE_CONFIG = {
   name: 'Mint',
   tagline: 'Music, composed.',
   siteUrl: 'https://getmint.studio',
-  version: VERSION,
-  releaseDate: RELEASE_DATE,
+  /** The newest version of any platform; each download has its own. */
+  version: release.version,
+  releaseDate: monthOf(release.date),
   platformLabel: 'Windows, macOS & Linux',
-  installerFileName: `Mint_${VERSION}_x64-setup.exe`,
+  installerFileName: `Mint_${FILES.windows.version}_x64-setup.exe`,
   installerSize: FILES.windows.size,
   sha256: FILES.windows.sha256,
   downloads: [
@@ -49,40 +54,32 @@ export const SITE_CONFIG = {
       id: 'windows',
       platform: 'Windows',
       requirement: 'Windows 10 & 11 · x64',
-      fileName: `Mint_${VERSION}_x64-setup.exe`,
-      size: FILES.windows.size,
-      sha256: FILES.windows.sha256,
+      ...fileOf('windows', (version) => `Mint_${version}_x64-setup.exe`),
     },
     {
       id: 'macos',
       platform: 'macOS',
       requirement: 'macOS 12+ · Apple Silicon',
-      fileName: `Mint_${VERSION}_aarch64.dmg`,
-      size: FILES.macos.size,
-      sha256: FILES.macos.sha256,
+      ...fileOf('macos', (version) => `Mint_${version}_aarch64.dmg`),
       preview: true,
     },
     {
       id: 'linux-appimage',
       platform: 'Linux · AppImage',
       requirement: 'x86_64 · glibc 2.35+',
-      fileName: `Mint_${VERSION}_amd64.AppImage`,
-      size: FILES['linux-appimage'].size,
-      sha256: FILES['linux-appimage'].sha256,
+      ...fileOf('linux-appimage', (version) => `Mint_${version}_amd64.AppImage`),
       preview: true,
     },
     {
       id: 'linux-deb',
       platform: 'Linux · Debian / Ubuntu',
       requirement: 'x86_64 · .deb package',
-      fileName: `Mint_${VERSION}_amd64.deb`,
-      size: FILES['linux-deb'].size,
-      sha256: FILES['linux-deb'].sha256,
+      ...fileOf('linux-deb', (version) => `Mint_${version}_amd64.deb`),
       preview: true,
     },
   ] as readonly SiteDownload[],
   links: {
-    downloadDirect: `${RELEASES}/latest`,
+    downloadDirect: RELEASES,
     /** getmint.studio/download/<slug>: vercel.json redirects it to this version's file on GitHub. */
     downloadFile: (id: SiteDownload['id']) => `/download/${DOWNLOAD_SLUGS[id]}`,
     githubReleases: RELEASES,

@@ -132,7 +132,7 @@ const supportFaqs = [
   },
   {
     question: 'Where is Mint available? Are mobile versions coming?',
-    answer: `Mint ${VERSION} is available on desktop for Windows 10 & 11 (x64), macOS 12+ (Apple Silicon), and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build; macOS and Linux ship as previews where local files, YouTube Music, and SoundCloud work natively (while Spotify’s in-app player, full Apple Music playback, and TIDAL await Widevine support). Mobile apps for iOS and Android are already in development.`,
+    answer: `Mint is available on desktop for Windows 10 & 11 (x64), macOS 12+ (Apple Silicon), and Linux x86_64 (AppImage and .deb). Windows is the tuned, fully supported build; macOS and Linux ship as previews where local files, YouTube Music, and SoundCloud work natively (while Spotify’s in-app player, full Apple Music playback, and TIDAL await Widevine support). Mobile apps for iOS and Android are already in development.`,
   },
   {
     question: 'How do updates work?',
@@ -192,7 +192,7 @@ const routes = [
     changefreq: 'weekly',
     priority: '0.9',
     lastmod: RELEASE_DATE,
-    noscript: `<main>${noscriptNav}<h1>Download Mint v${VERSION}</h1><p>Download Mint for Windows 10/11 (x64, ${release.downloads.windows.size}), macOS Apple Silicon (${release.downloads.macos.size}), and Linux x86_64 AppImage (${release.downloads['linux-appimage'].size}) or .deb (${release.downloads['linux-deb'].size}). Free forever with zero ads and signed automatic updates.</p></main>`,
+    noscript: `<main>${noscriptNav}<h1>Download Mint</h1><p>Download Mint for Windows 10/11 (x64, v${release.downloads.windows.version}, ${release.downloads.windows.size}), macOS Apple Silicon (v${release.downloads.macos.version}, ${release.downloads.macos.size}), and Linux x86_64 AppImage (v${release.downloads['linux-appimage'].version}, ${release.downloads['linux-appimage'].size}) or .deb (${release.downloads['linux-deb'].size}). Free forever with zero ads and signed automatic updates.</p></main>`,
     schemas: [
       { ...softwareApplicationSchema, url: `${SITE_URL}/download` },
       breadcrumbSchema('Download', '/download'),

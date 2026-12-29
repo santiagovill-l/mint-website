@@ -1,9 +1,11 @@
-// Brings the site up to date with the latest public Mint release.
+// Brings the site up to date with the public Mint releases.
 //
-// Reads the latest release of santiagovill-l/mint-releases and writes:
-// - src/data/release.json: version, date, and the size and SHA-256 of each download;
-// - src/data/changelog.json: a new entry from the release notes, if the version has none;
-// - vercel.json: the getmint.studio/download/<slug> redirects to this version's files.
+// Windows, macOS and Linux ship separately (windows-v…, macos-v…, linux-v…; a plain v…
+// is all three), so each download follows the newest release of its own platform.
+// Reads the releases of santiagovill-l/mint-releases and writes:
+// - src/data/release.json: the newest version, and the version, size and SHA-256 of each download;
+// - src/data/changelog.json: an entry from the release notes of every version it lacks;
+// - vercel.json: the getmint.studio/download/<slug> redirects to those files.
 //
 // Run it with `pnpm sync:release`. The "Sync Mint release" workflow runs it on a
 // schedule and commits what changed, so Vercel deploys the new version.
@@ -28,6 +30,13 @@ const DOWNLOADS = {
   'linux-deb': (version) => `Mint_${version}_amd64.deb`,
 };
 
+/** The downloads each platform's release carries. */
+const PLATFORM_FILES = {
+  windows: ['windows'],
+  macos: ['macos'],
+  linux: ['linux-appimage', 'linux-deb'],
+};
+
 /** Release-notes heading → changelog group. Headings not listed (Install…) are left out. */
 const GROUPS = {
   new: 'New',
@@ -48,10 +57,15 @@ const headers = {
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
 };
 
-async function latestRelease() {
-  const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
-  if (!response.ok) throw new Error(`GitHub answered ${response.status} for the latest release of ${REPO}.`);
+async function publicReleases() {
+  const response = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers });
+  if (!response.ok) throw new Error(`GitHub answered ${response.status} for the releases of ${REPO}.`);
   return response.json();
+}
+
+function compareVersions(a, b) {
+  const [x, y] = [a, b].map((version) => version.split('.').map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
 }
 
 /** The SHA-256 GitHub reports for an asset, or one computed from its bytes. */
@@ -121,32 +135,66 @@ function writeJson(file, value) {
   return true;
 }
 
-const release = await latestRelease();
-const version = String(release.tag_name).replace(/^v/, '');
-const date = String(release.published_at ?? release.created_at).slice(0, 10);
-const assets = new Map(release.assets.map((asset) => [asset.name, asset]));
+const releases = (await publicReleases()).flatMap((release) => {
+  const match = String(release.tag_name).match(/^(?:(windows|macos|linux)-)?v(\d+\.\d+\.\d+)$/);
+  if (!match || release.draft || release.prerelease) return [];
+  return [{
+    version: match[2],
+    platforms: match[1] ? [match[1]] : Object.keys(PLATFORM_FILES),
+    tag: release.tag_name,
+    date: String(release.published_at ?? release.created_at).slice(0, 10),
+    notes: release.body ?? '',
+    assets: new Map(release.assets.map((asset) => [asset.name, asset])),
+  }];
+}).sort((a, b) => compareVersions(b.version, a.version));
 
 const downloads = {};
-for (const [id, fileName] of Object.entries(DOWNLOADS)) {
-  const asset = assets.get(fileName(version));
-  if (!asset) throw new Error(`Release ${version} has no ${fileName(version)}; the site was left as it was.`);
-  downloads[id] = { size: megabytes(asset.size), sha256: await sha256Of(asset) };
+for (const [platform, ids] of Object.entries(PLATFORM_FILES)) {
+  const release = releases.find((entry) => entry.platforms.includes(platform));
+  if (!release) throw new Error(`There is no public release for ${platform}; the site was left as it was.`);
+  for (const id of ids) {
+    const fileName = DOWNLOADS[id](release.version);
+    const asset = release.assets.get(fileName);
+    if (!asset) throw new Error(`Release ${release.tag} has no ${fileName}; the site was left as it was.`);
+    downloads[id] = {
+      version: release.version,
+      date: release.date,
+      tag: release.tag,
+      size: megabytes(asset.size),
+      sha256: await sha256Of(asset),
+    };
+  }
 }
 
+// The newest version of any platform is the one the site leads with.
+const newest = Object.values(downloads).sort((a, b) => compareVersions(b.version, a.version))[0];
+const { version, date } = newest;
+
+// Every release the changelog lacks, so none is lost when several come out between two runs.
 const changelog = JSON.parse(fs.readFileSync(changelogPath, 'utf8'));
-const hasEntry = changelog.some((entry) => entry.version === version);
-if (!hasEntry) changelog.unshift(entryFromNotes(version, date, release.body ?? ''));
+const lastListed = changelog.map((entry) => entry.version).sort(compareVersions).at(-1) ?? '0.0.0';
+const known = new Set(changelog.map((entry) => `${entry.version} ${entry.platforms?.join() ?? ''}`));
+const missing = releases.filter((release) => {
+  const separate = release.platforms.length === 1;
+  return !known.has(`${release.version} ${separate ? release.platforms.join() : ''}`)
+    && (separate || compareVersions(release.version, lastListed) > 0);
+});
+for (const release of missing) {
+  const entry = entryFromNotes(release.version, release.date, release.notes);
+  if (release.platforms.length === 1) entry.platforms = release.platforms;
+  changelog.push(entry);
+}
+changelog.sort((a, b) => compareVersions(b.version, a.version) || b.date.localeCompare(a.date));
 
-const current = JSON.parse(fs.readFileSync(releasePath, 'utf8'));
-// Keep the date of a version the site already shows: only a new version moves it.
-const releaseChanged = writeJson(releasePath, { version, date: current.version === version ? current.date : date, downloads });
-const changelogChanged = !hasEntry && writeJson(changelogPath, changelog);
+const releaseChanged = writeJson(releasePath, { version, date, downloads });
+const changelogChanged = missing.length > 0 && writeJson(changelogPath, changelog);
 
-// getmint.studio/download/<slug> → this version's file on GitHub.
+// getmint.studio/download/<slug> → the newest file of that platform on GitHub.
 // Temporary (307) redirects: the destination moves with every release.
 // Keep the slugs in step with DOWNLOAD_SLUGS in src/config/site.ts.
 const SLUGS = { windows: 'windows', macos: 'mac', 'linux-appimage': 'linux', 'linux-deb': 'deb' };
-const fileUrl = (id) => `https://github.com/${REPO}/releases/download/v${version}/${DOWNLOADS[id](version)}`;
+const fileUrl = (id) =>
+  `https://github.com/${REPO}/releases/download/${downloads[id].tag}/${DOWNLOADS[id](downloads[id].version)}`;
 const vercel = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
 const managedSources = new Set(Object.values(SLUGS).map((slug) => `/download/${slug}`));
 const otherRedirects = (vercel.redirects ?? []).filter((r) => !managedSources.has(r.source));

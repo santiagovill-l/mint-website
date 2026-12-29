@@ -1,20 +1,32 @@
 {
-  "version": "0.2.31",
-  "date": "2026-12-21",
+  "version": "0.2.36",
+  "date": "2026-12-24",
   "downloads": {
     "windows": {
-      "size": "63 MB",
-      "sha256": "cef43b72b42f9218c28d2ea7c280e331b44a9cd8bc9e0df894aa152ee752a585"
+      "version": "0.2.36",
+      "date": "2026-12-24",
+      "tag": "windows-v0.2.36",
+      "size": "64 MB",
+      "sha256": "6fe9061880555abdf5023c220d9fd055dba3d2ef3a2c3a93acb2f6aa159e2c95"
     },
     "macos": {
+      "version": "0.2.31",
+      "date": "2026-12-21",
+      "tag": "v0.2.31",
       "size": "76 MB",
       "sha256": "f0a68ed4ec631365c970862fb2b56789135646a99f81a70f2573f836f057afc8"
     },
     "linux-appimage": {
+      "version": "0.2.31",
+      "date": "2026-12-21",
+      "tag": "v0.2.31",
       "size": "151 MB",
       "sha256": "31ad61a3785be1ee668e67f72258326ef1a7fdaa086dd69a9f623d4dd2c3d457"
     },
     "linux-deb": {
+      "version": "0.2.31",
+      "date": "2026-12-21",
+      "tag": "v0.2.31",
       "size": "81 MB",
       "sha256": "beaa08a3373d6bdfa42b910596f9e51aa4fac39e8a29a7eb7afe6135adcf5581"
     }

@@ -94,7 +94,7 @@ export function trackDownloadStarted(params: {
     file_name: params.item.fileName,
     file_size: params.item.size,
     is_preview: Boolean(params.item.preview),
-    version: SITE_CONFIG.version,
+    version: params.item.version,
     source: params.source,
     detected_platform: params.detectedPlatform,
   });
@@ -104,7 +104,7 @@ export function trackChecksumCopied(item: SiteDownload): void {
   trackEvent('checksum_copied', {
     platform_id: item.id,
     file_name: item.fileName,
-    version: SITE_CONFIG.version,
+    version: item.version,
   });
 }
 

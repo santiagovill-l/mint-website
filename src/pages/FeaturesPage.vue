@@ -1033,7 +1033,7 @@ const specs = [
             class="inline-flex h-11 items-center gap-2 rounded-full bg-btn-primary-bg px-6 text-sm font-semibold text-btn-primary-fg transition-colors hover:bg-btn-primary-hover"
           >
             <PhDownloadSimple :size="16" weight="bold" />
-            <span>Download Mint {{ SITE_CONFIG.version }}</span>
+            <span>Download Mint</span>
           </RouterLink>
 
           <RouterLink
