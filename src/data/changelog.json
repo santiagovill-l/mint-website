@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.2.38",
+    "date": "2026-12-29",
+    "summary": "The floating Island moves smoothly again: its animations now follow Mint's own setting.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Floating Island animations. The Island had a separate animation switch. When it was off, the Island jumped between its shapes even with Mint's animations on. That switch is gone: Settings → Appearance → Animations now decides for the whole app, the Island included."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
     "version": "0.2.37",
     "date": "2026-12-29",
     "summary": "Mint keeps its animations when Windows turns them off, Listen Together finds each song on your own platform, and the floating Island no longer covers the header buttons.",
