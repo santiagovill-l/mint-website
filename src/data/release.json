@@ -1,13 +1,13 @@
 {
-  "version": "0.2.38",
-  "date": "2026-12-29",
+  "version": "0.2.39",
+  "date": "2026-12-31",
   "downloads": {
     "windows": {
-      "version": "0.2.38",
-      "date": "2026-12-29",
-      "tag": "windows-v0.2.38",
+      "version": "0.2.39",
+      "date": "2026-12-31",
+      "tag": "windows-v0.2.39",
       "size": "64 MB",
-      "sha256": "ded103e7fb25d1dd0078cf67c11c9e5b23aac99613ef958f72b0e8a771566d2c"
+      "sha256": "10d98d04de1d78d4c1fadbca55df68f9e1958c622eda7a1ecd8c3063b7842ce2"
     },
     "macos": {
       "version": "0.2.31",

@@ -1,5 +1,38 @@
 [
   {
+    "version": "0.2.39",
+    "date": "2026-12-31",
+    "summary": "Mint plays each service at the best quality it can deliver and shows you what you are really hearing. When a service cannot play a song, Mint finds it on another one.",
+    "changes": [
+      {
+        "group": "New",
+        "items": [
+          "Audio quality that works. Settings → Audio sets the most each service may deliver: 128 kbps, 256 kbps, lossless or hi-res. It starts at the maximum and applies from the next song. Local files always play at their original quality. Spotify needs Soloist for lossless.",
+          "Real quality in the player. The badge shows what the source reports for the song that is playing. When the source does not say, there is no badge.",
+          "Exclusive output for local files. With \"Exclusive session\" on, your files go straight to the audio device, without the Windows mixer. Settings shows the active format, or why the device refused it. While it is active, other apps cannot use that device. For bit-perfect sound, turn Audio Labs off and keep Mint's volume at 100%.",
+          "Another service when one fails. If a song cannot play, Mint looks for it on your other services and plays the first copy that works. Choose the order, or turn it off, in Settings → General.",
+          "Immersive accent color. Settings → Appearance can take the accent color from the cover that is playing.",
+          "TIDAL through Mint's output. With \"Streaming services through Mint\" on, TIDAL plays on your chosen device with your effects. Experimental.",
+          "Sign-in windows. YouTube Music, SoundCloud, TIDAL, Apple Music and Spotify open inside a Mint window that shows the real address of the page. TIDAL says which of its two sign-ins you are on."
+        ]
+      },
+      {
+        "group": "Improved",
+        "items": [
+          "Exclusive session. The old switch did not take exclusive control of the device on Windows, although Mint said it did. Now it does.",
+          "Volume between songs. Spotify and TIDAL songs no longer start with a burst of loud sound.",
+          "Back button with Spotify. Going back returns to the previous page instead of stopping the music.",
+          "Gapless playback. Moving to the next local file no longer reports a false playback error.",
+          "Dragging the window. The empty space of the player at the top moves the window. In Mavericks, the page header no longer does.",
+          "Mojave. The corners around the page match the rest of the frame."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
     "version": "0.2.38",
     "date": "2026-12-29",
     "summary": "The floating Island moves smoothly again: its animations now follow Mint's own setting.",
