@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.2.40",
+    "date": "2027-01-01",
+    "summary": "Apple Music plays again after a sign-in window crashes.",
+    "changes": [
+      {
+        "group": "Improved",
+        "items": [
+          "Apple Music and Spotify in Mint's own player. If the web engine behind this player crashed, for example while TIDAL's sign-in window was closing, the player stayed open but stopped answering. Apple Music then didn't play until Mint was restarted, and songs could move to another service. Mint now closes that player at once and opens a new one with the next song."
+        ]
+      }
+    ],
+    "platforms": [
+      "windows"
+    ]
+  },
+  {
     "version": "0.2.39",
     "date": "2026-12-31",
     "summary": "Mint plays each service at the best quality it can deliver and shows you what you are really hearing. When a service cannot play a song, Mint finds it on another one.",

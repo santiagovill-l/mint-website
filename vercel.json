@@ -99,7 +99,7 @@
   "redirects": [
     {
       "source": "/download/windows",
-      "destination": "https://github.com/santiagovill-l/mint-releases/releases/download/windows-v0.2.39/Mint_0.2.39_x64-setup.exe",
+      "destination": "https://github.com/santiagovill-l/mint-releases/releases/download/windows-v0.2.40/Mint_0.2.40_x64-setup.exe",
       "permanent": false
     },
     {
